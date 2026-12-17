@@ -1,0 +1,19 @@
+# Plan de lots
+
+| Lot | Contenu | Terminé quand |
+| --- | --- | --- |
+| 0. Socle | Projet, base, comptes, rôles, cloisonnement par club, deux clubs créés | Le test de cloisonnement passe ; un administrateur par club se connecte |
+| 1. Membres | Fichier membres, catégories, import Excel, cotisations, tarifs | Les membres réels des deux clubs sont importés |
+| 2. Départs | Feuille de départs, réservation joueur, arrivées, règles de réservation | Une journée réelle est tenue dans l'application à Nkoabe |
+| 3. Compétitions | Création, inscription, tirage, carte de score, classement | Une compétition réelle est jouée de l'inscription au classement |
+| 4. Index | Calcul, historique, écran du comité, reprise des index actuels | Les index recalculés sont validés par le comité de chaque club |
+| 5. Encaissements | Saisie, reçus, totaux, annulations | La caisse d'une semaine est rapprochée sans écart |
+| Plus tard | Paiement MTN MoMo et Orange Money | — |
+
+## Reste à faire dans le lot 0
+
+- [ ] Créer le projet Supabase et appliquer `0001_socle.sql` et `seed.sql`
+- [ ] Connexion et création de compte (e-mail ou téléphone)
+- [ ] Protection des pages du personnel selon le rôle
+- [ ] Test automatique de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement
+- [ ] Déploiement Vercel avec un environnement de test séparé
