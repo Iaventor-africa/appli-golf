@@ -1,0 +1,90 @@
+-- Test de cloisonnement entre clubs.
+-- À exécuter dans l'éditeur SQL de Supabase. Crée deux comptes fictifs (un administrateur
+-- par club), se met dans la peau de chacun et vérifie qu'il ne voit ni ne modifie rien
+-- de l'autre club. Tout est annulé à la fin : le résultat s'affiche comme une « erreur »
+-- qui commence par CLOISONNEMENT, et la base n'est pas modifiée.
+
+do $$
+declare
+  nk uuid;
+  ya uuid;
+  comptes uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  clubs_a uuid[];
+  i int;
+  moi uuid;
+  mon_club uuid;
+  autre_club uuid;
+  autre_compte uuid;
+  n int;
+  echecs int := 0;
+  rapport text := '';
+begin
+  select id into nk from public.clubs where nom = 'Nkoabe Golf Club';
+  select id into ya from public.clubs where nom = 'Yaoundé Golf & Country Club';
+  clubs_a := array[nk, ya];
+
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+    (comptes[1], '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'test-nkoabe@exemple.invalid', '{"prenom":"Test","nom":"Nkoabe"}', now(), now()),
+    (comptes[2], '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'test-yaounde@exemple.invalid', '{"prenom":"Test","nom":"Yaoundé"}', now(), now());
+
+  for i in 1..2 loop
+    insert into public.roles values (comptes[i], clubs_a[i], 'admin'), (comptes[i], clubs_a[i], 'accueil');
+    insert into public.adhesions (joueur_id, club_id) values (comptes[i], clubs_a[i]);
+    insert into public.journal_audit (club_id, auteur_id, table_cible, ligne_id, motif)
+      values (clubs_a[i], comptes[i], 'test', 'test', 'test de cloisonnement');
+  end loop;
+
+  for i in 1..2 loop
+    moi := comptes[i];
+    mon_club := clubs_a[i];
+    autre_club := clubs_a[3 - i];
+    autre_compte := comptes[3 - i];
+
+    perform set_config('request.jwt.claims', json_build_object('sub', moi, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+
+    -- Témoins : sans eux, un « 0 » pourrait venir d'un test cassé plutôt que du cloisonnement.
+    select count(*) into n from public.adhesions where club_id = mon_club;
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas ses adhésions]', i); end if;
+    select count(*) into n from public.journal_audit where club_id = mon_club;
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas son journal]', i); end if;
+
+    select count(*) into n from public.adhesions where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit %s adhésions de l''autre club]', i, n); end if;
+    select count(*) into n from public.joueurs where id = autre_compte;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit le joueur de l''autre club]', i); end if;
+    select count(*) into n from public.roles where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les rôles de l''autre club]', i); end if;
+    select count(*) into n from public.journal_audit where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit le journal de l''autre club]', i); end if;
+
+    update public.clubs set intervalle_departs_min = 15 where id = autre_club;
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s modifie l''autre club]', i); end if;
+    update public.adhesions set statut = 'suspendu' where club_id = autre_club;
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s suspend un membre de l''autre club]', i); end if;
+
+    begin
+      insert into public.adhesions (joueur_id, club_id) values (moi, autre_club);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s s''inscrit dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      insert into public.roles values (moi, autre_club, 'admin');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s se donne un rôle dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
+    reset role;
+  end loop;
+
+  if echecs = 0 then
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 10 contrôles, aucune fuite entre les clubs. Base inchangée.';
+  else
+    raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
+  end if;
+end;
+$$;

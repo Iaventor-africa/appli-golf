@@ -15,5 +15,5 @@
 - [x] Créer le projet Supabase et appliquer `0001_socle.sql`, `seed.sql` et `0002_creation_joueur.sql`
 - [x] Connexion et création de compte par e-mail (téléphone : plus tard, demande un fournisseur SMS)
 - [x] Protection des pages du personnel selon le rôle
-- [ ] Test automatique de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement
+- [x] Test de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement (`supabase/tests/cloisonnement.sql`, passé le 21 déc. 2026)
 - [ ] Déploiement Vercel avec un environnement de test séparé

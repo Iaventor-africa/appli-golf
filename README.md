@@ -25,6 +25,12 @@ npm run dev
 
 Base de développement : projet Supabase `hyljivsbjfimtvqguvtl` (organisation Appli Golf), migrations 0001 et 0002 appliquées.
 
+## Test de cloisonnement
+
+Coller `supabase/tests/cloisonnement.sql` dans l'éditeur SQL et l'exécuter. Il crée deux comptes fictifs, un par club,
+vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'affiche comme une erreur :
+`CLOISONNEMENT OK : 2 comptes x 10 contrôles, aucune fuite entre les clubs`. À relancer après chaque migration.
+
 ## Pages
 
 | Page | Accès |
