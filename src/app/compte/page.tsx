@@ -4,6 +4,9 @@ import { exigerConnexion, lireMaFiche, lireMesRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { seDeconnecter } from "@/app/connexion/actions";
+import { aujourdhui, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
+import { annulerReservation } from "@/app/actions-departs";
+import { FormDepart } from "@/app/formulaire-depart";
 
 export default function PageCompte() {
   return (
@@ -20,12 +23,17 @@ async function ContenuCompte() {
   const utilisateur = await exigerConnexion("/compte");
   const supabase = await createClient();
   const joueur = await lireMaFiche(utilisateur);
-  const [roles, { data: clubs }, { data: adhesions }] = await Promise.all([
+  const jourCourant = aujourdhui();
+  const [roles, { data: clubs }, { data: adhesions }, { data: departs }] = await Promise.all([
     lireMesRoles(utilisateur),
-    supabase.from("clubs").select("id, nom").order("nom"),
+    supabase.from("clubs").select("id, nom, annulation_jours_avant").order("nom"),
     joueur
       ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", joueur.id)
       : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null }[] }),
+    joueur
+      ? supabase.from("reservations_depart").select("id, club_id, jour, heure").eq("joueur_id", joueur.id)
+        .neq("statut", "annulee").gte("jour", jourCourant).order("jour").order("heure")
+      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string }[] }),
   ]);
 
   return (
@@ -34,6 +42,30 @@ async function ContenuCompte() {
         {joueur ? `${joueur.prenom} ${joueur.nom}` : libelleCompte(utilisateur.email)}
         {joueur && utilisateur.email ? <span className="text-neutral-500"> · {libelleCompte(utilisateur.email)}</span> : null}
       </p>
+
+      <section className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-medium">Mes prochains départs</h2>
+          {adhesions?.length ? <Link href="/reserver" className="rounded bg-green-800 px-3 py-1.5 text-sm font-medium text-white">Réserver</Link> : null}
+        </div>
+        {departs?.length ? (
+          <ul className="flex flex-col gap-2 text-sm">
+            {departs.map((d) => {
+              const club = clubs?.find((c) => c.id === d.club_id);
+              return (
+                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-neutral-200 p-3">
+                  <span>{libelleJour(d.jour)} à <strong>{d.heure.slice(0, 5)}</strong> · {club?.nom}</span>
+                  {club && peutAnnulerSoiMeme(d.jour, jourCourant, club.annulation_jours_avant) ? (
+                    <FormDepart action={annulerReservation} libelle="Annuler" style="danger" className="flex">
+                      <input type="hidden" name="reservation_id" value={d.id} />
+                    </FormDepart>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className="text-sm text-neutral-600">Aucun départ réservé.</p>}
+      </section>
 
       <ul className="flex flex-col gap-3">
         {(clubs ?? []).map((club) => {

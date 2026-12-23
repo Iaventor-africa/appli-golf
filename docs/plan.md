@@ -27,3 +27,9 @@
 - [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
 - [ ] Tarifs de Yaoundé confirmés par le club (provisoires saisis) ; tarifs de Nkoabe
 - [ ] Le membre voit sa cotisation dans « Mon compte »
+
+## Avancement du lot 2
+
+- [x] Feuille de départs du jour (personnel), réglages par club, réservation en ligne par les membres avec invités, annulation, arrivées et absents (`0007_departs.sql`, parcours et cloisonnement vérifiés le 23 déc. 2026)
+- [ ] Règles de réservation confirmées par les clubs (valeurs actuelles : hypothèses)
+- [ ] Une journée réelle tenue dans l'application

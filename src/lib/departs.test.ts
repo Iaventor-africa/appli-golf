@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, heureActuelle, joursReservables, lireJour,
+  motifBlocage, peutAnnulerSoiMeme, type LigneFeuille,
+} from "./departs.ts";
+
+test("créneaux au pas de l'intervalle, bornes incluses", () => {
+  assert.deepEqual(
+    genererCreneaux({ heure_premier_depart: "07:00:00", heure_dernier_depart: "07:30:00", intervalle_departs_min: 10 }),
+    ["07:00", "07:10", "07:20", "07:30"],
+  );
+  assert.deepEqual(
+    genererCreneaux({ heure_premier_depart: "07:00", heure_dernier_depart: "07:25", intervalle_departs_min: 12 }),
+    ["07:00", "07:12", "07:24"],
+  );
+  assert.deepEqual(genererCreneaux({ heure_premier_depart: "08:00", heure_dernier_depart: "07:00", intervalle_departs_min: 10 }), []);
+});
+
+test("dates à l'heure de Douala", () => {
+  // 23h30 UTC le 31 = 0h30 le 1er à Douala (UTC+1).
+  assert.equal(aujourdhui(new Date("2026-12-31T23:30:00Z")), "2027-01-01");
+  assert.equal(heureActuelle(new Date("2026-12-23T06:05:00Z")), "07:05");
+  assert.equal(ajouterJours("2026-12-30", 3), "2027-01-02");
+  assert.deepEqual(joursReservables("2026-12-23", 2), ["2026-12-23", "2026-12-24", "2026-12-25"]);
+});
+
+test("jour lu dans l'adresse", () => {
+  assert.equal(lireJour("2026-12-24", "x"), "2026-12-24");
+  assert.equal(lireJour("2026-02-30", "x"), "x");
+  assert.equal(lireJour("demain", "x"), "x");
+  assert.equal(lireJour(undefined, "x"), "x");
+});
+
+test("annulation libre jusqu'à la veille", () => {
+  assert.equal(peutAnnulerSoiMeme("2026-12-25", "2026-12-24", 1), true);
+  assert.equal(peutAnnulerSoiMeme("2026-12-24", "2026-12-24", 1), false);
+  assert.equal(peutAnnulerSoiMeme("2026-12-24", "2026-12-24", 0), true);
+});
+
+test("regroupement par créneau et blocages", () => {
+  const l = (heure: string, nom: string): LigneFeuille => ({
+    reservation_id: nom, heure, joueur_id: null, nom, statut: "reservee", invite: true, reserve_par_moi: false, est_moi: false,
+  });
+  const g = grouperParCreneau(["07:00", "07:10"], [l("07:10:00", "A"), l("07:10:00", "B")]);
+  assert.deepEqual([...g.keys()], ["07:00", "07:10"]);
+  assert.deepEqual(g.get("07:10")!.map((x) => x.nom), ["A", "B"]);
+  const blocages = [{ heure_debut: "08:00:00", heure_fin: "09:00:00", motif: "Compétition" }];
+  assert.equal(motifBlocage("08:30", blocages), "Compétition");
+  assert.equal(motifBlocage("09:10", blocages), null);
+});

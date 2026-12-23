@@ -3,9 +3,11 @@
 Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypothèse de départ.
 
 ## Départs
-- Un départ toutes les 10 minutes, du trou 1, 4 joueurs au maximum (à confirmer).
+- Un départ toutes les 10 minutes, du trou 1, 4 joueurs au maximum, de 7 h à 15 h (à confirmer). Tous ces réglages sont modifiables par l'administrateur du club.
 - Réservation ouverte 7 jours à l'avance pour les membres ; invités ajoutés par un membre ou par l'accueil (à confirmer).
-- Annulation libre jusqu'à la veille ; ensuite seul l'accueil peut annuler (à confirmer).
+- Annulation libre jusqu'à la veille ; ensuite seul le personnel (accueil, starter, administrateur) peut retirer un joueur, avec un motif tracé (à confirmer). Un membre qui annule annule aussi ses invités.
+- Le membre voit les autres joueurs sous la forme « Prénom N. » ; le personnel voit les noms complets.
+- Le starter gère uniquement la feuille de départs (ajouts, arrivées, retraits).
 - Un joueur ne peut pas avoir deux départs le même jour dans le même club.
 - L'accueil enregistre les arrivées ; un joueur non arrivé est marqué absent en fin de journée.
 - Les jours de compétition, les créneaux de la compétition sont bloqués à la réservation.
