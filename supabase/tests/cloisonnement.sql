@@ -37,7 +37,7 @@ begin
     insert into public.adhesions (joueur_id, club_id) values (comptes[i], clubs_a[i]);
     insert into public.journal_audit (club_id, auteur_id, table_cible, ligne_id, motif)
       values (clubs_a[i], comptes[i], 'test', 'test', 'test de cloisonnement');
-    insert into public.tarifs_cotisation values (clubs_a[i], 2099, 'membre', 100000);
+    insert into public.formules_cotisation (club_id, saison, libelle, montant) values (clubs_a[i], 2099, 'Test', 100000);
     insert into public.cotisations (id, club_id, joueur_id, saison, montant_du) values (cotis[i], clubs_a[i], comptes[i], 2099, 100000);
     insert into public.paiements_cotisation (cotisation_id, club_id, montant, mode, saisi_par)
       values (cotis[i], clubs_a[i], 50000, 'especes', comptes[i]) returning id into p_id;
@@ -93,8 +93,8 @@ begin
     if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les cotisations de l''autre club]', i); end if;
     select count(*) into n from public.paiements_cotisation where club_id = autre_club;
     if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les paiements de l''autre club]', i); end if;
-    select count(*) into n from public.tarifs_cotisation where club_id = autre_club;
-    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les tarifs de l''autre club]', i); end if;
+    select count(*) into n from public.formules_cotisation where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les formules de l''autre club]', i); end if;
     begin
       insert into public.paiements_cotisation (cotisation_id, club_id, montant, mode, saisi_par)
         values (cotis[3 - i], autre_club, 1000, 'especes', moi);
@@ -107,7 +107,7 @@ begin
     exception when insufficient_privilege then null;
     end;
     begin
-      perform public.creer_membre(autre_club, 'Intrus', 'Test', null, null, null, 'membre');
+      perform public.creer_membre(autre_club, 'Intrus', 'Test', null, null, null, 'membre', null, null);
       echecs := echecs + 1; rapport := rapport || format(' [compte %s ajoute un membre à l''autre club]', i);
     exception when insufficient_privilege then null;
     end;

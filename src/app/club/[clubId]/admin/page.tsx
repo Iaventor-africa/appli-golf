@@ -3,9 +3,8 @@ import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, type RolePersonnel } from "@/lib/roles";
-import { LIBELLES_CATEGORIES } from "@/lib/membres";
-import { lireSaison } from "@/lib/cotisations";
-import { enregistrerTarifs } from "../actions";
+import { LIBELLES_NATURES, lireSaison, type NatureSomme } from "@/lib/cotisations";
+import { copierFormules, enregistrerFormules } from "../actions";
 import { Formulaire, champ } from "../formulaire";
 
 export default function AdministrationClub({ params, searchParams }: PageProps<"/club/[clubId]/admin">) {
@@ -27,9 +26,14 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
     supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance")
       .eq("id", clubId).maybeSingle(),
     supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
-    supabase.from("tarifs_cotisation").select("categorie, montant").eq("club_id", clubId).eq("saison", saison),
+    supabase.from("formules_cotisation").select("id, nature, libelle, montant")
+      .eq("club_id", clubId).eq("saison", saison).order("nature").order("ordre"),
   ]);
-  const tarif = new Map((tarifs ?? []).map((t) => [t.categorie as string, t.montant]));
+  type Ligne = { id: string; nature: NatureSomme; libelle: string; montant: number | "" };
+  const lignes: Ligne[] = [
+    ...((tarifs ?? []) as Ligne[]),
+    ...Array.from({ length: 3 }, () => ({ id: "", nature: "cotisation" as const, libelle: "", montant: "" as const })),
+  ];
 
   return (
     <>
@@ -46,17 +50,33 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">Tarifs des cotisations {saison}</h2>
         <p className="text-sm text-neutral-600">
-          En FCFA, par catégorie. Laissez vide une catégorie qui ne paie pas de cotisation.{" "}
-          <a href={`?saison=${saison + 1}`} className="underline">Préparer {saison + 1}</a>
+          Une ligne par formule, montants en FCFA. Les trois lignes vides servent à en ajouter ; videz le libellé
+          d&apos;une ligne pour la supprimer. Le libellé est celui choisi sur la fiche du membre : gardez-le identique
+          d&apos;une saison à l&apos;autre.{" "}
+          <a href={`?saison=${saison - 1}`} className="underline">{saison - 1}</a>{" · "}
+          <a href={`?saison=${saison + 1}`} className="underline">{saison + 1}</a>
         </p>
-        <Formulaire action={enregistrerTarifs} libelle="Enregistrer les tarifs" className="grid gap-3 sm:grid-cols-2">
+        {!tarifs?.length ? (
+          <Formulaire action={copierFormules} libelle={`Recopier les tarifs ${saison - 1}`} libelleEnCours="Copie…">
+            <input type="hidden" name="club_id" value={clubId} />
+            <input type="hidden" name="saison" value={saison} />
+          </Formulaire>
+        ) : null}
+        <Formulaire action={enregistrerFormules} libelle="Enregistrer les tarifs" className="flex flex-col gap-2">
           <input type="hidden" name="club_id" value={clubId} />
           <input type="hidden" name="saison" value={saison} />
-          {Object.entries(LIBELLES_CATEGORIES).map(([categorie, libelle]) => (
-            <label key={categorie} className="flex flex-col gap-1 text-sm">{libelle}
-              <input name={`tarif_${categorie}`} inputMode="numeric" defaultValue={tarif.get(categorie) ?? ""}
+          <input type="hidden" name="nombre_lignes" value={lignes.length} />
+          {lignes.map((l, i) => (
+            <div key={l.id || `nouvelle-${i}`} className="grid grid-cols-[9rem_1fr_8rem] gap-2 text-sm">
+              <input type="hidden" name={`formule_id_${i}`} value={l.id} />
+              <select name={`nature_${i}`} defaultValue={l.nature} aria-label="Nature" className={champ}>
+                {Object.entries(LIBELLES_NATURES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+              <input name={`libelle_${i}`} defaultValue={l.libelle} placeholder="Ex. : National · seul" aria-label="Libellé"
                 className={champ} />
-            </label>
+              <input name={`montant_${i}`} defaultValue={l.montant} inputMode="numeric" placeholder="FCFA" aria-label="Montant"
+                className={champ} />
+            </div>
           ))}
         </Formulaire>
       </section>

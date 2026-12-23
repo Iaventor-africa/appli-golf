@@ -52,3 +52,40 @@ export function lireSaison(valeur: unknown, maintenant = new Date()): number {
   const n = typeof valeur === "string" ? Number(valeur) : NaN;
   return Number.isInteger(n) && n >= 2020 && n <= 2100 ? n : saisonCourante(maintenant);
 }
+
+export type NatureSomme = "cotisation" | "droit_entree";
+
+export const LIBELLES_NATURES: Record<NatureSomme, string> = {
+  cotisation: "Cotisation annuelle",
+  droit_entree: "Droit d'entrée",
+};
+
+export type AdhesionAPlanifier = {
+  joueur_id: string; statut: "actif" | "suspendu"; formule: string | null; titulaire_id: string | null;
+};
+export type FormuleTarif = { libelle: string; montant: number };
+
+export type Planification = {
+  lignes: { joueur_id: string; libelle: string; montant_du: number }[];
+  /** Membres actifs sans formule, ou dont la formule n'a pas de tarif cette saison. */
+  sansTarif: string[];
+  /** Membres couverts par la cotisation de leur titulaire (couple, famille). */
+  rattaches: number;
+};
+
+/**
+ * Cotisations à créer pour une saison : une par membre actif titulaire, au tarif de sa formule.
+ * Les membres rattachés à un titulaire n'en reçoivent pas.
+ */
+export function planifierCotisations(adhesions: AdhesionAPlanifier[], formules: FormuleTarif[]): Planification {
+  const prix = new Map(formules.map((f) => [f.libelle, f.montant]));
+  const resultat: Planification = { lignes: [], sansTarif: [], rattaches: 0 };
+  for (const a of adhesions) {
+    if (a.statut !== "actif") continue;
+    if (a.titulaire_id) { resultat.rattaches += 1; continue; }
+    const montant = a.formule ? prix.get(a.formule) : undefined;
+    if (montant === undefined) resultat.sansTarif.push(a.joueur_id);
+    else resultat.lignes.push({ joueur_id: a.joueur_id, libelle: a.formule!, montant_du: montant });
+  }
+  return resultat;
+}

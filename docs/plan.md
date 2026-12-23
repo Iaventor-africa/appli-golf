@@ -24,5 +24,6 @@
 - [x] Ajout et modification d'un membre par l'accueil ou l'administrateur ; suspension avec motif
 - [x] Tarifs par saison et catégorie, cotisations, paiements et annulations (`0005_membres_cotisations.sql`, cloisonnement revérifié le 23 déc. 2026)
 - [ ] Import Excel des membres réels
-- [ ] Montants réels des cotisations de chaque club
+- [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
+- [ ] Tarifs de Yaoundé confirmés par le club (provisoires saisis) ; tarifs de Nkoabe
 - [ ] Le membre voit sa cotisation dans « Mon compte »

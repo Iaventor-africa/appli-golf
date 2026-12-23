@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculerSolde, formaterFCFA, lireMontant, lireSaison, saisonCourante } from "./cotisations.ts";
+import { calculerSolde, formaterFCFA, lireMontant, lireSaison, planifierCotisations, saisonCourante } from "./cotisations.ts";
 
 test("solde : impayée, partielle, payée", () => {
   assert.deepEqual(calculerSolde(150000, []), { paye: 0, reste: 150000, etat: "impayee" });
@@ -39,4 +39,22 @@ test("saison : année de Douala, et valeur d'adresse contrôlée", () => {
   assert.equal(lireSaison("2026", new Date("2026-06-01")), 2026);
   assert.equal(lireSaison("abc", new Date("2026-06-01")), 2026);
   assert.equal(lireSaison("1990", new Date("2026-06-01")), 2026);
+});
+
+test("planification : titulaires au tarif de leur formule, rattachés et suspendus exclus", () => {
+  const formules = [{ libelle: "National · seul", montant: 420000 }, { libelle: "National · famille", montant: 680000 }];
+  const p = planifierCotisations([
+    { joueur_id: "a", statut: "actif", formule: "National · famille", titulaire_id: null },
+    { joueur_id: "b", statut: "actif", formule: "National · famille", titulaire_id: "a" },
+    { joueur_id: "c", statut: "actif", formule: "National · seul", titulaire_id: null },
+    { joueur_id: "d", statut: "suspendu", formule: "National · seul", titulaire_id: null },
+    { joueur_id: "e", statut: "actif", formule: null, titulaire_id: null },
+    { joueur_id: "f", statut: "actif", formule: "Ancienne formule", titulaire_id: null },
+  ], formules);
+  assert.deepEqual(p.lignes, [
+    { joueur_id: "a", libelle: "National · famille", montant_du: 680000 },
+    { joueur_id: "c", libelle: "National · seul", montant_du: 420000 },
+  ]);
+  assert.deepEqual(p.sansTarif, ["e", "f"]);
+  assert.equal(p.rattaches, 1);
 });
