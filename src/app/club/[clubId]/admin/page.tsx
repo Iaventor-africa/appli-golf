@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, type RolePersonnel } from "@/lib/roles";
 import { LIBELLES_NATURES, lireSaison, type NatureSomme } from "@/lib/cotisations";
 import { copierFormules, enregistrerFormules } from "../actions";
+import { enregistrerReglagesDeparts } from "@/app/actions-departs";
+import { FormDepart } from "@/app/formulaire-depart";
 import { Formulaire, champ } from "../formulaire";
 
 export default function AdministrationClub({ params, searchParams }: PageProps<"/club/[clubId]/admin">) {
@@ -23,7 +25,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
   await exigerRole(clubId, ["admin"]);
   const supabase = await createClient();
   const [{ data: club }, { data: personnel }, { data: tarifs }] = await Promise.all([
-    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance")
+    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10")
       .eq("id", clubId).maybeSingle(),
     supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
@@ -40,11 +42,32 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
       <h1 className="text-2xl font-semibold">Administration · {club?.nom}</h1>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Paramètres des départs</h2>
-        <p className="text-sm">
-          Un départ toutes les {club?.intervalle_departs_min} minutes, {club?.joueurs_max_par_depart} joueurs au
-          maximum, réservation ouverte {club?.reservation_jours_avance} jours à l&apos;avance.
-        </p>
+        <h2 className="font-medium">Réglages des départs</h2>
+        <FormDepart action={enregistrerReglagesDeparts} libelle="Enregistrer les réglages" className="grid gap-3 sm:grid-cols-3">
+          <input type="hidden" name="club_id" value={clubId} />
+          <label className="flex flex-col gap-1 text-sm">Premier départ
+            <input name="heure_premier_depart" type="time" required defaultValue={club?.heure_premier_depart?.slice(0, 5)} className={champ} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Dernier départ
+            <input name="heure_dernier_depart" type="time" required defaultValue={club?.heure_dernier_depart?.slice(0, 5)} className={champ} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Intervalle (minutes)
+            <input name="intervalle_departs_min" type="number" min={5} max={30} required defaultValue={club?.intervalle_departs_min} className={champ} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Joueurs par départ
+            <input name="joueurs_max_par_depart" type="number" min={1} max={4} required defaultValue={club?.joueurs_max_par_depart} className={champ} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Réservation ouverte (jours à l&apos;avance)
+            <input name="reservation_jours_avance" type="number" min={0} max={60} required defaultValue={club?.reservation_jours_avance} className={champ} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">Annulation par le joueur jusqu&apos;à (minutes avant le départ)
+            <input name="annulation_minutes_avant" type="number" min={0} max={2880} step={5} required defaultValue={club?.annulation_minutes_avant} className={champ} />
+          </label>
+          <label className="flex items-center gap-2 text-sm sm:col-span-3">
+            <input name="departs_trou_10" type="checkbox" value="oui" defaultChecked={club?.departs_trou_10} />
+            Départs possibles du trou 10 (en plus du trou 1)
+          </label>
+        </FormDepart>
       </section>
 
       <section className="flex flex-col gap-2">
