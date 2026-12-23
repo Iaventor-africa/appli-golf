@@ -5,7 +5,7 @@ Clubs de lancement : Nkoabe Golf Club et Yaoundé Golf & Country Club.
 
 ## État
 
-Lot 0 (socle) : projet Next.js, schéma de base avec cloisonnement par club, calcul d'index testé.
+Lot 0 (socle) : schéma avec cloisonnement par club, calcul d'index testé, comptes et pages protégées par rôle.
 Aucun écran métier pour l'instant. Le plan de lots est dans `docs/plan.md`.
 
 ## Démarrer
@@ -19,11 +19,26 @@ npm run dev
 ## Base de données
 
 1. Créer un projet sur supabase.com.
-2. Exécuter `supabase/migrations/0001_socle.sql` puis `supabase/seed.sql` (éditeur SQL, ou `supabase db push` avec la CLI).
+2. Exécuter les migrations de `supabase/migrations/` dans l'ordre, puis `supabase/seed.sql` (éditeur SQL, ou `supabase db push` avec la CLI).
 3. Créer votre compte dans l'application, puis vous déclarer administrateur plateforme :
    `insert into public.admins_plateforme values ('<votre id auth.users>');`
 
-La migration n'a pas encore été exécutée sur une vraie base : la relire au premier passage.
+Base de développement : projet Supabase `hyljivsbjfimtvqguvtl` (organisation Appli Golf), migrations 0001 et 0002 appliquées.
+
+## Test de cloisonnement
+
+Coller `supabase/tests/cloisonnement.sql` dans l'éditeur SQL et l'exécuter. Il crée deux comptes fictifs, un par club,
+vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'affiche comme une erreur :
+`CLOISONNEMENT OK : 2 comptes x 10 contrôles, aucune fuite entre les clubs`. À relancer après chaque migration.
+
+## Pages
+
+| Page | Accès |
+| --- | --- |
+| `/connexion` | Connexion et création de compte |
+| `/compte` | Compte connecté : clubs, adhésions, rôles |
+| `/club/[clubId]` | Tout rôle du personnel dans ce club |
+| `/club/[clubId]/admin` | Administrateur du club |
 
 ## Commandes
 
