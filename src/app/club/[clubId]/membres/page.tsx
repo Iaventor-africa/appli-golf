@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
+import { rolesDansClub } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_CATEGORIES, afficherIndex, filtrerMembres, trierMembres, type LigneMembre } from "@/lib/membres";
 
@@ -19,7 +20,8 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
   const { q } = await searchParams;
   const recherche = typeof q === "string" ? q : "";
   // Tout le personnel du club consulte la liste ; la RLS ne renvoie que les adhérents de ce club.
-  await exigerRole(clubId);
+  const { roles } = await exigerRole(clubId);
+  const peutAjouter = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "admin");
   const supabase = await createClient();
   const [{ data: club }, { data, error }] = await Promise.all([
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
@@ -53,6 +55,11 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
         <p className="text-sm text-neutral-600">{membres.length} membres, dont {actifs} actifs</p>
       </div>
 
+      {peutAjouter ? (
+        <Link href={`/club/${clubId}/membres/nouveau`}
+          className="self-start rounded bg-green-800 px-4 py-2 font-medium text-white">Ajouter un membre</Link>
+      ) : null}
+
       <form className="flex gap-2">
         <input name="q" defaultValue={recherche} placeholder="Nom, prénom ou téléphone"
           className="flex-1 rounded border border-neutral-300 px-3 py-2" />
@@ -72,7 +79,9 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
           <tbody>
             {affiches.map((x) => (
               <tr key={x.joueur_id} className="border-b border-neutral-100">
-                <td className="py-2 font-medium">{x.nom} {x.prenom}</td>
+                <td className="py-2 font-medium">
+                  <Link href={`/club/${clubId}/membres/${x.joueur_id}`} className="underline">{x.nom} {x.prenom}</Link>
+                </td>
                 <td>{LIBELLES_CATEGORIES[x.categorie]}</td>
                 <td className={x.statut === "suspendu" ? "text-red-700" : ""}>{x.statut === "actif" ? "Actif" : "Suspendu"}</td>
                 <td className="text-right tabular-nums">{afficherIndex(x.index_courant)}</td>
