@@ -26,8 +26,9 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
     <>
       <h1 className="text-2xl font-semibold">{club?.nom ?? "Club"}</h1>
       <p className="text-sm text-neutral-600">Vos rôles : {mesRoles.map((r) => LIBELLES_ROLES[r]).join(", ")}</p>
-      <p>Les écrans membres, départs et compétitions arrivent avec les lots suivants.</p>
+      <p>Les écrans départs et compétitions arrivent avec les lots suivants.</p>
       <ul className="list-disc pl-5">
+        <li><Link href={`/club/${clubId}/membres`} className="underline">Membres du club</Link></li>
         {mesRoles.includes("admin") ? (
           <li><Link href={`/club/${clubId}/admin`} className="underline">Administration du club</Link></li>
         ) : null}

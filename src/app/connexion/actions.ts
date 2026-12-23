@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { cheminDeRetour } from "@/lib/roles";
+import { adresseDeConnexion, cheminDeRetour } from "@/lib/roles";
 
 export type EtatFormulaire = { erreur?: string; message?: string };
 
@@ -12,9 +12,10 @@ function texte(formData: FormData, champ: string): string {
 }
 
 export async function seConnecter(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const email = texte(formData, "email");
+  const saisie = texte(formData, "email");
   const motDePasse = String(formData.get("mot_de_passe") ?? "");
-  if (!email || !motDePasse) return { erreur: "Renseignez l'e-mail et le mot de passe." };
+  if (!saisie || !motDePasse) return { erreur: "Renseignez l'e-mail ou l'identifiant, et le mot de passe." };
+  const email = adresseDeConnexion(saisie);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
@@ -23,7 +24,7 @@ export async function seConnecter(_etat: EtatFormulaire, formData: FormData): Pr
       erreur:
         error.code === "email_not_confirmed"
           ? "Confirmez d'abord votre adresse avec le lien reçu par e-mail."
-          : "E-mail ou mot de passe incorrect.",
+          : "Identifiant ou mot de passe incorrect.",
     };
   }
   redirect(cheminDeRetour(formData.get("retour")));
