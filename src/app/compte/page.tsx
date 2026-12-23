@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { exigerConnexion, lireMesRoles } from "@/lib/auth";
+import { exigerConnexion, lireMaFiche, lireMesRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { LIBELLES_ROLES, rolesDansClub } from "@/lib/roles";
+import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { seDeconnecter } from "@/app/connexion/actions";
 
 export default function PageCompte() {
@@ -19,18 +19,20 @@ export default function PageCompte() {
 async function ContenuCompte() {
   const utilisateur = await exigerConnexion("/compte");
   const supabase = await createClient();
-  const [roles, { data: joueur }, { data: clubs }, { data: adhesions }] = await Promise.all([
+  const joueur = await lireMaFiche(utilisateur);
+  const [roles, { data: clubs }, { data: adhesions }] = await Promise.all([
     lireMesRoles(utilisateur),
-    supabase.from("joueurs").select("prenom, nom").eq("id", utilisateur.id).maybeSingle(),
     supabase.from("clubs").select("id, nom").order("nom"),
-    supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", utilisateur.id),
+    joueur
+      ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", joueur.id)
+      : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null }[] }),
   ]);
 
   return (
     <>
       <p>
-        {joueur ? `${joueur.prenom} ${joueur.nom}` : utilisateur.email}
-        {joueur && utilisateur.email ? <span className="text-neutral-500"> · {utilisateur.email}</span> : null}
+        {joueur ? `${joueur.prenom} ${joueur.nom}` : libelleCompte(utilisateur.email)}
+        {joueur && utilisateur.email ? <span className="text-neutral-500"> · {libelleCompte(utilisateur.email)}</span> : null}
       </p>
 
       <ul className="flex flex-col gap-3">

@@ -46,9 +46,9 @@ begin
     set local role authenticated;
 
     -- Témoins : sans eux, un « 0 » pourrait venir d'un test cassé plutôt que du cloisonnement.
-    select count(*) into n from public.adhesions where club_id = mon_club;
+    select count(*) into n from public.adhesions where club_id = mon_club and joueur_id = moi;
     if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas ses adhésions]', i); end if;
-    select count(*) into n from public.journal_audit where club_id = mon_club;
+    select count(*) into n from public.journal_audit where club_id = mon_club and auteur_id = moi;
     if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas son journal]', i); end if;
 
     select count(*) into n from public.adhesions where club_id = autre_club;

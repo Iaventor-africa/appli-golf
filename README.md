@@ -25,6 +25,12 @@ npm run dev
 
 Base de développement : projet Supabase `hyljivsbjfimtvqguvtl` (organisation Appli Golf), migrations 0001 et 0002 appliquées.
 
+## Comptes et données de test
+
+- `supabase/tests/membres-fictifs.sql` : 10 membres fictifs (5 par club), sans compte.
+- Comptes à identifiant : créés dans Supabase (Authentication, Add user) avec l'adresse `identifiant@appligolf.test` ;
+  on se connecte ensuite en tapant seulement l'identifiant. Mots de passe hors du dépôt. À supprimer avant les vraies données.
+
 ## Test de cloisonnement
 
 Coller `supabase/tests/cloisonnement.sql` dans l'éditeur SQL et l'exécuter. Il crée deux comptes fictifs, un par club,
@@ -38,6 +44,7 @@ vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'aff
 | `/connexion` | Connexion et création de compte |
 | `/compte` | Compte connecté : clubs, adhésions, rôles |
 | `/club/[clubId]` | Tout rôle du personnel dans ce club |
+| `/club/[clubId]/membres` | Tout rôle du personnel : liste et recherche des membres |
 | `/club/[clubId]/admin` | Administrateur du club |
 
 ## Commandes

@@ -30,8 +30,8 @@ export function Formulaires({ retour }: { retour: string }) {
       {mode === "connexion" ? (
         <form action={actionConnexion} className="flex flex-col gap-3">
           <input type="hidden" name="retour" value={retour} />
-          <label className="flex flex-col gap-1">E-mail
-            <input name="email" type="email" autoComplete="email" required className={champ} />
+          <label className="flex flex-col gap-1">E-mail ou identifiant
+            <input name="email" type="text" autoComplete="username" autoCapitalize="none" required className={champ} />
           </label>
           <label className="flex flex-col gap-1">Mot de passe
             <input name="mot_de_passe" type="password" autoComplete="current-password" required className={champ} />

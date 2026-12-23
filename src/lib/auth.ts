@@ -15,10 +15,23 @@ export async function exigerConnexion(retour = "/compte"): Promise<Utilisateur> 
   return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
 }
 
-/** Les rôles du compte connecté, tous clubs confondus (la RLS ne renvoie que les siens). */
-export async function lireMesRoles(utilisateur: Utilisateur): Promise<RoleDansClub[]> {
+export type MaFiche = { id: string; prenom: string; nom: string };
+
+/** La fiche joueur rattachée au compte connecté (null si le compte n'en a pas encore). */
+export async function lireMaFiche(utilisateur: Utilisateur): Promise<MaFiche | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("roles").select("club_id, role").eq("joueur_id", utilisateur.id);
+  const { data, error } = await supabase
+    .from("joueurs").select("id, prenom, nom").eq("compte_id", utilisateur.id).maybeSingle();
+  if (error) throw new Error(`Lecture de la fiche joueur impossible : ${error.message}`);
+  return data;
+}
+
+/** Les rôles du compte connecté, tous clubs confondus. */
+export async function lireMesRoles(utilisateur: Utilisateur): Promise<RoleDansClub[]> {
+  const fiche = await lireMaFiche(utilisateur);
+  if (!fiche) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("roles").select("club_id, role").eq("joueur_id", fiche.id);
   if (error) throw new Error(`Lecture des rôles impossible : ${error.message}`);
   return (data ?? []) as RoleDansClub[];
 }
