@@ -43,6 +43,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
 
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">Réglages des départs</h2>
+        <p className="text-sm"><Link href={`/club/${clubId}/parcours`} className="underline">Parcours : pars et difficulté des trous</Link></p>
         <FormDepart action={enregistrerReglagesDeparts} libelle="Enregistrer les réglages" className="grid gap-3 sm:grid-cols-3">
           <input type="hidden" name="club_id" value={clubId} />
           <label className="flex flex-col gap-1 text-sm">Premier départ

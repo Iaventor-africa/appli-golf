@@ -28,6 +28,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
       <p className="text-sm text-neutral-600">Vos rôles : {mesRoles.map((r) => LIBELLES_ROLES[r]).join(", ")}</p>
       <ul className="list-disc pl-5">
         <li><Link href={`/club/${clubId}/departs`} className="underline">Feuille de départs</Link></li>
+        <li><Link href={`/club/${clubId}/competitions`} className="underline">Compétitions</Link></li>
         <li><Link href={`/club/${clubId}/membres`} className="underline">Membres du club</Link></li>
         {mesRoles.some((r) => r === "accueil" || r === "admin" || r === "comite") ? (
           <li><Link href={`/club/${clubId}/cotisations`} className="underline">Cotisations</Link></li>

@@ -17,6 +17,9 @@ declare
   autre_compte uuid;
   cotis uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   paiements bigint[] := array[0, 0]::bigint[];
+  comps uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  inscr uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  parc uuid;
   p_id bigint;
   n int;
   echecs int := 0;
@@ -44,6 +47,13 @@ begin
     paiements[i] := p_id;
     insert into public.reservations_depart (club_id, jour, heure, joueur_id, reserve_par)
       values (clubs_a[i], current_date + 30, '07:00', comptes[i], comptes[i]);
+    insert into public.parcours (club_id, nom, nb_trous) values (clubs_a[i], 'Test cloisonnement', 9) returning id into parc;
+    insert into public.competitions (id, club_id, parcours_id, nom, jour, date_limite_inscription, statut, cree_par)
+      values (comps[i], clubs_a[i], parc, 'Test', current_date + 30, current_date + 20, 'tirage_publie', comptes[i]);
+    insert into public.inscriptions_competition (id, competition_id, club_id, joueur_id, heure_depart)
+      values (inscr[i], comps[i], clubs_a[i], comptes[i], '08:00');
+    insert into public.scores_competition (inscription_id, club_id, trou, coups, saisi_par)
+      values (inscr[i], clubs_a[i], 1, 4, comptes[i]);
   end loop;
 
   for i in 1..2 loop
@@ -133,6 +143,44 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    -- Compétitions : témoin, puis rien de l'autre club.
+    select count(*) into n from public.scores_competition where inscription_id = inscr[i];
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas ses scores]', i); end if;
+    select count(*) into n from public.competitions where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les compétitions de l''autre club]', i); end if;
+    select count(*) into n from public.inscriptions_competition where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les inscrits de l''autre club]', i); end if;
+    select count(*) into n from public.scores_competition where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les scores de l''autre club]', i); end if;
+    update public.competitions set nom = 'Piratée' where id = comps[3 - i];
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s modifie une compétition de l''autre club]', i); end if;
+    begin
+      perform public.inscrits_competition(comps[3 - i]);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s lit les inscrits de l''autre club]', i);
+    exception when no_data_found then null;
+    end;
+    begin
+      perform public.inscrire_competition(comps[3 - i], null);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s s''inscrit dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.saisir_score(inscr[3 - i], 2, 5);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s saisit un score dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.tirer_departs(comps[3 - i], 'index');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s fait le tirage de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.valider_carte(inscr[3 - i], false, 'intrus');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s touche une carte de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     -- Un paiement ne se supprime ni ne se modifie, même dans son propre club.
     delete from public.paiements_cotisation where id = paiements[i];
     get diagnostics n = row_count;
@@ -145,7 +193,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 24 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 34 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;

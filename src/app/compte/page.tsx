@@ -46,7 +46,12 @@ async function ContenuCompte() {
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-medium">Mes prochains départs</h2>
-          {adhesions?.length ? <Link href="/reserver" className="rounded bg-green-800 px-3 py-1.5 text-sm font-medium text-white">Réserver</Link> : null}
+          {adhesions?.length ? (
+            <span className="flex gap-2">
+              <Link href="/competitions" className="rounded border border-green-800 px-3 py-1.5 text-sm font-medium text-green-800">Compétitions</Link>
+              <Link href="/reserver" className="rounded bg-green-800 px-3 py-1.5 text-sm font-medium text-white">Réserver</Link>
+            </span>
+          ) : null}
         </div>
         {departs?.length ? (
           <ul className="flex flex-col gap-2 text-sm">

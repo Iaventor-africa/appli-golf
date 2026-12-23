@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages réservées aux comptes connectés. Le contrôle fin par rôle se fait dans chaque page.
-const PREFIXES_PROTEGES = ["/compte", "/club", "/reserver"];
+const PREFIXES_PROTEGES = ["/compte", "/club", "/reserver", "/competitions"];
 
 /** Rafraîchit la session Supabase à chaque requête et renvoie vers la connexion si besoin. */
 export async function mettreAJourSession(request: NextRequest) {
