@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AideInstallation } from "./installer";
 
 export default function Accueil() {
   return (
@@ -12,6 +13,7 @@ export default function Accueil() {
       <Link href="/connexion" className="w-fit rounded bg-green-800 px-4 py-2 font-medium text-white">
         Se connecter ou créer un compte
       </Link>
+      <AideInstallation />
     </main>
   );
 }
