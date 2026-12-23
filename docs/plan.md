@@ -17,3 +17,12 @@
 - [x] Protection des pages du personnel selon le rôle
 - [x] Test de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement (`supabase/tests/cloisonnement.sql`, passé le 21 déc. 2026)
 - [ ] Déploiement Vercel avec un environnement de test séparé
+
+## Avancement du lot 1
+
+- [x] Membres sans compte, connexion par identifiant, rôle starter, liste des membres (10 membres fictifs)
+- [x] Ajout et modification d'un membre par l'accueil ou l'administrateur ; suspension avec motif
+- [x] Tarifs par saison et catégorie, cotisations, paiements et annulations (`0005_membres_cotisations.sql`, cloisonnement revérifié le 23 déc. 2026)
+- [ ] Import Excel des membres réels
+- [ ] Montants réels des cotisations de chaque club
+- [ ] Le membre voit sa cotisation dans « Mon compte »

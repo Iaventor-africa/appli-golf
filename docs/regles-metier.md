@@ -13,7 +13,11 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 ## Membres et cotisations
 - Une adhésion par joueur et par club : catégorie (membre, junior, corporate, invité), statut (actif, suspendu).
 - Une cotisation par membre et par saison. Un membre en retard peut réserver ; le blocage est une option du club.
-- Green-fee invité : 20 000 FCFA. Cotisations et droits de jeu : à fournir.
+- Saison = année civile. Tarif par club, saison et catégorie, saisi par l'administrateur du club (montants réels à fournir).
+- L'accueil crée les cotisations de la saison pour les membres actifs, au tarif de leur catégorie, puis enregistre les paiements reçus (espèces, carte, Mobile Money reçu à l'accueil, virement). Paiement en plusieurs fois possible.
+- Un paiement ne se modifie ni ne se supprime : une annulation crée une écriture inverse avec motif, et une ligne dans `journal_audit`.
+- Une suspension ou réactivation de membre exige un motif, tracé dans `journal_audit`.
+- Green-fee invité : 20 000 FCFA. Droits de jeu : à fournir.
 
 ## Compétitions
 - Formules : Stableford individuel, stroke play net, scramble à 2.
