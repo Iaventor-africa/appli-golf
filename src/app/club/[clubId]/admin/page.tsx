@@ -25,7 +25,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
   await exigerRole(clubId, ["admin"]);
   const supabase = await createClient();
   const [{ data: club }, { data: personnel }, { data: tarifs }] = await Promise.all([
-    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_jours_avant")
+    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10")
       .eq("id", clubId).maybeSingle(),
     supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
@@ -60,8 +60,12 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
           <label className="flex flex-col gap-1 text-sm">Réservation ouverte (jours à l&apos;avance)
             <input name="reservation_jours_avance" type="number" min={0} max={60} required defaultValue={club?.reservation_jours_avance} className={champ} />
           </label>
-          <label className="flex flex-col gap-1 text-sm">Annulation par le joueur jusqu&apos;à (jours avant)
-            <input name="annulation_jours_avant" type="number" min={0} max={7} required defaultValue={club?.annulation_jours_avant} className={champ} />
+          <label className="flex flex-col gap-1 text-sm">Annulation par le joueur jusqu&apos;à (minutes avant le départ)
+            <input name="annulation_minutes_avant" type="number" min={0} max={2880} step={5} required defaultValue={club?.annulation_minutes_avant} className={champ} />
+          </label>
+          <label className="flex items-center gap-2 text-sm sm:col-span-3">
+            <input name="departs_trou_10" type="checkbox" value="oui" defaultChecked={club?.departs_trou_10} />
+            Départs possibles du trou 10 (en plus du trou 1)
           </label>
         </FormDepart>
       </section>

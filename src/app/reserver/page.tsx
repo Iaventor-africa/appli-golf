@@ -4,7 +4,7 @@ import { exigerConnexion, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   aujourdhui, genererCreneaux, grouperParCreneau, heureActuelle, joursReservables, libelleJour, lireJour,
-  motifBlocage, peutAnnulerSoiMeme, type Blocage, type LigneFeuille,
+  libelleDelai, motifBlocage, peutAnnulerSoiMeme, trousDepart, type Blocage, type LigneFeuille,
 } from "@/lib/departs";
 import { annulerReservation, reserverDepart } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
@@ -44,7 +44,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   const sp = await searchParams;
   const club = mesClubs.find((c) => c.id === sp.club) ?? mesClubs[0];
   const { data: reglages } = await supabase.from("clubs")
-    .select("heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, annulation_jours_avant")
+    .select("heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, annulation_minutes_avant, departs_trou_10")
     .eq("id", club.id).single();
   if (!reglages) throw new Error("Club introuvable");
 
@@ -57,7 +57,9 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   ]);
   if (error) throw new Error(`Lecture des départs impossible : ${error.message}`);
   const feuille = (lignes ?? []) as LigneFeuille[];
-  const groupes = grouperParCreneau(genererCreneaux(reglages), feuille);
+  const trous = trousDepart(reglages.departs_trou_10);
+  const departs = [...grouperParCreneau(genererCreneaux(reglages), feuille).entries()]
+    .flatMap(([heure, joueurs]) => trous.map((trou) => ({ heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou) })));
   const maPlace = feuille.find((l) => l.est_moi);
   const maintenant = heureActuelle();
   const lien = (j: string, c = club.id) => `/reserver?club=${c}&jour=${j}`;
@@ -87,25 +89,36 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
 
       {maPlace ? (
         <div className="flex flex-col gap-2 rounded border border-green-800 bg-green-50 p-3 text-sm">
-          <p>Votre départ {libelleJour(jour)} : <strong>{maPlace.heure.slice(0, 5)}</strong></p>
-          {peutAnnulerSoiMeme(jour, jourCourant, reglages.annulation_jours_avant) ? (
+          <p>
+            Votre départ {libelleJour(jour)} : <strong>{maPlace.heure.slice(0, 5)}</strong>
+            {trous.length > 1 ? <>, trou <strong>{maPlace.trou_depart}</strong></> : null}
+          </p>
+          {peutAnnulerSoiMeme(jour, maPlace.heure, jourCourant, maintenant, reglages.annulation_minutes_avant) ? (
             <FormDepart action={annulerReservation} libelle="Annuler ma réservation (et mes invités)" style="danger">
               <input type="hidden" name="reservation_id" value={maPlace.reservation_id} />
             </FormDepart>
-          ) : <p className="text-neutral-600">Pour annuler, adressez-vous à l&apos;accueil.</p>}
+          ) : (
+            <p className="text-neutral-600">
+              L&apos;annulation en ligne se fait jusqu&apos;à {libelleDelai(reglages.annulation_minutes_avant)} avant le départ :
+              adressez-vous à l&apos;accueil.
+            </p>
+          )}
         </div>
       ) : null}
 
       <ol className="flex flex-col divide-y divide-neutral-200 rounded border border-neutral-200">
-        {[...groupes.entries()].map(([heure, joueurs]) => {
+        {departs.map(({ heure, trou, joueurs }) => {
           const blocage = motifBlocage(heure, (blocages ?? []) as Blocage[]);
           const libres = reglages.joueurs_max_par_depart - joueurs.length;
           const passe = jour === jourCourant && heure <= maintenant;
           const reservable = !blocage && !passe && libres > 0 && !maPlace && club.statut === "actif";
           return (
-            <li key={heure} className={`flex flex-col gap-1 p-3 ${passe || blocage ? "text-neutral-400" : ""}`}>
+            <li key={`${heure}-${trou}`} className={`flex flex-col gap-1 p-3 ${passe || blocage ? "text-neutral-400" : ""}`}>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-mono text-lg font-semibold">{heure}</span>
+                <span>
+                  <span className="font-mono text-lg font-semibold">{heure}</span>
+                  {trous.length > 1 ? <span className="ml-2 text-sm">trou {trou}</span> : null}
+                </span>
                 <span className="text-sm">
                   {blocage ? `Bloqué · ${blocage}` : passe ? "Passé" : libres > 0 ? `${libres} place${libres > 1 ? "s" : ""}` : "Complet"}
                 </span>
@@ -114,8 +127,10 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
               {reservable ? (
                 <details>
                   <summary className="cursor-pointer text-sm font-medium text-green-800">Réserver ce départ</summary>
-                  <FormDepart action={reserverDepart} libelle={`Réserver ${heure}`} className="mt-2 flex flex-col items-start gap-2">
+                  <FormDepart action={reserverDepart} libelle={`Réserver ${heure}${trous.length > 1 ? `, trou ${trou}` : ""}`}
+                    className="mt-2 flex flex-col items-start gap-2">
                     <input type="hidden" name="club_id" value={club.id} />
+                    <input type="hidden" name="trou_depart" value={trou} />
                     <input type="hidden" name="jour" value={jour} />
                     <input type="hidden" name="heure" value={heure} />
                     {Array.from({ length: Math.min(libres - 1, 3) }, (_, i) => (

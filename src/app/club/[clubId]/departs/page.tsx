@@ -4,7 +4,7 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
 import {
-  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, libelleJour, lireJour, motifBlocage,
+  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, libelleJour, lireJour, motifBlocage, trousDepart,
   type Blocage, type LigneFeuille,
 } from "@/lib/departs";
 import { ajouterAuDepart, annulerReservation, marquerAbsents, pointerDepart } from "@/app/actions-departs";
@@ -33,7 +33,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const supabase = await createClient();
   const [{ data: club }, { data: lignes, error }, { data: blocages }, { data: membres }] = await Promise.all([
     supabase.from("clubs")
-      .select("nom, heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart")
+      .select("nom, heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, departs_trou_10")
       .eq("id", clubId).single(),
     supabase.rpc("feuille_departs", { club: clubId, p_jour: jour }),
     supabase.from("blocages_departs").select("heure_debut, heure_fin, motif").eq("club_id", clubId).eq("jour", jour),
@@ -43,7 +43,9 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   ]);
   if (error || !club) throw new Error(`Lecture de la feuille impossible : ${error?.message ?? "club introuvable"}`);
 
-  const groupes = grouperParCreneau(genererCreneaux(club), (lignes ?? []) as LigneFeuille[]);
+  const trous = trousDepart(club.departs_trou_10);
+  const departs = [...grouperParCreneau(genererCreneaux(club), (lignes ?? []) as LigneFeuille[]).entries()]
+    .flatMap(([heure, joueurs]) => trous.map((trou) => ({ heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou) })));
   const choixMembres = (membres ?? [])
     .map((m) => {
       const j = m.joueurs as unknown as { prenom: string; nom: string };
@@ -81,12 +83,15 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
       ) : null}
 
       <ol className="flex flex-col divide-y divide-neutral-200 rounded border border-neutral-200">
-        {[...groupes.entries()].map(([heure, joueurs]) => {
+        {departs.map(({ heure, trou, joueurs }) => {
           const blocage = motifBlocage(heure, (blocages ?? []) as Blocage[]);
           const libres = club.joueurs_max_par_depart - joueurs.length;
           return (
-            <li key={heure} className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-start ${blocage ? "bg-amber-50" : ""}`}>
-              <div className="w-20 shrink-0 font-mono text-lg font-semibold">{heure}</div>
+            <li key={`${heure}-${trou}`} className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-start ${blocage ? "bg-amber-50" : ""}`}>
+              <div className="w-24 shrink-0">
+                <span className="font-mono text-lg font-semibold">{heure}</span>
+                {trous.length > 1 ? <span className="block text-sm text-neutral-600">trou {trou}</span> : null}
+              </div>
               <div className="flex flex-1 flex-col gap-2">
                 {blocage ? <p className="text-sm text-amber-800">Bloqué : {blocage}</p> : null}
                 {joueurs.map((j) => (
@@ -129,6 +134,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
                         <input type="hidden" name="club_id" value={clubId} />
                         <input type="hidden" name="jour" value={jour} />
                         <input type="hidden" name="heure" value={heure} />
+                        <input type="hidden" name="trou_depart" value={trou} />
                         <select name="joueur_id" defaultValue="" className={champ} aria-label="Membre">
                           <option value="">— Membre —</option>
                           {choixMembres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}

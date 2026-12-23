@@ -7,7 +7,8 @@ export type ReglagesDeparts = {
   intervalle_departs_min: number;
   joueurs_max_par_depart: number;
   reservation_jours_avance: number;
-  annulation_jours_avant: number;
+  annulation_minutes_avant: number;
+  departs_trou_10: boolean;
 };
 
 function minutes(heure: string): number {
@@ -64,9 +65,29 @@ export function lireJour(valeur: unknown, parDefaut: string): string {
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== valeur ? parDefaut : valeur;
 }
 
-/** Le joueur peut-il encore annuler lui-même ? (même règle que la base) */
-export function peutAnnulerSoiMeme(jour: string, jourCourant: string, annulationJoursAvant: number): boolean {
-  return jour >= ajouterJours(jourCourant, annulationJoursAvant);
+/**
+ * Le joueur peut-il encore annuler lui-même ? Jusqu'à N minutes avant l'heure du départ (même règle que la base).
+ * Jours et heures sont ceux de Douala.
+ */
+export function peutAnnulerSoiMeme(
+  jour: string, heure: string, jourCourant: string, heureCourante: string, annulationMinutesAvant: number,
+): boolean {
+  const depart = Date.parse(`${jour}T${heureCourte(heure)}:00Z`);
+  const maintenant = Date.parse(`${jourCourant}T${heureCourte(heureCourante)}:00Z`);
+  return depart - maintenant >= annulationMinutesAvant * 60_000;
+}
+
+/** « 1 h », « 30 min », « 1 h 30 », « 24 h » : délai d'annulation lisible. */
+export function libelleDelai(minutesAvant: number): string {
+  const h = Math.floor(minutesAvant / 60);
+  const m = minutesAvant % 60;
+  if (h === 0) return `${m} min`;
+  return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h`;
+}
+
+/** Trous de départ ouverts dans le club. */
+export function trousDepart(departsTrou10: boolean): (1 | 10)[] {
+  return departsTrou10 ? [1, 10] : [1];
 }
 
 /** « mardi 23 décembre » */
@@ -76,7 +97,7 @@ export function libelleJour(jour: string): string {
 }
 
 export type LigneFeuille = {
-  reservation_id: string; heure: string; joueur_id: string | null; nom: string;
+  reservation_id: string; heure: string; trou_depart: number; joueur_id: string | null; nom: string;
   statut: "reservee" | "arrivee" | "absente" | "annulee"; invite: boolean; reserve_par_moi: boolean; est_moi: boolean;
 };
 

@@ -31,5 +31,7 @@
 ## Avancement du lot 2
 
 - [x] Feuille de départs du jour (personnel), réglages par club, réservation en ligne par les membres avec invités, annulation, arrivées et absents (`0007_departs.sql`, parcours et cloisonnement vérifiés le 23 déc. 2026)
-- [ ] Règles de réservation confirmées par les clubs (valeurs actuelles : hypothèses)
+- [x] Départ du trou 1 ou du trou 10, annulation par le joueur jusqu'à 1 h avant (`0009_departs_trou_10_annulation.sql`)
+- [ ] Règles de réservation confirmées par les clubs (10 min, 4 joueurs, 7 jours : hypothèses gardées par Ol)
+- Compétitions (lot 3) : mises de côté à la demande d'Ol le 23 déc. 2026, travail conservé sur la branche `lot3-competitions`. La migration `0008_competitions.sql` est déjà appliquée (tables vides, sans écran).
 - [ ] Une journée réelle tenue dans l'application

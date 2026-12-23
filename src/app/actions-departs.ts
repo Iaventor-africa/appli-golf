@@ -16,6 +16,11 @@ function messageErreur(error: PostgrestError): string {
   return "L'opération a échoué. Réessayez, ou prévenez l'accueil.";
 }
 
+/** Trou de départ lu dans le formulaire : 10 si demandé, sinon 1. */
+function trou(formData: FormData): 1 | 10 {
+  return texte(formData, "trou_depart") === "10" ? 10 : 1;
+}
+
 function rafraichir() {
   revalidatePath("/", "layout");
 }
@@ -26,10 +31,11 @@ export async function reserverDepart(_etat: EtatDepart, formData: FormData): Pro
   const supabase = await createClient();
   const { error } = await supabase.rpc("reserver_depart", {
     club: texte(formData, "club_id"), p_jour: texte(formData, "jour"), p_heure: texte(formData, "heure"), invites,
+    p_trou: trou(formData),
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
-  return { message: `Départ réservé à ${texte(formData, "heure")}.` };
+  return { message: `Départ réservé à ${texte(formData, "heure")}, trou ${trou(formData)}.` };
 }
 
 /** Ajout d'un membre ou d'un invité sur un départ, par le personnel. */
@@ -40,7 +46,7 @@ export async function ajouterAuDepart(_etat: EtatDepart, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.rpc("ajouter_au_depart", {
     club: texte(formData, "club_id"), p_jour: texte(formData, "jour"), p_heure: texte(formData, "heure"),
-    p_joueur: joueur || null, p_nom_invite: joueur ? null : invite,
+    p_joueur: joueur || null, p_nom_invite: joueur ? null : invite, p_trou: trou(formData),
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
@@ -86,16 +92,16 @@ export async function enregistrerReglagesDeparts(_etat: EtatDepart, formData: Fo
     intervalle_departs_min: entier("intervalle_departs_min"),
     joueurs_max_par_depart: entier("joueurs_max_par_depart"),
     reservation_jours_avance: entier("reservation_jours_avance"),
-    annulation_jours_avant: entier("annulation_jours_avant"),
+    annulation_minutes_avant: entier("annulation_minutes_avant"),
   };
   if (Object.values(reglages).some((v) => v === "" || Number.isNaN(v))) return { erreur: "Remplissez tous les réglages." };
   if (reglages.heure_premier_depart >= reglages.heure_dernier_depart) {
     return { erreur: "Le premier départ doit précéder le dernier." };
   }
   const supabase = await createClient();
-  const { data, error } = await supabase.from("clubs").update(reglages).eq("id", texte(formData, "club_id")).select("id");
+  const { data, error } = await supabase.from("clubs").update({ ...reglages, departs_trou_10: formData.get("departs_trou_10") === "oui" }).eq("id", texte(formData, "club_id")).select("id");
   if (error) {
-    return { erreur: error.code === "23514" ? "Une valeur sort des limites autorisées (intervalle 5 à 30 min, 1 à 4 joueurs, réservation 0 à 60 jours, annulation 0 à 7 jours)." : messageErreur(error) };
+    return { erreur: error.code === "23514" ? "Une valeur sort des limites autorisées (intervalle 5 à 30 min, 1 à 4 joueurs, réservation 0 à 60 jours, annulation 0 à 2 880 minutes)." : messageErreur(error) };
   }
   if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };
   rafraichir();

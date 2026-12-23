@@ -4,7 +4,7 @@ import { exigerConnexion, lireMaFiche, lireMesRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { seDeconnecter } from "@/app/connexion/actions";
-import { aujourdhui, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
+import { aujourdhui, heureActuelle, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
 import { annulerReservation } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 
@@ -24,16 +24,17 @@ async function ContenuCompte() {
   const supabase = await createClient();
   const joueur = await lireMaFiche(utilisateur);
   const jourCourant = aujourdhui();
+  const heureCourante = heureActuelle();
   const [roles, { data: clubs }, { data: adhesions }, { data: departs }] = await Promise.all([
     lireMesRoles(utilisateur),
-    supabase.from("clubs").select("id, nom, annulation_jours_avant").order("nom"),
+    supabase.from("clubs").select("id, nom, annulation_minutes_avant, departs_trou_10").order("nom"),
     joueur
       ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", joueur.id)
       : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null }[] }),
     joueur
-      ? supabase.from("reservations_depart").select("id, club_id, jour, heure").eq("joueur_id", joueur.id)
+      ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart").eq("joueur_id", joueur.id)
         .neq("statut", "annulee").gte("jour", jourCourant).order("jour").order("heure")
-      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string }[] }),
+      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number }[] }),
   ]);
 
   return (
@@ -54,8 +55,8 @@ async function ContenuCompte() {
               const club = clubs?.find((c) => c.id === d.club_id);
               return (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-neutral-200 p-3">
-                  <span>{libelleJour(d.jour)} à <strong>{d.heure.slice(0, 5)}</strong> · {club?.nom}</span>
-                  {club && peutAnnulerSoiMeme(d.jour, jourCourant, club.annulation_jours_avant) ? (
+                  <span>{libelleJour(d.jour)} à <strong>{d.heure.slice(0, 5)}</strong>{club?.departs_trou_10 ? ` · trou ${d.trou_depart}` : ""} · {club?.nom}</span>
+                  {club && peutAnnulerSoiMeme(d.jour, d.heure, jourCourant, heureCourante, club.annulation_minutes_avant) ? (
                     <FormDepart action={annulerReservation} libelle="Annuler" style="danger" className="flex">
                       <input type="hidden" name="reservation_id" value={d.id} />
                     </FormDepart>
