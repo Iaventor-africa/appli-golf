@@ -32,20 +32,20 @@ export function AideInstallation() {
   if (evenement) {
     return (
       <button type="button" onClick={() => evenement.prompt()}
-        className="w-fit rounded border border-green-800 px-4 py-2 font-medium text-green-800">
+        className="bouton bouton-clair w-fit">
         Installer l&apos;appli sur cet appareil
       </button>
     );
   }
   if (plateforme === "ios") {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-encre-2">
         Sur iPhone : touchez le bouton Partager de Safari, puis « Sur l&apos;écran d&apos;accueil » pour installer l&apos;appli.
       </p>
     );
   }
   return (
-    <p className="text-sm text-neutral-600">
+    <p className="text-sm text-encre-2">
       Sur Android : menu ⋮ de Chrome, puis « Installer l&apos;application » ou « Ajouter à l&apos;écran d&apos;accueil ».
     </p>
   );

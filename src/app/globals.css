@@ -1,24 +1,121 @@
 @import "tailwindcss";
 
+/*
+ * Couleurs relevées sur le logo du Golf & Country Club de Yaoundé :
+ * vert du nom, violet du drapeau, or de la couronne.
+ * Vert = actions, violet = « mon choix, mon départ », or = appel principal sur fond vert.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --marque: #00501c;
+  --marque-fonce: #003a14;
+  --marque-moyen: #1d6b38;
+  --marque-pale: #e3f0e7;
+  --accent: #632c80;
+  --accent-pale: #f1e8f6;
+  --or: #f5a00f;
+  --or-pale: #ffedcc;
+  --sur-or: #00300f;
+}
+
+/* Un club dont l'appli n'a pas encore le logo garde les mêmes écrans, sans les couleurs de Yaoundé. */
+body:has([data-identite="neutre"]) {
+  --marque: #2b4a55;
+  --marque-fonce: #1c343d;
+  --marque-moyen: #44636e;
+  --marque-pale: #e4ecef;
+  --accent: #2b4a55;
+  --accent-pale: #e4ecef;
+  --or: #ffffff;
+  --or-pale: #e4ecef;
+  --sur-or: #1c343d;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--police), system-ui, sans-serif;
+  --color-marque: var(--marque);
+  --color-marque-fonce: var(--marque-fonce);
+  --color-marque-moyen: var(--marque-moyen);
+  --color-marque-pale: var(--marque-pale);
+  --color-accent: var(--accent);
+  --color-accent-pale: var(--accent-pale);
+  --color-or: var(--or);
+  --color-or-pale: var(--or-pale);
+  --color-sur-or: var(--sur-or);
+  --color-fond: #f4f7f5;
+  --color-encre: #17211b;
+  --color-encre-2: #4d5b52;
+  --color-trait: #d3ddd6;
+  --color-ok: #17693a;
+  --color-ok-pale: #e0f2e6;
+  --color-alerte: #855300;
+  --color-alerte-pale: #fff1cf;
+  --color-refus: #b3261e;
+  --color-refus-pale: #fbe6e4;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--color-fond);
+    color: var(--color-encre);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
   }
+  h1, h2, h3 { font-weight: 700; line-height: 1.2; text-wrap: balance; }
+  button, summary, select, label:has(input[type="checkbox"]) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sur-marque :focus-visible { outline-color: var(--or); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@layer components {
+  /* Boutons : 44 px de haut au minimum, pour le pouce. */
+  .bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 2.75rem; padding: .5rem 1.125rem; border-radius: .625rem; border: 1.5px solid transparent;
+    font-weight: 600; text-align: center; transition: background-color .15s, border-color .15s;
+  }
+  .bouton:disabled { opacity: .55; cursor: not-allowed; }
+  .bouton-principal { background: var(--marque); color: #fff; }
+  .bouton-principal:hover { background: var(--marque-moyen); }
+  .bouton-or { background: var(--or); color: var(--sur-or); }
+  .bouton-or:hover { background: color-mix(in srgb, var(--or) 85%, #fff); }
+  .bouton-clair { background: #fff; border-color: var(--color-trait); color: var(--marque); }
+  .bouton-clair:hover { border-color: var(--marque); }
+  .bouton-danger { background: #fff; border-color: #e7b9b5; color: var(--color-refus); }
+  .bouton-danger:hover { border-color: var(--color-refus); }
+
+  .carte { background: #fff; border: 1px solid var(--color-trait); border-radius: .875rem; padding: 1rem; }
+  @media (width >= 40rem) { .carte { padding: 1.25rem; } }
+
+  .champ {
+    width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; border: 1.5px solid var(--color-trait);
+    border-radius: .625rem; background: #fff; color: var(--color-encre); font-weight: 400;
+  }
+  .champ::placeholder { color: #6b786f; }
+  .champ:focus { border-color: var(--marque); outline: 3px solid var(--marque-pale); }
+  .etiquette { display: flex; flex-direction: column; gap: .3rem; font-size: .875rem; font-weight: 600; color: var(--color-encre-2); }
+
+  .pastille {
+    display: inline-flex; align-items: center; border-radius: 99px; padding: .125rem .625rem;
+    font-size: .8125rem; font-weight: 600; white-space: nowrap;
+  }
+  .lien { color: var(--marque); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  .message { border-radius: .625rem; padding: .625rem .875rem; font-size: .9375rem; }
+  .message-ok { background: var(--color-ok-pale); color: var(--color-ok); }
+  .message-refus { background: var(--color-refus-pale); color: var(--color-refus); }
+
+  .etape {
+    display: inline-grid; place-items: center; width: 1.875rem; height: 1.875rem; flex: none; border-radius: 99px;
+    background: var(--marque); color: #fff; font-weight: 700; font-size: .9375rem;
+  }
+  .hachure { background: repeating-linear-gradient(135deg, #eef2ef 0 6px, #e2e9e4 6px 12px); }
+
+  summary.bouton { list-style: none; }
+  summary.bouton::-webkit-details-marker { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

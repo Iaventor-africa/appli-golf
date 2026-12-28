@@ -2,8 +2,6 @@ import { LIBELLES_CATEGORIES } from "@/lib/membres";
 import { createClient } from "@/lib/supabase/server";
 import { saisonCourante } from "@/lib/cotisations";
 
-const champ = "w-full rounded border border-neutral-300 px-3 py-2";
-
 export type ValeursFiche = {
   prenom?: string; nom?: string; telephone?: string | null; email?: string | null;
   date_naissance?: string | null; categorie?: string; formule?: string | null; titulaire_id?: string | null;
@@ -38,35 +36,35 @@ export function ChampsFiche({ valeurs = {}, choix }: { valeurs?: ValeursFiche; c
   const formules = valeurs.formule && !choix.formules.includes(valeurs.formule)
     ? [...choix.formules, valeurs.formule] : choix.formules;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <label className="flex flex-col gap-1">Prénom
-        <input name="prenom" required defaultValue={valeurs.prenom} className={champ} />
+    <div className="grid gap-4 sm:grid-cols-2">
+      <label className="etiquette">Prénom
+        <input name="prenom" required defaultValue={valeurs.prenom} className="champ" />
       </label>
-      <label className="flex flex-col gap-1">Nom
-        <input name="nom" required defaultValue={valeurs.nom} className={champ} />
+      <label className="etiquette">Nom
+        <input name="nom" required defaultValue={valeurs.nom} className="champ" />
       </label>
-      <label className="flex flex-col gap-1">Téléphone
-        <input name="telephone" type="tel" placeholder="+237 6…" defaultValue={valeurs.telephone ?? ""} className={champ} />
+      <label className="etiquette">Téléphone
+        <input name="telephone" type="tel" placeholder="+237 6…" defaultValue={valeurs.telephone ?? ""} className="champ" />
       </label>
-      <label className="flex flex-col gap-1">E-mail (facultatif)
-        <input name="email" type="email" defaultValue={valeurs.email ?? ""} className={champ} />
+      <label className="etiquette">E-mail (facultatif)
+        <input name="email" type="email" defaultValue={valeurs.email ?? ""} className="champ" />
       </label>
-      <label className="flex flex-col gap-1">Date de naissance (facultatif)
-        <input name="date_naissance" type="date" defaultValue={valeurs.date_naissance ?? ""} className={champ} />
+      <label className="etiquette">Date de naissance (facultatif)
+        <input name="date_naissance" type="date" defaultValue={valeurs.date_naissance ?? ""} className="champ" />
       </label>
-      <label className="flex flex-col gap-1">Catégorie
-        <select name="categorie" defaultValue={valeurs.categorie ?? "membre"} className={champ}>
+      <label className="etiquette">Catégorie
+        <select name="categorie" defaultValue={valeurs.categorie ?? "membre"} className="champ">
           {Object.entries(LIBELLES_CATEGORIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1">Formule de cotisation
-        <select name="formule" defaultValue={valeurs.formule ?? ""} className={champ}>
+      <label className="etiquette">Formule de cotisation
+        <select name="formule" defaultValue={valeurs.formule ?? ""} className="champ">
           <option value="">— À préciser —</option>
           {formules.map((f) => <option key={f} value={f}>{f}</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1">Couple ou famille : rattaché à
-        <select name="titulaire_id" defaultValue={valeurs.titulaire_id ?? ""} className={champ}>
+      <label className="etiquette">Couple ou famille : rattaché à
+        <select name="titulaire_id" defaultValue={valeurs.titulaire_id ?? ""} className="champ">
           <option value="">— Personne (paie sa propre cotisation) —</option>
           {choix.titulaires.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}
         </select>
