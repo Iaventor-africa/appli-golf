@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { pointsStableford, type Formule, type Trou } from "@/lib/competitions";
 import { enregistrerTrou } from "@/app/actions-competitions";
@@ -29,6 +29,11 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
   );
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  const bande = useRef<HTMLOListElement>(null);
+  // Garde le trou en cours visible dans la bande des numéros.
+  useEffect(() => {
+    bande.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [numero]);
   const trou = tries.find((t) => t.numero === numero) ?? tries[0];
   if (!trou) return null;
   const position = tries.indexOf(trou);
@@ -64,7 +69,7 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
 
   return (
     <div className="carte flex flex-col gap-4">
-      <ol className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Trous">
+      <ol ref={bande} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" aria-label="Trous">
         {tries.map((t) => {
           const complet = joueurs.every((j) => saisies[j.inscription_id]?.[t.numero] !== undefined);
           const actif = t.numero === trou.numero;
