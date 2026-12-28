@@ -1,25 +1,25 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { exigerConnexion, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   aujourdhui, genererCreneaux, grouperParCreneau, heureActuelle, joursReservables, libelleJour, lireJour,
   libelleDelai, motifBlocage, peutAnnulerSoiMeme, trousDepart, type Blocage, type LigneFeuille,
 } from "@/lib/departs";
-import { annulerReservation, reserverDepart } from "@/app/actions-departs";
+import { identiteClub } from "@/lib/identite-club";
+import { annulerReservation } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
-
-const champ = "rounded border border-neutral-300 px-2 py-1 text-sm";
+import { Cadre, Embleme, Titre } from "@/app/composants/cadre";
+import { ChoixDepart } from "./choix-depart";
 
 export default function Reserver({ searchParams }: PageProps<"/reserver">) {
-  return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-4 sm:p-8">
-      <h1 className="text-2xl font-semibold">Réserver un départ</h1>
-      <Suspense fallback={<p>Chargement…</p>}>
-        <Contenu searchParams={searchParams} />
-      </Suspense>
-    </main>
-  );
+  return <Cadre><Contenu searchParams={searchParams} /></Cadre>;
+}
+
+/** « lun. », « 28 », « déc. » pour les cases du calendrier. */
+function morceauxJour(jour: string) {
+  const d = new Date(`${jour}T12:00:00Z`);
+  const partie = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "UTC" }).format(d);
+  return { semaine: partie({ weekday: "short" }), numero: partie({ day: "numeric" }), mois: partie({ month: "short" }) };
 }
 
 async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchParams">) {
@@ -34,10 +34,13 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   }));
   if (mesClubs.length === 0) {
     return (
-      <p>
-        La réservation est ouverte aux membres des clubs. Votre compte n&apos;est rattaché à aucun club pour l&apos;instant :
-        présentez-vous à l&apos;accueil de votre club.
-      </p>
+      <>
+        <Titre>Réserver un départ</Titre>
+        <p className="carte max-w-2xl">
+          La réservation est ouverte aux membres des clubs. Votre compte n&apos;est rattaché à aucun club pour l&apos;instant :
+          présentez-vous à l&apos;accueil de votre club.
+        </p>
+      </>
     );
   }
 
@@ -58,93 +61,82 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   if (error) throw new Error(`Lecture des départs impossible : ${error.message}`);
   const feuille = (lignes ?? []) as LigneFeuille[];
   const trous = trousDepart(reglages.departs_trou_10);
-  const departs = [...grouperParCreneau(genererCreneaux(reglages), feuille).entries()]
-    .flatMap(([heure, joueurs]) => trous.map((trou) => ({ heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou) })));
-  const maPlace = feuille.find((l) => l.est_moi);
   const maintenant = heureActuelle();
+  // Les heures déjà passées ne sont plus proposées.
+  const departs = [...grouperParCreneau(genererCreneaux(reglages), feuille).entries()]
+    .filter(([heure]) => jour !== jourCourant || heure > maintenant)
+    .flatMap(([heure, joueurs]) => trous.map((trou) => ({
+      heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou).map((j) => j.nom),
+      blocage: motifBlocage(heure, (blocages ?? []) as Blocage[]),
+    })));
+  const motifs = [...new Set(departs.map((d) => d.blocage).filter((m) => m !== null))];
+  const maPlace = feuille.find((l) => l.est_moi);
   const lien = (j: string, c = club.id) => `/reserver?club=${c}&jour=${j}`;
+  const suspendu = club.statut !== "actif";
 
   return (
-    <>
+    <div data-identite={identiteClub(club.nom).couleurs} className="flex flex-col gap-6">
+      <Titre detail={mesClubs.length === 1 ? club.nom : undefined}>Réserver un départ</Titre>
+
       {mesClubs.length > 1 ? (
-        <nav className="flex gap-3 text-sm">
+        <nav aria-label="Club" className="flex flex-wrap gap-2">
           {mesClubs.map((c) => (
-            <Link key={c.id} href={lien(jour, c.id)} className={c.id === club.id ? "font-semibold underline" : "underline"}>{c.nom}</Link>
+            <Link key={c.id} href={lien(jour, c.id)} aria-current={c.id === club.id ? "true" : undefined}
+              className={`bouton bouton-clair justify-start pl-2 ${c.id === club.id ? "border-marque bg-marque-pale" : ""}`}>
+              <Embleme club={c.nom} taille={32} />{c.nom}
+            </Link>
           ))}
         </nav>
-      ) : <p className="text-sm text-neutral-600">{club.nom}</p>}
-
-      {club.statut !== "actif" ? (
-        <p className="text-red-700">Votre adhésion est suspendue : la réservation en ligne n&apos;est pas possible. Contactez l&apos;accueil.</p>
       ) : null}
 
-      <nav className="flex gap-2 overflow-x-auto pb-1 text-sm">
-        {jours.map((j) => (
-          <Link key={j} href={lien(j)}
-            className={`shrink-0 rounded border px-3 py-1.5 ${j === jour ? "border-green-800 bg-green-800 text-white" : "border-neutral-300"}`}>
-            {j === jourCourant ? "Aujourd'hui" : libelleJour(j)}
-          </Link>
-        ))}
-      </nav>
+      {suspendu ? (
+        <p className="message message-refus">Votre adhésion est suspendue : la réservation en ligne n&apos;est pas possible. Contactez l&apos;accueil.</p>
+      ) : null}
 
       {maPlace ? (
-        <div className="flex flex-col gap-2 rounded border border-green-800 bg-green-50 p-3 text-sm">
-          <p>
-            Votre départ {libelleJour(jour)} : <strong>{maPlace.heure.slice(0, 5)}</strong>
-            {trous.length > 1 ? <>, trou <strong>{maPlace.trou_depart}</strong></> : null}
-          </p>
+        <section className="sur-marque flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-accent p-5 text-white">
+          <p className="text-4xl font-bold tabular-nums">{maPlace.heure.slice(0, 5)}</p>
+          <div className="min-w-48 flex-1">
+            <h2 className="text-lg">Votre départ est réservé</h2>
+            <p className="first-letter:uppercase">{libelleJour(jour)}{trous.length > 1 ? `, trou ${maPlace.trou_depart}` : ""}</p>
+          </div>
           {peutAnnulerSoiMeme(jour, maPlace.heure, jourCourant, maintenant, reglages.annulation_minutes_avant) ? (
-            <FormDepart action={annulerReservation} libelle="Annuler ma réservation (et mes invités)" style="danger">
+            <FormDepart action={annulerReservation} libelle="Annuler (avec mes invités)" style="discret">
               <input type="hidden" name="reservation_id" value={maPlace.reservation_id} />
             </FormDepart>
           ) : (
-            <p className="text-neutral-600">
+            <p className="w-full text-sm">
               L&apos;annulation en ligne se fait jusqu&apos;à {libelleDelai(reglages.annulation_minutes_avant)} avant le départ :
               adressez-vous à l&apos;accueil.
             </p>
           )}
-        </div>
+        </section>
       ) : null}
 
-      <ol className="flex flex-col divide-y divide-neutral-200 rounded border border-neutral-200">
-        {departs.map(({ heure, trou, joueurs }) => {
-          const blocage = motifBlocage(heure, (blocages ?? []) as Blocage[]);
-          const libres = reglages.joueurs_max_par_depart - joueurs.length;
-          const passe = jour === jourCourant && heure <= maintenant;
-          const reservable = !blocage && !passe && libres > 0 && !maPlace && club.statut === "actif";
-          return (
-            <li key={`${heure}-${trou}`} className={`flex flex-col gap-1 p-3 ${passe || blocage ? "text-neutral-400" : ""}`}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span>
-                  <span className="font-mono text-lg font-semibold">{heure}</span>
-                  {trous.length > 1 ? <span className="ml-2 text-sm">trou {trou}</span> : null}
-                </span>
-                <span className="text-sm">
-                  {blocage ? `Bloqué · ${blocage}` : passe ? "Passé" : libres > 0 ? `${libres} place${libres > 1 ? "s" : ""}` : "Complet"}
-                </span>
-              </div>
-              {joueurs.length ? <p className="text-sm text-neutral-600">{joueurs.map((j) => j.nom).join(" · ")}</p> : null}
-              {reservable ? (
-                <details>
-                  <summary className="cursor-pointer text-sm font-medium text-green-800">Réserver ce départ</summary>
-                  <FormDepart action={reserverDepart} libelle={`Réserver ${heure}${trous.length > 1 ? `, trou ${trou}` : ""}`}
-                    className="mt-2 flex flex-col items-start gap-2">
-                    <input type="hidden" name="club_id" value={club.id} />
-                    <input type="hidden" name="trou_depart" value={trou} />
-                    <input type="hidden" name="jour" value={jour} />
-                    <input type="hidden" name="heure" value={heure} />
-                    {Array.from({ length: Math.min(libres - 1, 3) }, (_, i) => (
-                      <input key={i} name={`invite_${i + 1}`} placeholder={`Invité ${i + 1} (facultatif)`} className={champ} />
-                    ))}
-                  </FormDepart>
-                </details>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+      <section className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-3 text-xl"><span className="etape">1</span>Jour</h2>
+        <nav aria-label="Jour" className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:px-0">
+          {jours.map((j) => {
+            const m = morceauxJour(j);
+            const actif = j === jour;
+            return (
+              <Link key={j} href={lien(j)} scroll={false} aria-label={libelleJour(j)} aria-current={actif ? "date" : undefined}
+                className={`flex w-[4.25rem] shrink-0 flex-col items-center rounded-xl border-[1.5px] py-2 leading-tight ${
+                  actif ? "border-accent bg-accent text-white" : "border-trait bg-white hover:border-marque"}`}>
+                <span className="text-sm">{j === jourCourant ? "auj." : m.semaine}</span>
+                <span className="text-2xl font-bold">{m.numero}</span>
+                <span className="text-sm">{m.mois}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </section>
 
-      <Link href="/compte" className="underline">Mon compte</Link>
-    </>
+      {motifs.length ? <p className="message bg-alerte-pale text-alerte">Heures bloquées ce jour : {motifs.join(", ")}.</p> : null}
+
+      <ChoixDepart key={`${club.id}-${jour}-${maPlace?.reservation_id ?? ""}`} clubId={club.id} jour={jour}
+        libelleDuJour={libelleJour(jour)} departs={departs} trous={trous} joueursMax={reglages.joueurs_max_par_depart}
+        empechement={suspendu ? "Votre adhésion est suspendue." : maPlace ? "Vous avez déjà un départ ce jour-là. Annulez-le pour en choisir un autre." : null} />
+    </div>
   );
 }

@@ -1,19 +1,12 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
 import { ajouterMembre } from "../../actions";
+import { Cadre, Titre } from "@/app/composants/cadre";
 import { Formulaire } from "../../formulaire";
 import { ChampsFiche, lireChoixFiche } from "../champs-fiche";
 
 export default function NouveauMembre({ params }: PageProps<"/club/[clubId]/membres/nouveau">) {
-  return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Ajouter un membre</h1>
-      <Suspense fallback={<p>Chargement…</p>}>
-        <Contenu params={params} />
-      </Suspense>
-    </main>
-  );
+  return <Cadre params={params} largeur="moyenne"><Contenu params={params} /></Cadre>;
 }
 
 async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/nouveau">, "params">) {
@@ -22,15 +15,22 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/nouvea
   const choix = await lireChoixFiche(clubId);
   return (
     <>
-      <p className="text-sm text-neutral-600">
-        Le membre n&apos;a pas besoin de compte. S&apos;il en crée un plus tard avec le même e-mail, sa fiche lui sera
-        rattachée automatiquement. L&apos;index se calculera à partir de ses cartes. Pour un couple ou une famille, créez d&apos;abord le titulaire (celui qui paie), puis rattachez-lui les autres.
-      </p>
+      <div>
+        <Link href={`/club/${clubId}/membres`} className="lien">Membres</Link>
+        <Titre detail="Le membre n'a pas besoin de compte : s'il en crée un avec le même e-mail, sa fiche lui sera rattachée.">
+          Ajouter un membre
+        </Titre>
+      </div>
+      <div className="carte flex flex-col gap-5">
+        <p className="message bg-marque-pale text-marque">
+          Couple ou famille : créez d&apos;abord le titulaire (celui qui paie), puis rattachez-lui les autres.
+          L&apos;index se calculera à partir des cartes.
+        </p>
       <Formulaire action={ajouterMembre} libelle="Ajouter le membre">
         <input type="hidden" name="club_id" value={clubId} />
         <ChampsFiche choix={choix} />
       </Formulaire>
-      <Link href={`/club/${clubId}/membres`} className="underline">Retour à la liste</Link>
+      </div>
     </>
   );
 }

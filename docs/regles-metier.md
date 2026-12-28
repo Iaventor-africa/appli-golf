@@ -49,3 +49,7 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 
 ## Rôles
 Joueur, accueil, secrétariat sportif, comité, administrateur de club, administrateur plateforme. Rôles attribués club par club.
+
+## Identité visuelle
+- Couleurs relevées sur le logo de Yaoundé (Ol, 28 déc. 2026) : vert `#00501c` pour les actions, violet `#632c80` pour le choix et le départ du joueur, or `#f5a00f` pour l'appel principal sur fond vert.
+- Chaque club a son identité (`src/lib/identite-club.ts`, couleurs dans `src/app/globals.css`). Nkoabe garde une version neutre tant que son logo n'est pas fourni.

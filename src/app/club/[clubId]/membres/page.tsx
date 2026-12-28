@@ -1,18 +1,12 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
 import { rolesDansClub } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_CATEGORIES, afficherIndex, filtrerMembres, trierMembres, type LigneMembre } from "@/lib/membres";
+import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
 
 export default function PageMembres({ params, searchParams }: PageProps<"/club/[clubId]/membres">) {
-  return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Chargement…</p>}>
-        <ListeMembres params={params} searchParams={searchParams} />
-      </Suspense>
-    </main>
-  );
+  return <Cadre params={params}><ListeMembres params={params} searchParams={searchParams} /></Cadre>;
 }
 
 async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/membres">) {
@@ -50,50 +44,41 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Membres · {club?.nom}</h1>
-        <p className="text-sm text-neutral-600">{membres.length} membres, dont {actifs} actifs</p>
-      </div>
+      <Titre detail={`${club?.nom} · ${membres.length} membres, dont ${actifs} actifs`} action={peutAjouter ? (
+        <Link href={`/club/${clubId}/membres/nouveau`} className="bouton bouton-principal">Ajouter un membre</Link>
+      ) : null}>Membres</Titre>
 
-      {peutAjouter ? (
-        <Link href={`/club/${clubId}/membres/nouveau`}
-          className="self-start rounded bg-green-800 px-4 py-2 font-medium text-white">Ajouter un membre</Link>
-      ) : null}
-
-      <form className="flex gap-2">
-        <input name="q" defaultValue={recherche} placeholder="Nom, prénom ou téléphone"
-          className="flex-1 rounded border border-neutral-300 px-3 py-2" />
-        <button type="submit" className="rounded bg-green-800 px-4 py-2 font-medium text-white">Rechercher</button>
+      <form role="search" className="flex gap-2">
+        <input name="q" type="search" defaultValue={recherche} placeholder="Nom, prénom ou téléphone" aria-label="Rechercher un membre" className="champ" />
+        <button type="submit" className="bouton bouton-clair">Rechercher</button>
       </form>
 
       {affiches.length === 0 ? (
         <p>Aucun membre {recherche ? "ne correspond à cette recherche" : "enregistré"}.</p>
       ) : (
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-300">
-            <tr>
-              <th className="py-2">Nom</th><th>Catégorie</th><th>Statut</th><th className="text-right">Index</th>
-              <th className="pl-4">Téléphone</th><th>Compte</th>
-            </tr>
-          </thead>
-          <tbody>
-            {affiches.map((x) => (
-              <tr key={x.joueur_id} className="border-b border-neutral-100">
-                <td className="py-2 font-medium">
-                  <Link href={`/club/${clubId}/membres/${x.joueur_id}`} className="underline">{x.nom} {x.prenom}</Link>
-                </td>
-                <td>{LIBELLES_CATEGORIES[x.categorie]}</td>
-                <td className={x.statut === "suspendu" ? "text-red-700" : ""}>{x.statut === "actif" ? "Actif" : "Suspendu"}</td>
-                <td className="text-right tabular-nums">{afficherIndex(x.index_courant)}</td>
-                <td className="pl-4">{x.telephone ?? "—"}</td>
-                <td>{x.a_un_compte ? "Oui" : "Non"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="carte flex flex-col divide-y divide-trait p-0! sm:p-0!">
+          {affiches.map((x) => (
+            <li key={x.joueur_id}>
+              <Link href={`/club/${clubId}/membres/${x.joueur_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-marque-pale">
+                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-marque-pale font-bold text-marque">
+                  {x.prenom.charAt(0)}{x.nom.charAt(0)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{x.nom} {x.prenom}</span>
+                  <span className="block text-sm text-encre-2">
+                    {LIBELLES_CATEGORIES[x.categorie]} · {x.telephone ?? "pas de téléphone"}{x.a_un_compte ? "" : " · sans compte"}
+                  </span>
+                </span>
+                {x.statut === "suspendu" ? <Pastille ton="refus">Suspendu</Pastille> : null}
+                <span className="w-12 text-right">
+                  <span className="block text-lg leading-tight font-bold text-marque tabular-nums">{afficherIndex(x.index_courant)}</span>
+                  <span className="block text-xs text-encre-2">index</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
-
-      <Link href={`/club/${clubId}`} className="underline">Retour à l&apos;espace du personnel</Link>
     </>
   );
 }

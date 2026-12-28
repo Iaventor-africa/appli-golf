@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { aRoleDansClub, type RoleDansClub, type RolePersonnel } from "@/lib/roles";
@@ -35,6 +36,34 @@ export async function lireMesRoles(utilisateur: Utilisateur): Promise<RoleDansCl
   if (error) throw new Error(`Lecture des rôles impossible : ${error.message}`);
   return (data ?? []) as RoleDansClub[];
 }
+
+export type MonClub = { id: string; nom: string; adherent: boolean; personnel: boolean; roles: RolePersonnel[] };
+
+/**
+ * Les clubs où la personne connectée est adhérente ou membre du personnel, pour l'en-tête des pages.
+ * Liste vide sans connexion : la redirection reste l'affaire de la page.
+ */
+export const lireMesClubs = cache(async (): Promise<MonClub[]> => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) return [];
+  const { data: fiche } = await supabase.from("joueurs").select("id").eq("compte_id", data.claims.sub).maybeSingle();
+  if (!fiche) return [];
+  const [{ data: clubs }, { data: adhesions }, { data: roles }] = await Promise.all([
+    supabase.from("clubs").select("id, nom").order("nom"),
+    supabase.from("adhesions").select("club_id").eq("joueur_id", fiche.id),
+    supabase.from("roles").select("club_id, role").eq("joueur_id", fiche.id),
+  ]);
+  return (clubs ?? [])
+    .map((c) => {
+      const mesRoles = ((roles ?? []) as RoleDansClub[]).filter((r) => r.club_id === c.id).map((r) => r.role);
+      return {
+        id: c.id, nom: c.nom, adherent: Boolean(adhesions?.some((a) => a.club_id === c.id)),
+        personnel: mesRoles.length > 0, roles: mesRoles,
+      };
+    })
+    .filter((c) => c.adherent || c.personnel);
+});
 
 /**
  * Garde d'une page du personnel : connexion obligatoire et au moins un des rôles admis

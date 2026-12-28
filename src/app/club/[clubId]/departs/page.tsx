@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
@@ -9,24 +8,22 @@ import {
 } from "@/lib/departs";
 import { ajouterAuDepart, annulerReservation, marquerAbsents, pointerDepart } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
+import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
+import { Icone } from "@/app/composants/icones";
 
-const champ = "rounded border border-neutral-300 px-2 py-1 text-sm";
+const TONS_STATUTS = { reservee: "neutre", arrivee: "ok", absente: "refus", annulee: "neutre" } as const;
 const LIBELLES_STATUTS = { reservee: "Réservé", arrivee: "Arrivé", absente: "Absent", annulee: "Annulé" } as const;
 
 export default function FeuilleDeparts({ params, searchParams }: PageProps<"/club/[clubId]/departs">) {
-  return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 sm:p-8">
-      <Suspense fallback={<p>Chargement…</p>}>
-        <Contenu params={params} searchParams={searchParams} />
-      </Suspense>
-    </main>
-  );
+  return <Cadre params={params}><Contenu params={params} searchParams={searchParams} /></Cadre>;
 }
 
 async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/departs">) {
   const { clubId } = await params;
   const jourCourant = aujourdhui();
-  const jour = lireJour((await searchParams).jour, jourCourant);
+  const sp = await searchParams;
+  const jour = lireJour(sp.jour, jourCourant);
+  const occupesSeuls = sp.vue === "occupes";
   const { roles } = await exigerRole(clubId);
   const gere = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "starter" || r === "admin");
 
@@ -46,6 +43,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const trous = trousDepart(club.departs_trou_10);
   const departs = [...grouperParCreneau(genererCreneaux(club), (lignes ?? []) as LigneFeuille[]).entries()]
     .flatMap(([heure, joueurs]) => trous.map((trou) => ({ heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou) })));
+  const affiches = occupesSeuls ? departs.filter((d) => d.joueurs.length) : departs;
   const choixMembres = (membres ?? [])
     .map((m) => {
       const j = m.joueurs as unknown as { prenom: string; nom: string };
@@ -56,23 +54,40 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const arrives = (lignes ?? []).filter((l: LigneFeuille) => l.statut === "arrivee").length;
   const restants = (lignes ?? []).filter((l: LigneFeuille) => l.statut === "reservee").length;
 
+  const lien = (j: string) => `?jour=${j}${occupesSeuls ? "&vue=occupes" : ""}`;
+
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Départs · {club.nom}</h1>
-        <p className="text-sm text-neutral-600">
-          {libelleJour(jour)} · {total} joueur{total > 1 ? "s" : ""} · {arrives} arrivé{arrives > 1 ? "s" : ""}
-        </p>
+      <Titre detail={club.nom}>Départs</Titre>
+
+      <div className="carte flex flex-wrap items-center gap-2">
+        <Link href={lien(ajouterJours(jour, -1))} aria-label="Jour précédent" className="bouton bouton-clair px-3"><Icone nom="gauche" /></Link>
+        <h2 className="min-w-44 flex-1 text-center text-lg first-letter:uppercase">{libelleJour(jour)}</h2>
+        <Link href={lien(ajouterJours(jour, 1))} aria-label="Jour suivant" className="bouton bouton-clair px-3"><Icone nom="droite" /></Link>
+        <form className="flex flex-1 gap-2 sm:flex-none">
+          {occupesSeuls ? <input type="hidden" name="vue" value="occupes" /> : null}
+          <input type="date" name="jour" defaultValue={jour} key={jour} aria-label="Choisir une date" className="champ" />
+          <button type="submit" className="bouton bouton-clair">Aller</button>
+        </form>
+        {jour !== jourCourant ? <Link href={lien(jourCourant)} className="bouton bouton-clair">Aujourd&apos;hui</Link> : null}
       </div>
 
-      <nav className="flex flex-wrap items-center gap-3 text-sm">
-        <Link href={`?jour=${ajouterJours(jour, -1)}`} className="underline">← Veille</Link>
-        {jour !== jourCourant ? <Link href="?" className="underline">Aujourd&apos;hui</Link> : null}
-        <Link href={`?jour=${ajouterJours(jour, 1)}`} className="underline">Lendemain →</Link>
-        <form className="flex gap-1">
-          <input type="date" name="jour" defaultValue={jour} className={champ} />
-          <button type="submit" className="underline">Aller</button>
-        </form>
+      <Chiffres valeurs={[
+        { libelle: "joueurs inscrits", valeur: total },
+        { libelle: "arrivés", valeur: arrives },
+        { libelle: "attendus", valeur: restants },
+      ]} />
+
+      <nav aria-label="Affichage" className="grid grid-cols-2 gap-1 rounded-xl bg-marque-pale p-1 sm:w-96">
+        {[{ vue: "", libelle: "Toutes les heures" }, { vue: "occupes", libelle: "Avec joueurs" }].map((v) => {
+          const actif = occupesSeuls === (v.vue === "occupes");
+          return (
+            <Link key={v.vue} href={`?jour=${jour}${v.vue ? `&vue=${v.vue}` : ""}`} aria-current={actif ? "true" : undefined}
+              className={`grid min-h-11 place-items-center rounded-lg px-2 text-center font-semibold ${actif ? "bg-white text-marque shadow-sm" : "text-encre-2"}`}>
+              {v.libelle}
+            </Link>
+          );
+        })}
       </nav>
 
       {gere && jour <= jourCourant && restants > 0 ? (
@@ -82,78 +97,77 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
         </FormDepart>
       ) : null}
 
-      <ol className="flex flex-col divide-y divide-neutral-200 rounded border border-neutral-200">
-        {departs.map(({ heure, trou, joueurs }) => {
+      {affiches.length === 0 ? <p className="text-encre-2">Aucun joueur inscrit ce jour-là.</p> : null}
+      <ol className="flex flex-col gap-2">
+        {affiches.map(({ heure, trou, joueurs }) => {
           const blocage = motifBlocage(heure, (blocages ?? []) as Blocage[]);
           const libres = club.joueurs_max_par_depart - joueurs.length;
+          const placesLibres = `${libres} place${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}`;
           return (
-            <li key={`${heure}-${trou}`} className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-start ${blocage ? "bg-amber-50" : ""}`}>
-              <div className="w-24 shrink-0">
-                <span className="font-mono text-lg font-semibold">{heure}</span>
-                {trous.length > 1 ? <span className="block text-sm text-neutral-600">trou {trou}</span> : null}
+            <li key={`${heure}-${trou}`}
+              className={`flex gap-4 rounded-2xl border border-trait px-4 py-2.5 ${blocage ? "hachure" : joueurs.length ? "border-l-6 border-l-accent bg-white" : "bg-white"}`}>
+              <div className="w-16 shrink-0 pt-1.5">
+                <span className="block text-xl leading-tight font-bold tabular-nums">{heure}</span>
+                {trous.length > 1 ? <span className="block text-sm text-encre-2">trou {trou}</span> : null}
               </div>
-              <div className="flex flex-1 flex-col gap-2">
-                {blocage ? <p className="text-sm text-amber-800">Bloqué : {blocage}</p> : null}
-                {joueurs.map((j) => (
-                  <div key={j.reservation_id} className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className={`min-w-48 ${j.statut === "absente" ? "text-red-700 line-through" : ""}`}>{j.nom}</span>
-                    <span className={j.statut === "arrivee" ? "text-green-800" : j.statut === "absente" ? "text-red-700" : "text-neutral-500"}>
-                      {LIBELLES_STATUTS[j.statut]}
-                    </span>
-                    {gere ? (
-                      <>
-                        {j.statut !== "arrivee" ? (
-                          <FormDepart action={pointerDepart} libelle="Arrivé" style="discret" className="flex">
-                            <input type="hidden" name="reservation_id" value={j.reservation_id} />
-                            <input type="hidden" name="statut" value="arrivee" />
-                          </FormDepart>
-                        ) : (
-                          <FormDepart action={pointerDepart} libelle="Annuler l'arrivée" style="discret" className="flex">
-                            <input type="hidden" name="reservation_id" value={j.reservation_id} />
-                            <input type="hidden" name="statut" value="reservee" />
-                          </FormDepart>
-                        )}
-                        <details>
-                          <summary className="cursor-pointer text-red-700">Retirer</summary>
-                          <FormDepart action={annulerReservation} libelle="Confirmer" style="danger" className="mt-1 flex flex-wrap gap-1">
-                            <input type="hidden" name="reservation_id" value={j.reservation_id} />
-                            <input name="motif" required placeholder="Motif (obligatoire)" className={champ} />
-                          </FormDepart>
-                        </details>
-                      </>
-                    ) : null}
-                  </div>
-                ))}
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                {blocage ? <p className="font-semibold text-encre-2">Bloqué : {blocage}</p> : null}
+                {joueurs.length ? (
+                  <ul className="flex flex-col divide-y divide-trait">
+                    {joueurs.map((j) => (
+                      <li key={j.reservation_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
+                        <span className={`min-w-32 flex-1 font-semibold ${j.statut === "absente" ? "text-refus line-through" : ""}`}>{j.nom}</span>
+                        <Pastille ton={TONS_STATUTS[j.statut]}>{LIBELLES_STATUTS[j.statut]}</Pastille>
+                        {gere ? (
+                          <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto [&_.bouton]:px-3">
+                            <FormDepart key={j.statut} action={pointerDepart} libelle={j.statut === "arrivee" ? "Annuler l'arrivée" : "Pointer l'arrivée"}
+                              style={j.statut === "arrivee" ? "discret" : "principal"} className="flex">
+                              <input type="hidden" name="reservation_id" value={j.reservation_id} />
+                              <input type="hidden" name="statut" value={j.statut === "arrivee" ? "reservee" : "arrivee"} />
+                            </FormDepart>
+                            <details className="open:w-full sm:open:w-72">
+                              <summary className="bouton bouton-danger">Retirer</summary>
+                              <FormDepart action={annulerReservation} libelle="Confirmer le retrait" style="danger" className="mt-2 flex flex-wrap gap-2">
+                                <input type="hidden" name="reservation_id" value={j.reservation_id} />
+                                <input name="motif" required placeholder="Motif (obligatoire)" aria-label="Motif du retrait" className="champ" />
+                              </FormDepart>
+                            </details>
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {!blocage && libres > 0 ? (
                   gere ? (
                     <details>
-                      <summary className="cursor-pointer text-sm text-green-800">
-                        + Ajouter ({libres} place{libres > 1 ? "s" : ""} libre{libres > 1 ? "s" : ""})
+                      <summary className="flex min-h-11 list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+                        <span className="font-semibold text-marque">+ Ajouter un joueur</span>
+                        <span className="text-sm text-encre-2">{placesLibres}</span>
                       </summary>
-                      <FormDepart action={ajouterAuDepart} libelle="Ajouter" className="mt-2 flex flex-wrap items-end gap-2">
+                      <FormDepart action={ajouterAuDepart} libelle="Ajouter" className="mt-1 mb-2 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
                         <input type="hidden" name="club_id" value={clubId} />
                         <input type="hidden" name="jour" value={jour} />
                         <input type="hidden" name="heure" value={heure} />
                         <input type="hidden" name="trou_depart" value={trou} />
-                        <select name="joueur_id" defaultValue="" className={champ} aria-label="Membre">
-                          <option value="">— Membre —</option>
-                          {choixMembres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
-                        </select>
-                        <span className="text-sm">ou</span>
-                        <input name="nom_invite" placeholder="Nom de l'invité" className={champ} />
+                        <label className="etiquette">Un membre
+                          <select name="joueur_id" defaultValue="" className="champ">
+                            <option value="">Choisir…</option>
+                            {choixMembres.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+                          </select>
+                        </label>
+                        <label className="etiquette">ou un invité
+                          <input name="nom_invite" placeholder="Nom de l'invité" className="champ" />
+                        </label>
                       </FormDepart>
                     </details>
-                  ) : (
-                    <p className="text-sm text-neutral-500">{libres} place{libres > 1 ? "s" : ""} libre{libres > 1 ? "s" : ""}</p>
-                  )
+                  ) : <p className="text-sm text-encre-2">{placesLibres}</p>
                 ) : null}
               </div>
             </li>
           );
         })}
       </ol>
-
-      <Link href={`/club/${clubId}`} className="underline">Retour à l&apos;espace du personnel</Link>
     </>
   );
 }

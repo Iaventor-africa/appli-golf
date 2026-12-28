@@ -1,17 +1,13 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, rolesDansClub } from "@/lib/roles";
+import { aujourdhui, libelleJour, type LigneFeuille } from "@/lib/departs";
+import { Cadre, Chiffres, Titre } from "@/app/composants/cadre";
+import { Icone, type NomIcone } from "@/app/composants/icones";
 
 export default function EspacePersonnel({ params }: PageProps<"/club/[clubId]">) {
-  return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-8">
-      <Suspense fallback={<p>Chargement…</p>}>
-        <ContenuEspace params={params} />
-      </Suspense>
-    </main>
-  );
+  return <Cadre params={params}><ContenuEspace params={params} /></Cadre>;
 }
 
 async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "params">) {
@@ -19,23 +15,52 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   // Tout rôle du personnel dans ce club ouvre cette page.
   const { roles } = await exigerRole(clubId);
   const supabase = await createClient();
-  const { data: club } = await supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle();
+  const jour = aujourdhui();
+  const [{ data: club }, { data: lignes }] = await Promise.all([
+    supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
+    supabase.rpc("feuille_departs", { club: clubId, p_jour: jour }),
+  ]);
   const mesRoles = rolesDansClub(roles, clubId);
+  const feuille = lignes as LigneFeuille[] | null;
+  const compter = (statut: LigneFeuille["statut"]) => (feuille ?? []).filter((l) => l.statut === statut).length;
+
+  const acces: { href: string; icone: NomIcone; titre: string; texte: string }[] = [
+    { href: "departs", icone: "drapeau", titre: "Feuille de départs", texte: "Ajouter des joueurs, pointer les arrivées" },
+    { href: "membres", icone: "membres", titre: "Membres du club", texte: "Retrouver une fiche, un téléphone, un index" },
+  ];
+  if (mesRoles.some((r) => r === "accueil" || r === "admin" || r === "comite")) {
+    acces.push({ href: "cotisations", icone: "cotisations", titre: "Cotisations", texte: "Suivre ce qui est payé et ce qui reste dû" });
+  }
+  if (mesRoles.includes("admin")) {
+    acces.push({ href: "admin", icone: "reglages", titre: "Réglages du club", texte: "Horaires des départs, tarifs, équipe" });
+  }
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">{club?.nom ?? "Club"}</h1>
-      <p className="text-sm text-neutral-600">Vos rôles : {mesRoles.map((r) => LIBELLES_ROLES[r]).join(", ")}</p>
-      <ul className="list-disc pl-5">
-        <li><Link href={`/club/${clubId}/departs`} className="underline">Feuille de départs</Link></li>
-        <li><Link href={`/club/${clubId}/membres`} className="underline">Membres du club</Link></li>
-        {mesRoles.some((r) => r === "accueil" || r === "admin" || r === "comite") ? (
-          <li><Link href={`/club/${clubId}/cotisations`} className="underline">Cotisations</Link></li>
-        ) : null}
-        {mesRoles.includes("admin") ? (
-          <li><Link href={`/club/${clubId}/admin`} className="underline">Administration du club</Link></li>
-        ) : null}
-        <li><Link href="/compte" className="underline">Mon compte</Link></li>
+      <Titre detail={mesRoles.map((r) => LIBELLES_ROLES[r]).join(", ")}>{club?.nom ?? "Club"}</Titre>
+      {feuille ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl first-letter:uppercase">{libelleJour(jour)}</h2>
+          <Chiffres valeurs={[
+            { libelle: "joueurs inscrits", valeur: feuille.length },
+            { libelle: "arrivés", valeur: compter("arrivee") },
+            { libelle: "attendus", valeur: compter("reservee") },
+          ]} />
+        </section>
+      ) : null}
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {acces.map((a) => (
+          <li key={a.href}>
+            <Link href={`/club/${clubId}/${a.href}`} className="carte flex h-full items-center gap-4 hover:border-marque">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-marque-pale text-marque"><Icone nom={a.icone} className="size-6" /></span>
+              <span className="flex-1">
+                <span className="block text-lg font-bold">{a.titre}</span>
+                <span className="block text-sm text-encre-2">{a.texte}</span>
+              </span>
+              <Icone nom="droite" className="size-5 text-marque" />
+            </Link>
+          </li>
+        ))}
       </ul>
     </>
   );

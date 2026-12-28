@@ -3,11 +3,9 @@
 import { useActionState, type ReactNode } from "react";
 import type { EtatAction } from "./actions";
 
-export const champ = "w-full rounded border border-neutral-300 px-3 py-2";
-
 /** Formulaire relié à une action serveur, avec message d'erreur ou de confirmation. */
 export function Formulaire({
-  action, children, libelle, libelleEnCours = "Enregistrement…", className = "flex flex-col gap-3",
+  action, children, libelle, libelleEnCours = "Enregistrement…", className = "flex flex-col gap-4",
 }: {
   action: (etat: EtatAction, formData: FormData) => Promise<EtatAction>;
   children: ReactNode;
@@ -19,10 +17,10 @@ export function Formulaire({
   return (
     <form action={envoyer} className={className}>
       {children}
-      {etat.erreur ? <p role="alert" className="text-sm text-red-700">{etat.erreur}</p> : null}
-      {etat.message ? <p role="status" className="text-sm text-green-800">{etat.message}</p> : null}
+      {etat.erreur ? <p role="alert" className="message message-refus">{etat.erreur}</p> : null}
+      {etat.message ? <p role="status" className="message message-ok">{etat.message}</p> : null}
       <button type="submit" disabled={enCours}
-        className="self-start rounded bg-green-800 px-4 py-2 font-medium text-white disabled:opacity-60">
+        className="bouton bouton-principal sm:self-start">
         {enCours ? libelleEnCours : libelle}
       </button>
     </form>
