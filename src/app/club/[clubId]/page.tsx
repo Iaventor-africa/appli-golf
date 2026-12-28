@@ -26,6 +26,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
 
   const acces: { href: string; icone: NomIcone; titre: string; texte: string }[] = [
     { href: "departs", icone: "drapeau", titre: "Feuille de départs", texte: "Ajouter des joueurs, pointer les arrivées" },
+    { href: "competitions", icone: "trophee", titre: "Compétitions", texte: "Inscriptions, tirage des départs, cartes et classements" },
     { href: "membres", icone: "membres", titre: "Membres du club", texte: "Retrouver une fiche, un téléphone, un index" },
   ];
   if (mesRoles.some((r) => r === "accueil" || r === "admin" || r === "comite")) {

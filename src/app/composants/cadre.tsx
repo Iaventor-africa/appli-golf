@@ -40,6 +40,7 @@ function BarreEntete({ club, accueil, children }: { club?: string | null; accuei
 const ONGLETS_JOUEUR: Onglet[] = [
   { href: "/compte", libelle: "Mon golf", icone: "accueil" },
   { href: "/reserver", libelle: "Réserver", icone: "drapeau" },
+  { href: "/competitions", libelle: "Compétitions", icone: "trophee" },
 ];
 
 async function EnteteJoueur() {
@@ -63,6 +64,7 @@ async function EnteteClub({ params }: { params: Promise<{ clubId: string }> }) {
   const roles = rolesDansClub(clubs.flatMap((c) => c.roles.map((role) => ({ club_id: c.id, role }))), clubId);
   const base = `/club/${clubId}`;
   const onglets: Onglet[] = [{ href: `${base}/departs`, libelle: "Départs", icone: "drapeau" },
+    { href: `${base}/competitions`, libelle: "Compétitions", icone: "trophee" },
     { href: `${base}/membres`, libelle: "Membres", icone: "membres" }];
   if (roles.some((r) => r === "accueil" || r === "admin" || r === "comite")) {
     onglets.push({ href: `${base}/cotisations`, libelle: "Cotisations", icone: "cotisations" });
