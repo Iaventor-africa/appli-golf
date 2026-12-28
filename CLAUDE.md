@@ -4,7 +4,7 @@
 
 ## Projet
 
-Appli Golf : gestion de deux clubs de golf au Cameroun (membres, départs, compétitions, index club, encaissements).
+GOLF237 (dépôt `appli-golf`) : gestion de deux clubs de golf au Cameroun (membres, départs, compétitions, index club, encaissements).
 Gratuite pour les clubs et les joueurs. Règles métier : `docs/regles-metier.md`. Ordre des lots : `docs/plan.md`.
 
 ## Règles

@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Cabin } from "next/font/google";
+import { NOM_APPLI } from "@/lib/nom-appli";
 import "./globals.css";
 
 // Lettres rondes et larges, proches de celles du logo de Yaoundé.
 const police = Cabin({ subsets: ["latin"], variable: "--police", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Appli Golf",
+  title: NOM_APPLI,
   description: "Départs, membres et cotisations de votre club de golf",
-  applicationName: "Appli Golf",
-  appleWebApp: { capable: true, title: "Appli Golf", statusBarStyle: "default" },
+  applicationName: NOM_APPLI,
+  appleWebApp: { capable: true, title: NOM_APPLI, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

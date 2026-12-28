@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { lireMesClubs } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { identiteClub } from "@/lib/identite-club";
+import { NOM_APPLI } from "@/lib/nom-appli";
 import { rolesDansClub } from "@/lib/roles";
 import { Navigation, type Onglet } from "./navigation";
 
@@ -28,7 +29,7 @@ function BarreEntete({ club, accueil, children }: { club?: string | null; accuei
       <div className="mx-auto flex min-h-16 w-full max-w-5xl items-center gap-3 px-4 sm:px-6">
         <Link href={accueil} className="flex min-w-0 items-center gap-3 py-2 md:mr-auto">
           <Embleme club={club} />
-          <span className="truncate text-[1.0625rem] font-bold">{club ?? "Appli Golf"}</span>
+          <span className="truncate text-[1.0625rem] font-bold">{club ?? NOM_APPLI}</span>
         </Link>
         {children}
       </div>

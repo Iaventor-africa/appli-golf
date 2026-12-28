@@ -1,4 +1,4 @@
-# Appli Golf
+# GOLF237
 
 Application web de gestion de clubs de golf : membres, départs, compétitions, index club, encaissements.
 Clubs de lancement : Nkoabe Golf Club et Yaoundé Golf & Country Club.
