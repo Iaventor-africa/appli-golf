@@ -22,6 +22,9 @@ begin
     intervalle_departs_min = 10, joueurs_max_par_depart = 4, reservation_jours_avance = 7, annulation_minutes_avant = 60, departs_trou_10 = true,
     heure_dernier_depart_18 = '07:30'
   where id = ya;
+  -- Les vraies réservations et blocages à venir du club sont mis de côté le temps du test (tout est annulé à la fin).
+  update public.reservations_depart set statut = 'annulee' where club_id = ya and jour >= demain - 1;
+  delete from public.blocages_departs where club_id = ya and jour >= demain - 1;
 
   -- Le membre réserve demain 07:10 avec deux invités.
   perform set_config('request.jwt.claims', json_build_object('sub', membre, 'role', 'authenticated')::text, true);
