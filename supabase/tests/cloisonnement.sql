@@ -42,6 +42,8 @@ begin
     insert into public.paiements_cotisation (cotisation_id, club_id, montant, mode, saisi_par)
       values (cotis[i], clubs_a[i], 50000, 'especes', comptes[i]) returning id into p_id;
     paiements[i] := p_id;
+    insert into public.reservations_depart (club_id, jour, heure, joueur_id, reserve_par)
+      values (clubs_a[i], current_date + 30, '07:00', comptes[i], comptes[i]);
   end loop;
 
   for i in 1..2 loop
@@ -111,6 +113,26 @@ begin
       echecs := echecs + 1; rapport := rapport || format(' [compte %s ajoute un membre à l''autre club]', i);
     exception when insufficient_privilege then null;
     end;
+    select count(*) into n from public.feuille_departs(mon_club, current_date + 30);
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas sa feuille de départs]', i); end if;
+    select count(*) into n from public.reservations_depart where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les départs de l''autre club]', i); end if;
+    begin
+      perform public.feuille_departs(autre_club, current_date + 30);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s lit la feuille de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.reserver_depart(autre_club, current_date + 1, '08:00', '{}');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s réserve dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.ajouter_au_depart(autre_club, current_date + 1, '08:00', null, 'Intrus');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s remplit la feuille de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     -- Un paiement ne se supprime ni ne se modifie, même dans son propre club.
     delete from public.paiements_cotisation where id = paiements[i];
     get diagnostics n = row_count;
@@ -123,7 +145,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 19 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 24 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;
