@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { NOM_APPLI } from "@/lib/nom-appli";
 import { AideInstallation } from "./installer";
 import { Embleme } from "./composants/cadre";
 import { Icone, type NomIcone } from "./composants/icones";
@@ -17,7 +18,7 @@ export default function Accueil() {
         <Parcours />
         <div className="relative mx-auto grid w-full max-w-5xl items-center gap-8 px-4 pt-10 pb-40 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pt-20 md:pb-52">
           <div className="flex flex-col items-start gap-5">
-            <p className="flex items-center gap-3 text-lg font-bold"><Embleme taille={44} /> Appli Golf</p>
+            <p className="flex items-center gap-3 text-lg font-bold"><Embleme taille={44} /> {NOM_APPLI}</p>
             <h1 className="text-[2.5rem] leading-[1.1] sm:text-5xl">Votre départ, réservé en quelques secondes</h1>
             <p className="max-w-[46ch] text-lg text-white/90">
               L&apos;appli gratuite des joueurs et des équipes de Yaoundé Golf &amp; Country Club et de Nkoabe Golf Club.

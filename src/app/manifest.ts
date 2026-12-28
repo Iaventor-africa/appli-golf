@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { NOM_APPLI } from "@/lib/nom-appli";
 
 // Rend le site installable sur l'écran d'accueil (Android, iPhone, ordinateur).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Appli Golf",
-    short_name: "Appli Golf",
+    name: NOM_APPLI,
+    short_name: NOM_APPLI,
     description: "Départs, membres, compétitions et index de votre club de golf",
     lang: "fr",
     start_url: "/compte",
