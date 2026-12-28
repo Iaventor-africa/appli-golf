@@ -9,6 +9,8 @@ export type ReglagesDeparts = {
   reservation_jours_avance: number;
   annulation_minutes_avant: number;
   departs_trou_10: boolean;
+  /** Heure limite des départs 18 trous ; vide = même heure que le dernier départ. */
+  heure_dernier_depart_18: string | null;
 };
 
 function minutes(heure: string): number {
@@ -96,8 +98,18 @@ export function libelleJour(jour: string): string {
     .format(new Date(`${jour}T12:00:00Z`));
 }
 
+/** Dernière heure à laquelle on peut partir pour 18 trous (« HH:MM »), même règle que la base. */
+export function limite18Trous(r: Pick<ReglagesDeparts, "heure_dernier_depart" | "heure_dernier_depart_18">): string {
+  return heureCourte(r.heure_dernier_depart_18 ?? r.heure_dernier_depart);
+}
+
+/** Nombres de trous proposés pour un départ à cette heure : 18 et 9, ou 9 seulement passé la limite. */
+export function parcoursPossibles(heure: string, limite18: string): (9 | 18)[] {
+  return heureCourte(heure) <= limite18 ? [18, 9] : [9];
+}
+
 export type LigneFeuille = {
-  reservation_id: string; heure: string; trou_depart: number; joueur_id: string | null; nom: string;
+  reservation_id: string; heure: string; trou_depart: number; nb_trous: number; joueur_id: string | null; nom: string;
   statut: "reservee" | "arrivee" | "absente" | "annulee"; invite: boolean; reserve_par_moi: boolean; est_moi: boolean;
 };
 

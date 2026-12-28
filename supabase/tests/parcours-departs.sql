@@ -19,7 +19,8 @@ begin
   select id into fiche_membre from public.joueurs where compte_id = membre;
   -- Réglages connus pour le test : 07:00–08:00, toutes les 10 min, 4 joueurs.
   update public.clubs set heure_premier_depart = '07:00', heure_dernier_depart = '08:00',
-    intervalle_departs_min = 10, joueurs_max_par_depart = 4, reservation_jours_avance = 7, annulation_minutes_avant = 60, departs_trou_10 = true
+    intervalle_departs_min = 10, joueurs_max_par_depart = 4, reservation_jours_avance = 7, annulation_minutes_avant = 60, departs_trou_10 = true,
+    heure_dernier_depart_18 = '07:30'
   where id = ya;
 
   -- Le membre réserve demain 07:10 avec deux invités.
@@ -92,6 +93,16 @@ begin
     reset role;
   end;
 
+  -- 9 ou 18 trous : après 07:30 (limite du test), 18 trous refusé, 9 trous accepté, invités compris.
+  perform set_config('request.jwt.claims', json_build_object('sub', membre, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.reserver_depart(ya, demain + 2, '07:40', '{}', 1, 18); raise exception 'DÉPARTS : 18 trous après la limite acceptés';
+  exception when invalid_parameter_value then null; end;
+  perform public.reserver_depart(ya, demain + 2, '07:40', array['Invité Neuf'], 1, 9);
+  select count(*) into n from public.feuille_departs(ya, demain + 2) where nb_trous = 9;
+  if n <> 2 then raise exception 'DÉPARTS : 2 joueurs en 9 trous attendus, % trouvés', n; end if;
+  reset role;
+
   -- Trou 10 fermé : la réservation y est refusée.
   update public.clubs set departs_trou_10 = false where id = ya;
   perform set_config('request.jwt.claims', json_build_object('sub', membre, 'role', 'authenticated')::text, true);
@@ -100,6 +111,6 @@ begin
   exception when invalid_parameter_value then null; end;
   reset role;
 
-  raise exception 'DÉPARTS OK : réservation avec invités, refus (doublon, créneau, délai, capacité), trou 10, ajout par le starter, arrivée, annulation par le membre (1 h avant), retrait par l''accueil tracé. Base inchangée.';
+  raise exception 'DÉPARTS OK : réservation avec invités, refus (doublon, créneau, délai, capacité), trou 10, 9 ou 18 trous, ajout par le starter, arrivée, annulation par le membre (1 h avant), retrait par l''accueil tracé. Base inchangée.';
 end;
 $$;

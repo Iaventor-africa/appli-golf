@@ -27,9 +27,9 @@ async function ContenuCompte() {
       ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", joueur.id)
       : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null }[] }),
     joueur
-      ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart").eq("joueur_id", joueur.id)
+      ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart, nb_trous").eq("joueur_id", joueur.id)
         .neq("statut", "annulee").gte("jour", jourCourant).order("jour").order("heure")
-      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number }[] }),
+      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number; nb_trous: number }[] }),
   ]);
   const membre = Boolean(adhesions?.length);
   const compte = libelleCompte(utilisateur.email);
@@ -52,7 +52,7 @@ async function ContenuCompte() {
                   <p className="text-3xl font-bold text-accent tabular-nums">{d.heure.slice(0, 5)}</p>
                   <div className="min-w-44 flex-1">
                     <p className="font-semibold first-letter:uppercase">{libelleJour(d.jour)}</p>
-                    <p className="text-sm text-encre-2">{club?.departs_trou_10 ? `Trou ${d.trou_depart} · ` : ""}{club?.nom}</p>
+                    <p className="text-sm text-encre-2">{club?.departs_trou_10 ? `Trou ${d.trou_depart} · ` : ""}{d.nb_trous} trous · {club?.nom}</p>
                   </div>
                   {club && peutAnnulerSoiMeme(d.jour, d.heure, jourCourant, heureCourante, club.annulation_minutes_avant) ? (
                     <FormDepart action={annulerReservation} libelle="Annuler" style="danger" className="flex flex-wrap gap-2">

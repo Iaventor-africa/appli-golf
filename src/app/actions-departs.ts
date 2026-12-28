@@ -21,6 +21,11 @@ function trou(formData: FormData): 1 | 10 {
   return texte(formData, "trou_depart") === "10" ? 10 : 1;
 }
 
+/** Nombre de trous joués : 9 si demandé, sinon 18. */
+function nbTrous(formData: FormData): 9 | 18 {
+  return texte(formData, "nb_trous") === "9" ? 9 : 18;
+}
+
 function rafraichir() {
   revalidatePath("/", "layout");
 }
@@ -31,11 +36,11 @@ export async function reserverDepart(_etat: EtatDepart, formData: FormData): Pro
   const supabase = await createClient();
   const { error } = await supabase.rpc("reserver_depart", {
     club: texte(formData, "club_id"), p_jour: texte(formData, "jour"), p_heure: texte(formData, "heure"), invites,
-    p_trou: trou(formData),
+    p_trou: trou(formData), p_nb_trous: nbTrous(formData),
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
-  return { message: `Départ réservé à ${texte(formData, "heure")}, trou ${trou(formData)}.` };
+  return { message: `Départ réservé à ${texte(formData, "heure")}, trou ${trou(formData)}, ${nbTrous(formData)} trous.` };
 }
 
 /** Ajout d'un membre ou d'un invité sur un départ, par le personnel. */
@@ -46,7 +51,7 @@ export async function ajouterAuDepart(_etat: EtatDepart, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase.rpc("ajouter_au_depart", {
     club: texte(formData, "club_id"), p_jour: texte(formData, "jour"), p_heure: texte(formData, "heure"),
-    p_joueur: joueur || null, p_nom_invite: joueur ? null : invite, p_trou: trou(formData),
+    p_joueur: joueur || null, p_nom_invite: joueur ? null : invite, p_trou: trou(formData), p_nb_trous: nbTrous(formData),
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
@@ -98,8 +103,12 @@ export async function enregistrerReglagesDeparts(_etat: EtatDepart, formData: Fo
   if (reglages.heure_premier_depart >= reglages.heure_dernier_depart) {
     return { erreur: "Le premier départ doit précéder le dernier." };
   }
+  const limite18 = texte(formData, "heure_dernier_depart_18") || null;
+  if (limite18 && (limite18 < reglages.heure_premier_depart || limite18 > reglages.heure_dernier_depart)) {
+    return { erreur: "L'heure limite des 18 trous doit être entre le premier et le dernier départ." };
+  }
   const supabase = await createClient();
-  const { data, error } = await supabase.from("clubs").update({ ...reglages, departs_trou_10: formData.get("departs_trou_10") === "oui" }).eq("id", texte(formData, "club_id")).select("id");
+  const { data, error } = await supabase.from("clubs").update({ ...reglages, heure_dernier_depart_18: limite18, departs_trou_10: formData.get("departs_trou_10") === "oui" }).eq("id", texte(formData, "club_id")).select("id");
   if (error) {
     return { erreur: error.code === "23514" ? "Une valeur sort des limites autorisées (intervalle 5 à 30 min, 1 à 4 joueurs, réservation 0 à 60 jours, annulation 0 à 2 880 minutes)." : messageErreur(error) };
   }

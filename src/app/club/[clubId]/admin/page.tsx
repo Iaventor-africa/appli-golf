@@ -18,7 +18,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
   await exigerRole(clubId, ["admin"]);
   const supabase = await createClient();
   const [{ data: club }, { data: personnel }, { data: tarifs }] = await Promise.all([
-    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10")
+    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18")
       .eq("id", clubId).maybeSingle(),
     supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
@@ -44,6 +44,10 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
           <label className="etiquette">Dernier départ
             <input name="heure_dernier_depart" type="time" required defaultValue={club?.heure_dernier_depart?.slice(0, 5)} className="champ" />
           </label>
+          <label className="etiquette">Dernier départ pour 18 trous (vide = même heure)
+            <input name="heure_dernier_depart_18" type="time" defaultValue={club?.heure_dernier_depart_18?.slice(0, 5) ?? ""} className="champ" />
+          </label>
+          <p className="self-center text-sm text-encre-2">Après cette heure, seuls les départs 9 trous sont proposés.</p>
           <label className="etiquette">Intervalle (minutes)
             <input name="intervalle_departs_min" type="number" min={5} max={30} required defaultValue={club?.intervalle_departs_min} className="champ" />
           </label>
