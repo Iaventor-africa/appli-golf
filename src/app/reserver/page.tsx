@@ -3,7 +3,7 @@ import { exigerConnexion, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   aujourdhui, genererCreneaux, grouperParCreneau, heureActuelle, joursReservables, libelleJour, lireJour,
-  libelleDelai, motifBlocage, peutAnnulerSoiMeme, trousDepart, type Blocage, type LigneFeuille,
+  libelleDelai, limite18Trous, motifBlocage, peutAnnulerSoiMeme, trousDepart, type Blocage, type LigneFeuille,
 } from "@/lib/departs";
 import { identiteClub } from "@/lib/identite-club";
 import { annulerReservation } from "@/app/actions-departs";
@@ -47,7 +47,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   const sp = await searchParams;
   const club = mesClubs.find((c) => c.id === sp.club) ?? mesClubs[0];
   const { data: reglages } = await supabase.from("clubs")
-    .select("heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, annulation_minutes_avant, departs_trou_10")
+    .select("heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18")
     .eq("id", club.id).single();
   if (!reglages) throw new Error("Club introuvable");
 
@@ -66,7 +66,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
   const departs = [...grouperParCreneau(genererCreneaux(reglages), feuille).entries()]
     .filter(([heure]) => jour !== jourCourant || heure > maintenant)
     .flatMap(([heure, joueurs]) => trous.map((trou) => ({
-      heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou).map((j) => j.nom),
+      heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou).map((j) => (j.nb_trous === 9 ? `${j.nom} (9 trous)` : j.nom)),
       blocage: motifBlocage(heure, (blocages ?? []) as Blocage[]),
     })));
   const motifs = [...new Set(departs.map((d) => d.blocage).filter((m) => m !== null))];
@@ -98,7 +98,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
           <p className="text-4xl font-bold tabular-nums">{maPlace.heure.slice(0, 5)}</p>
           <div className="min-w-48 flex-1">
             <h2 className="text-lg">Votre départ est réservé</h2>
-            <p className="first-letter:uppercase">{libelleJour(jour)}{trous.length > 1 ? `, trou ${maPlace.trou_depart}` : ""}</p>
+            <p className="first-letter:uppercase">{libelleJour(jour)}{trous.length > 1 ? `, trou ${maPlace.trou_depart}` : ""}, {maPlace.nb_trous} trous</p>
           </div>
           {peutAnnulerSoiMeme(jour, maPlace.heure, jourCourant, maintenant, reglages.annulation_minutes_avant) ? (
             <FormDepart action={annulerReservation} libelle="Annuler (avec mes invités)" style="discret">
@@ -135,7 +135,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
       {motifs.length ? <p className="message bg-alerte-pale text-alerte">Heures bloquées ce jour : {motifs.join(", ")}.</p> : null}
 
       <ChoixDepart key={`${club.id}-${jour}-${maPlace?.reservation_id ?? ""}`} clubId={club.id} jour={jour}
-        libelleDuJour={libelleJour(jour)} departs={departs} trous={trous} joueursMax={reglages.joueurs_max_par_depart}
+        libelleDuJour={libelleJour(jour)} departs={departs} trous={trous} joueursMax={reglages.joueurs_max_par_depart} limite18={limite18Trous(reglages)}
         empechement={suspendu ? "Votre adhésion est suspendue." : maPlace ? "Vous avez déjà un départ ce jour-là. Annulez-le pour en choisir un autre." : null} />
     </div>
   );

@@ -3,7 +3,7 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
 import {
-  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, libelleJour, lireJour, motifBlocage, trousDepart,
+  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, libelleJour, lireJour, motifBlocage, trousDepart, limite18Trous,
   type Blocage, type LigneFeuille,
 } from "@/lib/departs";
 import { ajouterAuDepart, annulerReservation, marquerAbsents, pointerDepart } from "@/app/actions-departs";
@@ -30,7 +30,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const supabase = await createClient();
   const [{ data: club }, { data: lignes, error }, { data: blocages }, { data: membres }] = await Promise.all([
     supabase.from("clubs")
-      .select("nom, heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, departs_trou_10")
+      .select("nom, heure_premier_depart, heure_dernier_depart, intervalle_departs_min, joueurs_max_par_depart, departs_trou_10, heure_dernier_depart_18")
       .eq("id", clubId).single(),
     supabase.rpc("feuille_departs", { club: clubId, p_jour: jour }),
     supabase.from("blocages_departs").select("heure_debut, heure_fin, motif").eq("club_id", clubId).eq("jour", jour),
@@ -41,6 +41,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   if (error || !club) throw new Error(`Lecture de la feuille impossible : ${error?.message ?? "club introuvable"}`);
 
   const trous = trousDepart(club.departs_trou_10);
+  const limite18 = limite18Trous(club);
   const departs = [...grouperParCreneau(genererCreneaux(club), (lignes ?? []) as LigneFeuille[]).entries()]
     .flatMap(([heure, joueurs]) => trous.map((trou) => ({ heure, trou, joueurs: joueurs.filter((j) => j.trou_depart === trou) })));
   const affiches = occupesSeuls ? departs.filter((d) => d.joueurs.length) : departs;
@@ -117,6 +118,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
                     {joueurs.map((j) => (
                       <li key={j.reservation_id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
                         <span className={`min-w-32 flex-1 font-semibold ${j.statut === "absente" ? "text-refus line-through" : ""}`}>{j.nom}</span>
+                        {j.nb_trous === 9 ? <span className="text-sm font-semibold text-accent">9 trous</span> : null}
                         <Pastille ton={TONS_STATUTS[j.statut]}>{LIBELLES_STATUTS[j.statut]}</Pastille>
                         {gere ? (
                           <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto [&_.bouton]:px-3">
@@ -145,7 +147,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
                         <span className="font-semibold text-marque">+ Ajouter un joueur</span>
                         <span className="text-sm text-encre-2">{placesLibres}</span>
                       </summary>
-                      <FormDepart action={ajouterAuDepart} libelle="Ajouter" className="mt-1 mb-2 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                      <FormDepart action={ajouterAuDepart} libelle="Ajouter" className="mt-1 mb-2 grid items-end gap-3 sm:grid-cols-[1fr_1fr_8rem_auto]">
                         <input type="hidden" name="club_id" value={clubId} />
                         <input type="hidden" name="jour" value={jour} />
                         <input type="hidden" name="heure" value={heure} />
@@ -158,6 +160,12 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
                         </label>
                         <label className="etiquette">ou un invité
                           <input name="nom_invite" placeholder="Nom de l'invité" className="champ" />
+                        </label>
+                        <label className="etiquette">Parcours
+                          <select name="nb_trous" defaultValue={heure <= limite18 ? "18" : "9"} className="champ">
+                            {heure <= limite18 ? <option value="18">18 trous</option> : null}
+                            <option value="9">9 trous</option>
+                          </select>
                         </label>
                       </FormDepart>
                     </details>

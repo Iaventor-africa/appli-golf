@@ -3,7 +3,8 @@
 Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypothèse de départ.
 
 ## Départs
-- Un départ toutes les 10 minutes, 4 joueurs au maximum, de 7 h à 15 h (à confirmer). Départ du trou 1 ou du trou 10 (Ol, 23 déc. 2026) : chaque trou a ses propres places au même horaire ; les départs du 10 s'ouvrent club par club. Tous ces réglages sont modifiables par l'administrateur du club.
+- Un départ toutes les 10 minutes, 4 joueurs au maximum, de 7 h à 17 h (Ol, 28 déc. 2026 ; à confirmer pour Nkoabe). Départ du trou 1 ou du trou 10 (Ol, 23 déc. 2026) : chaque trou a ses propres places au même horaire ; les départs du 10 s'ouvrent club par club. Tous ces réglages sont modifiables par l'administrateur du club.
+- Chaque départ se joue en 9 ou en 18 trous, au choix du joueur (Ol, 28 déc. 2026). Même green fee pour 9 et 18 trous. Une heure limite à part pour les 18 trous est réglable par club (vide = jusqu'au dernier départ).
 - Réservation ouverte 7 jours à l'avance pour les membres ; invités ajoutés par un membre ou par l'accueil (à confirmer).
 - Annulation libre par le joueur jusqu'à 1 h avant le départ (Ol, 23 déc. 2026, délai réglable par club) ; ensuite seul le personnel (accueil, starter, administrateur) peut retirer un joueur, avec un motif tracé. Un membre qui annule annule aussi ses invités.
 - Le membre voit les autres joueurs sous la forme « Prénom N. » ; le personnel voit les noms complets.

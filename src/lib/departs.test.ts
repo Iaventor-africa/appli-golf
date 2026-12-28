@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, heureActuelle, joursReservables, lireJour,
-  libelleDelai, motifBlocage, peutAnnulerSoiMeme, trousDepart, type LigneFeuille,
+  libelleDelai, limite18Trous, motifBlocage, parcoursPossibles, peutAnnulerSoiMeme, trousDepart, type LigneFeuille,
 } from "./departs.ts";
 
 test("créneaux au pas de l'intervalle, bornes incluses", () => {
@@ -45,7 +45,7 @@ test("annulation libre jusqu'à la veille", () => {
 
 test("regroupement par créneau et blocages", () => {
   const l = (heure: string, nom: string): LigneFeuille => ({
-    reservation_id: nom, heure, trou_depart: 1, joueur_id: null, nom, statut: "reservee", invite: true, reserve_par_moi: false, est_moi: false,
+    reservation_id: nom, heure, trou_depart: 1, nb_trous: 18, joueur_id: null, nom, statut: "reservee", invite: true, reserve_par_moi: false, est_moi: false,
   });
   const g = grouperParCreneau(["07:00", "07:10"], [l("07:10:00", "A"), l("07:10:00", "B")]);
   assert.deepEqual([...g.keys()], ["07:00", "07:10"]);
@@ -61,4 +61,11 @@ test("délai d'annulation lisible et trous de départ", () => {
   assert.equal(libelleDelai(90), "1 h 30");
   assert.deepEqual(trousDepart(true), [1, 10]);
   assert.deepEqual(trousDepart(false), [1]);
+});
+
+test("9 ou 18 trous selon l'heure limite des 18 trous", () => {
+  assert.equal(limite18Trous({ heure_dernier_depart: "17:00:00", heure_dernier_depart_18: null }), "17:00");
+  assert.equal(limite18Trous({ heure_dernier_depart: "17:00:00", heure_dernier_depart_18: "15:30:00" }), "15:30");
+  assert.deepEqual(parcoursPossibles("15:30", "15:30"), [18, 9]);
+  assert.deepEqual(parcoursPossibles("15:40:00", "15:30"), [9]);
 });

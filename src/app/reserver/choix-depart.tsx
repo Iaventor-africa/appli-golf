@@ -3,22 +3,28 @@
 import { useState } from "react";
 import { reserverDepart, type EtatDepart } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
+import { parcoursPossibles } from "@/lib/departs";
 
 export type DepartAffiche = { heure: string; trou: number; joueurs: string[]; blocage: string | null };
 
 const places = (n: number) => (n <= 0 ? "Complet" : `${n} place${n > 1 ? "s" : ""}`);
 
 /** Grille des heures du jour ; toucher une heure ouvre le récapitulatif et la confirmation. */
-export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueursMax, empechement }: {
+export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueursMax, limite18, empechement }: {
   clubId: string; jour: string; libelleDuJour: string; departs: DepartAffiche[]; trous: number[]; joueursMax: number;
+  /** Dernière heure de départ pour 18 trous (« HH:MM ») ; après, 9 trous seulement. */
+  limite18: string;
   /** Raison pour laquelle la personne ne peut pas réserver ce jour-là ; la grille reste consultable. */
   empechement: string | null;
 }) {
   const [trou, setTrou] = useState(trous[0]);
   const [heure, setHeure] = useState<string | null>(null);
+  const [parcours, setParcours] = useState<9 | 18>(18);
   const duTrou = departs.filter((d) => d.trou === trou);
   const choisi = duTrou.find((d) => d.heure === heure);
   const libres = choisi ? joueursMax - choisi.joueurs.length : 0;
+  const possibles: (9 | 18)[] = choisi ? parcoursPossibles(choisi.heure, limite18) : [18, 9];
+  const nbTrous = possibles.includes(parcours) ? parcours : possibles[0];
   const periodes = [
     { titre: "Matin", liste: duTrou.filter((d) => d.heure < "12:00") },
     { titre: "Après-midi", liste: duTrou.filter((d) => d.heure >= "12:00") },
@@ -97,11 +103,27 @@ export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueu
             </p>
             {empechement ? <p className="message bg-accent-pale text-accent">{empechement}</p>
               : libres <= 0 ? <p className="message message-refus">Ce départ est complet.</p> : (
-                <FormDepart key={`${trou}-${choisi.heure}`} action={reserver} libelle={`Réserver à ${choisi.heure}`} pleineLargeur className="flex flex-col gap-3">
+                <FormDepart key={`${trou}-${choisi.heure}`} action={reserver} libelle={`Réserver à ${choisi.heure} · ${nbTrous} trous`} pleineLargeur className="flex flex-col gap-3">
                   <input type="hidden" name="club_id" value={clubId} />
                   <input type="hidden" name="trou_depart" value={trou} />
                   <input type="hidden" name="jour" value={jour} />
                   <input type="hidden" name="heure" value={choisi.heure} />
+                  <input type="hidden" name="nb_trous" value={nbTrous} />
+                  {possibles.length > 1 ? (
+                    <fieldset>
+                      <legend className="mb-1 text-sm font-semibold">Parcours</legend>
+                      <div className="grid grid-cols-2 gap-1 rounded-xl bg-marque-pale p-1">
+                        {possibles.map((n) => (
+                          <button key={n} type="button" aria-pressed={n === nbTrous} onClick={() => setParcours(n)}
+                            className={`min-h-11 rounded-lg font-semibold ${n === nbTrous ? "bg-white text-marque shadow-sm" : "text-encre-2"}`}>
+                            {n} trous
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ) : (
+                    <p className="message bg-marque-pale text-marque">Après {limite18}, les départs se font en 9 trous.</p>
+                  )}
                   {libres > 1 ? (
                     <details>
                       <summary className="min-h-9 py-1 font-semibold text-marque">Ajouter des invités</summary>
