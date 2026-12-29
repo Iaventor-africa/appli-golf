@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { exigerConnexion } from "@/lib/auth";
-import { compteSansEmail, refusNouveauMotDePasse } from "@/lib/mot-de-passe";
+import { attenteAvantNouvelEmail, compteSansEmail, refusCreationCompte, refusNouveauMotDePasse } from "@/lib/mot-de-passe";
 import { adresseDeConnexion, cheminDeRetour } from "@/lib/roles";
 
 export type EtatFormulaire = { erreur?: string; message?: string };
+/** « envoyeA » : l'e-mail d'activation est parti. « attente » : il était déjà parti, secondes avant de pouvoir le renvoyer. */
+export type EtatInscription = { erreur?: string; envoyeA?: string; attente?: number };
 
 function texte(formData: FormData, champ: string): string {
   return String(formData.get(champ) ?? "").trim();
@@ -32,7 +34,7 @@ export async function seConnecter(_etat: EtatFormulaire, formData: FormData): Pr
   redirect(cheminDeRetour(formData.get("retour")));
 }
 
-export async function creerCompte(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+export async function creerCompte(_etat: EtatInscription, formData: FormData): Promise<EtatInscription> {
   const prenom = texte(formData, "prenom");
   const nom = texte(formData, "nom");
   const telephone = texte(formData, "telephone");
@@ -53,15 +55,13 @@ export async function creerCompte(_etat: EtatFormulaire, formData: FormData): Pr
     },
   });
   if (error) {
-    return {
-      erreur:
-        error.code === "user_already_exists"
-          ? "Un compte existe déjà avec cet e-mail. Connectez-vous."
-          : `Création du compte impossible : ${error.message}`,
-    };
+    const attente = attenteAvantNouvelEmail(error.code, error.message);
+    if (attente !== null) return { envoyeA: email, attente };
+    console.error("Création de compte refusée :", error.code, error.message);
+    return { erreur: refusCreationCompte(error.code) };
   }
   if (data.session) redirect("/compte");
-  return { message: "Compte créé. Ouvrez le lien reçu par e-mail pour l'activer, puis connectez-vous." };
+  return { envoyeA: email };
 }
 
 /** Envoie le lien de réinitialisation. La réponse ne dit pas si un compte existe avec cette adresse. */

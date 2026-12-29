@@ -37,7 +37,11 @@ export const THEMES: Theme[] = [
     questions: [
       {
         question: "Comment créer mon compte ?", pour: ["anonyme"],
-        reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est retrouvée toute seule.",
+        reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est retrouvée toute seule. Ouvrez ensuite le lien reçu par e-mail : il active votre compte.",
+      },
+      {
+        question: "Je n'ai pas reçu l'e-mail d'activation. Que faire ?", pour: ["anonyme"],
+        reponse: "Regardez d'abord dans les courriers indésirables. Sinon, attendez une minute, puis refaites « Créer un compte » avec la même adresse : un nouvel e-mail part. Votre mot de passe reste celui de la première demande. Si rien n'arrive, adressez-vous à l'accueil de votre club.",
       },
       {
         question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["anonyme"],
