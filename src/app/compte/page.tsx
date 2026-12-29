@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { LIBELLES_CATEGORIES, afficherIndex, type LigneMembre } from "@/lib/membres";
 import {
-  LIBELLES_ETATS, LIBELLES_MODES, LIBELLES_NATURES, TONS_ETATS, calculerSolde, cotisationsAMontrer, formaterFCFA, saisonCourante,
+  LIBELLES_MODES, LIBELLES_NATURES, calculerSolde, cotisationsAMontrer, dateEnLettres, echeanceCotisation, etatAffiche, formaterFCFA, saisonCourante,
   type ModePaiement, type NatureSomme,
 } from "@/lib/cotisations";
 import { seDeconnecter } from "@/app/connexion/actions";
@@ -26,8 +26,10 @@ type MaCotisation = {
 };
 
 /** Ce que le membre doit et a payé, en lecture seule : les paiements se font à l'accueil. */
-function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; club?: string }) {
+function CarteCotisation({ cotisation: c, club, finGrace, jour }: { cotisation: MaCotisation; club?: string; finGrace?: string | null; jour: string }) {
   const solde = calculerSolde(c.montant_du, c.paiements_cotisation.map((p) => p.montant));
+  const echeance = c.nature === "cotisation" ? echeanceCotisation(c.saison, solde.reste, finGrace, jour) : null;
+  const etat = etatAffiche(solde.etat, echeance);
   const annules = new Set(c.paiements_cotisation.map((p) => p.annule_paiement_id));
   const recus = c.paiements_cotisation.filter((p) => p.montant > 0 && !annules.has(p.id)).sort((a, b) => a.id - b.id);
   return (
@@ -37,7 +39,7 @@ function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; cl
           <h3 className="text-lg">{LIBELLES_NATURES[c.nature]} {c.saison}</h3>
           <p className="text-sm text-encre-2">{club}{c.libelle ? ` · ${c.libelle}` : ""}</p>
         </div>
-        <Pastille ton={TONS_ETATS[solde.etat]}>{LIBELLES_ETATS[solde.etat]}</Pastille>
+        <Pastille ton={etat.ton}>{etat.libelle}</Pastille>
       </div>
       <p>
         <strong className="text-xl tabular-nums">{formaterFCFA(solde.reste > 0 ? solde.reste : solde.paye)}</strong>{" "}
@@ -52,7 +54,12 @@ function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; cl
           ))}
         </ul>
       ) : null}
-      {solde.reste > 0 ? <p className="text-sm text-encre-2">Le paiement se fait à l&apos;accueil du club.</p> : null}
+      {solde.reste > 0 ? (
+        <p className="text-sm text-encre-2">
+          {echeance === "grace" ? `À régler au plus tard le ${dateEnLettres(finGrace!)}. ` : ""}
+          Le paiement se fait à l&apos;accueil du club.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -100,7 +107,7 @@ async function ContenuCompte() {
   const heureCourante = heureActuelle();
   const [roles, { data: clubs }, { data: adhesions }, { data: departs }, { data: sommes, error: erreurCotisations }, { data: demandes, error: erreurDemandes }] = await Promise.all([
     lireMesRoles(utilisateur),
-    supabase.from("clubs").select("id, nom, annulation_minutes_avant, departs_trou_10").order("nom"),
+    supabase.from("clubs").select("id, nom, annulation_minutes_avant, departs_trou_10, fin_grace_cotisation").order("nom"),
     joueur
       ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant, titulaire_id").eq("joueur_id", joueur.id)
       : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null; titulaire_id: string | null }[] }),
@@ -171,12 +178,13 @@ async function ContenuCompte() {
         <section className="flex flex-col gap-3">
           <h2 className="text-xl">Ma cotisation</h2>
           {adhesions?.map((a) => {
-            const club = clubs?.find((c) => c.id === a.club_id)?.nom;
+            const sonClub = clubs?.find((c) => c.id === a.club_id);
+            const club = sonClub?.nom;
             const duClub = mesCotisations.filter((c) => c.club_id === a.club_id);
             const aCetteSaison = duClub.some((c) => c.saison === saison && c.nature === "cotisation");
             return (
               <div key={a.club_id} className="flex flex-col gap-3">
-                {duClub.map((c) => <CarteCotisation key={c.id} cotisation={c} club={club} />)}
+                {duClub.map((c) => <CarteCotisation key={c.id} cotisation={c} club={club} finGrace={sonClub?.fin_grace_cotisation} jour={jourCourant} />)}
                 {aCetteSaison ? null : (
                   <p className="text-encre-2">
                     {a.titulaire_id

@@ -1,9 +1,9 @@
 import { exigerRole, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { DESCRIPTIONS_ROLES, LIBELLES_ROLES, grouperEquipe, libelleCompte, type LigneEquipe, type RolePersonnel } from "@/lib/roles";
-import { LIBELLES_NATURES, lireSaison, type NatureSomme } from "@/lib/cotisations";
+import { LIBELLES_NATURES, PREMIERE_SAISON, lireSaison, type NatureSomme } from "@/lib/cotisations";
 import { LIBELLES_JOURS, LIBELLES_RUBRIQUES, type JoursGreenFee, type RubriqueTarif } from "@/lib/tarifs-jeu";
-import { copierFormules, copierTarifsJeu, enregistrerFormules, enregistrerTarifsJeu } from "../actions";
+import { copierFormules, copierTarifsJeu, enregistrerFinGrace, enregistrerFormules, enregistrerTarifsJeu } from "../actions";
 import { attribuerRole, retirerRole } from "../actions-equipe";
 import { ajouterJourFerie, enregistrerReglagesDeparts, retirerJourFerie } from "@/app/actions-departs";
 import { aujourdhui, libelleJour } from "@/lib/departs";
@@ -22,7 +22,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
   const supabase = await createClient();
   const [moi, { data: club }, { data: lignesEquipe, error: erreurEquipe }, { data: tarifs }, { data: tarifsJeu }, { data: feries }] = await Promise.all([
     lireMaFiche(utilisateur),
-    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18, reservation_visiteurs")
+    supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18, reservation_visiteurs, fin_grace_cotisation")
       .eq("id", clubId).maybeSingle(),
     supabase.rpc("lister_equipe", { club: clubId }),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
@@ -94,10 +94,10 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
           d&apos;une saison à l&apos;autre.
         </p>
         <nav aria-label="Saison" className="flex gap-2">
-          <a href={`?saison=${saison - 1}`} className="bouton bouton-clair">{saison - 1}</a>
+          {saison > PREMIERE_SAISON ? <a href={`?saison=${saison - 1}`} className="bouton bouton-clair">{saison - 1}</a> : null}
           <a href={`?saison=${saison + 1}`} className="bouton bouton-clair">{saison + 1}</a>
         </nav>
-        {!tarifs?.length ? (
+        {!tarifs?.length && saison > PREMIERE_SAISON ? (
           <Formulaire action={copierFormules} libelle={`Recopier les tarifs ${saison - 1}`} libelleEnCours="Copie…">
             <input type="hidden" name="club_id" value={clubId} />
             <input type="hidden" name="saison" value={saison} />
@@ -123,6 +123,20 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
       </section>
 
       <section className="carte flex flex-col gap-4">
+        <h2 className="text-xl text-marque">Période de grâce des cotisations</h2>
+        <p className="text-sm text-encre-2">
+          Jusqu&apos;à cette date incluse, un membre qui n&apos;a pas réglé n&apos;est pas en retard. Ensuite, il est signalé « En retard ».
+          La date vaut pour la saison de son année ; laissez vide pour ne signaler aucun retard.
+        </p>
+        <Formulaire action={enregistrerFinGrace} libelle="Enregistrer la date">
+          <input type="hidden" name="club_id" value={clubId} />
+          <label className="etiquette">Dernier jour de grâce
+            <input name="fin_grace_cotisation" type="date" min={`${PREMIERE_SAISON}-01-01`} defaultValue={club?.fin_grace_cotisation ?? ""} className="champ" />
+          </label>
+        </Formulaire>
+      </section>
+
+      <section className="carte flex flex-col gap-4">
         <h2 className="text-xl text-marque">Tarifs de jeu {saison}</h2>
         <p className="text-sm text-encre-2">
           Green fees, practice et caddies, affichés aux joueurs dans la page Tarifs. Montants en FCFA ; videz le
@@ -131,7 +145,7 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
         <p className="text-sm text-encre-2">
           Pour les green fees, « S&apos;applique » fixe la somme due par un visiteur ou un invité. Sans ces deux prix, les visiteurs ne peuvent pas réserver.
         </p>
-        {!tarifsJeu?.length ? (
+        {!tarifsJeu?.length && saison > PREMIERE_SAISON ? (
           <Formulaire action={copierTarifsJeu} libelle={`Recopier les tarifs de jeu ${saison - 1}`} libelleEnCours="Copie…">
             <input type="hidden" name="club_id" value={clubId} />
             <input type="hidden" name="saison" value={saison} />

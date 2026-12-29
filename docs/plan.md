@@ -30,6 +30,7 @@
 - [x] Tarifs 2026 de Yaoundé selon le document du comité (saisis le 29 déc. 2026)
 - [x] Page Tarifs : green fees, practice, caddies, modifiables dans les réglages (`0013_tarifs_jeu.sql`)
 - [x] Tarifs 2027 de Yaoundé : identiques à 2026, tarif senior supprimé (Ol, 29 déc. 2026)
+- [x] Démarrage sur la saison 2027 et période de grâce des cotisations par club (`0018_periode_de_grace.sql`)
 - [ ] Tarifs de Nkoabe
 - [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
 - [x] Demandes d'adhésion : le joueur demande, l'accueil accepte, relie à une fiche existante ou refuse (`0011_demandes_adhesion.sql`)

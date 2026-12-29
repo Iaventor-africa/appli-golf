@@ -3,7 +3,8 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { LigneMembre } from "@/lib/membres";
 import { rolesDansClub } from "@/lib/roles";
-import { LIBELLES_ETATS, TONS_ETATS, calculerSolde, formaterFCFA, lireSaison, type EtatCotisation } from "@/lib/cotisations";
+import { aujourdhui } from "@/lib/departs";
+import { PREMIERE_SAISON, calculerSolde, dateEnLettres, echeanceCotisation, etatAffiche, formaterFCFA, lireSaison, type EtatCotisation } from "@/lib/cotisations";
 import { genererCotisations } from "../actions";
 import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
 import { Formulaire } from "../formulaire";
@@ -25,7 +26,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
 
   const supabase = await createClient();
   const [{ data: club }, { data: adhesions, error }, { data: cotisations }, { data: tarifs }] = await Promise.all([
-    supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
+    supabase.from("clubs").select("nom, fin_grace_cotisation").eq("id", clubId).maybeSingle(),
     supabase.from("adhesions").select("joueur_id, categorie, statut, formule, titulaire_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId),
     supabase.from("cotisations").select("joueur_id, libelle, montant_du, paiements_cotisation(montant)")
       .eq("club_id", clubId).eq("saison", saison).eq("nature", "cotisation"),
@@ -53,6 +54,10 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
     })
     .sort((x, y) => x.nom.localeCompare(y.nom, "fr", { sensitivity: "base" }));
 
+  const jour = aujourdhui();
+  const finGrace = club?.fin_grace_cotisation as string | null | undefined;
+  const echeance = (l: Ligne) => echeanceCotisation(saison, l.reste, finGrace, jour);
+  const enRetard = lignes.filter((l) => echeance(l) === "retard").length;
   const total = (f: (l: Ligne) => number) => lignes.reduce((s, l) => s + f(l), 0);
   const sansCotisation = lignes.filter((l) => l.du === null && !l.titulaire).length;
 
@@ -64,7 +69,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
     <>
       <Titre detail={club?.nom} action={(
         <nav aria-label="Saison" className="flex gap-2">
-          <Link href={`?saison=${saison - 1}`} className="bouton bouton-clair">{saison - 1}</Link>
+          {saison > PREMIERE_SAISON ? <Link href={`?saison=${saison - 1}`} className="bouton bouton-clair">{saison - 1}</Link> : null}
           <Link href={`?saison=${saison + 1}`} className="bouton bouton-clair">{saison + 1}</Link>
         </nav>
       )}>Cotisations {saison}</Titre>
@@ -79,6 +84,14 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
           <div className="h-full rounded-full bg-marque" style={{ width: `${part}%` }} />
         </div>
       </div>
+
+      {finGrace && Number(finGrace.slice(0, 4)) === saison ? (
+        <p className={`message ${enRetard > 0 ? "bg-alerte-pale text-alerte" : "bg-marque-pale text-marque"}`}>
+          {jour <= finGrace
+            ? `Période de grâce jusqu'au ${dateEnLettres(finGrace)} inclus : personne n'est en retard d'ici là.`
+            : `Période de grâce terminée le ${dateEnLettres(finGrace)}. En retard : ${enRetard}.`}
+        </p>
+      ) : null}
 
       <section className="flex flex-col items-start gap-3">
         {tarifs?.length ? (
@@ -108,7 +121,9 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
 
       {lignes.length === 0 ? <p className="text-encre-2">Aucun membre actif pour cette saison.</p> : (
         <ul className="carte flex flex-col divide-y divide-trait p-0! sm:p-0!">
-          {lignes.map((l) => (
+          {lignes.map((l) => {
+            const etat = l.etat ? etatAffiche(l.etat, echeance(l)) : null;
+            return (
             <li key={l.joueur_id}>
               <Link href={`/club/${clubId}/membres/${l.joueur_id}`}
                 className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 hover:bg-marque-pale sm:grid-cols-[1fr_16rem_10rem]">
@@ -120,13 +135,14 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotis
                   {l.titulaire ? `Rattaché à ${l.titulaire}` : l.formule ?? <span className="text-refus">Formule à préciser</span>}
                 </span>
                 <span className="col-start-2 row-span-3 row-start-1 justify-self-end sm:col-start-3 sm:row-span-2">
-                  <Pastille ton={l.etat ? TONS_ETATS[l.etat] : "neutre"}>
-                    {l.etat ? LIBELLES_ETATS[l.etat] : l.titulaire ? "Couvert" : "Pas de cotisation"}
+                  <Pastille ton={etat?.ton ?? "neutre"}>
+                    {etat ? etat.libelle : l.titulaire ? "Couvert" : "Pas de cotisation"}
                   </Pastille>
                 </span>
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </>
