@@ -6,7 +6,7 @@ import {
   libelleDelai, limite18Trous, motifBlocage, peutAnnulerSoiMeme, trousDepart, type Blocage, type LigneFeuille,
 } from "@/lib/departs";
 import { identiteClub } from "@/lib/identite-club";
-import { annulerReservation } from "@/app/actions-departs";
+import { annulerMaReservation } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Cadre, Embleme, Titre } from "@/app/composants/cadre";
 import { ChoixDepart } from "./choix-depart";
@@ -101,7 +101,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
             <p className="first-letter:uppercase">{libelleJour(jour)}{trous.length > 1 ? `, trou ${maPlace.trou_depart}` : ""}, {maPlace.nb_trous} trous</p>
           </div>
           {peutAnnulerSoiMeme(jour, maPlace.heure, jourCourant, maintenant, reglages.annulation_minutes_avant) ? (
-            <FormDepart action={annulerReservation} libelle="Annuler (avec mes invités)" style="discret">
+            <FormDepart action={annulerMaReservation} libelle="Annuler (avec mes invités)" style="discret">
               <input type="hidden" name="reservation_id" value={maPlace.reservation_id} />
             </FormDepart>
           ) : (

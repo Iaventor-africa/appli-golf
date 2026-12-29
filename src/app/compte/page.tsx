@@ -5,7 +5,7 @@ import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { LIBELLES_CATEGORIES, afficherIndex, type LigneMembre } from "@/lib/membres";
 import { seDeconnecter } from "@/app/connexion/actions";
 import { aujourdhui, heureActuelle, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
-import { annulerReservation } from "@/app/actions-departs";
+import { annulerMaReservation } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { AideInstallation } from "@/app/installer";
 import { Cadre, Embleme, Pastille } from "@/app/composants/cadre";
@@ -55,7 +55,7 @@ async function ContenuCompte() {
                     <p className="text-sm text-encre-2">{club?.departs_trou_10 ? `Trou ${d.trou_depart} · ` : ""}{d.nb_trous} trous · {club?.nom}</p>
                   </div>
                   {club && peutAnnulerSoiMeme(d.jour, d.heure, jourCourant, heureCourante, club.annulation_minutes_avant) ? (
-                    <FormDepart action={annulerReservation} libelle="Annuler" style="danger" className="flex flex-wrap gap-2">
+                    <FormDepart action={annulerMaReservation} libelle="Annuler" style="danger" className="flex flex-wrap gap-2">
                       <input type="hidden" name="reservation_id" value={d.id} />
                     </FormDepart>
                   ) : null}

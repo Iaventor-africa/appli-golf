@@ -21,7 +21,7 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
     supabase
       .from("adhesions")
-      .select("joueur_id, categorie, statut, index_courant, joueurs(prenom, nom, telephone, compte_id)")
+      .select("joueur_id, categorie, statut, index_courant, joueurs!adhesions_joueur_id_fkey(prenom, nom, telephone, compte_id)")
       .eq("club_id", clubId),
   ]);
   if (error) throw new Error(`Lecture des membres impossible : ${error.message}`);

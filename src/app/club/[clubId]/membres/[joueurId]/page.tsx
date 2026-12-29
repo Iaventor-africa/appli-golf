@@ -37,7 +37,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/[joueu
   const saison = saisonCourante();
   const [{ data: adhesion }, { data: cotisations }, choix, { data: droitsEntree }, { data: rattaches }] = await Promise.all([
     supabase.from("adhesions")
-      .select("categorie, statut, index_courant, formule, titulaire_id, joueurs(prenom, nom, telephone, email, date_naissance, compte_id)")
+      .select("categorie, statut, index_courant, formule, titulaire_id, joueurs!adhesions_joueur_id_fkey(prenom, nom, telephone, email, date_naissance, compte_id)")
       .eq("club_id", clubId).eq("joueur_id", joueurId).maybeSingle(),
     voitCotisations
       ? supabase.from("cotisations")
@@ -47,7 +47,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/[joueu
     lireChoixFiche(clubId, joueurId),
     supabase.from("formules_cotisation").select("id, libelle, montant")
       .eq("club_id", clubId).eq("saison", saison).eq("nature", "droit_entree").order("ordre"),
-    supabase.from("adhesions").select("joueur_id, joueurs(prenom, nom)").eq("club_id", clubId).eq("titulaire_id", joueurId),
+    supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId).eq("titulaire_id", joueurId),
   ]);
   if (!adhesion) notFound();
   const j = adhesion.joueurs as unknown as {

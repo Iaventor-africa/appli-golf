@@ -20,11 +20,11 @@ export default function FeuilleDeparts({ params, searchParams }: PageProps<"/clu
 
 async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/departs">) {
   const { clubId } = await params;
+  const { roles } = await exigerRole(clubId);
   const jourCourant = aujourdhui();
   const sp = await searchParams;
   const jour = lireJour(sp.jour, jourCourant);
   const occupesSeuls = sp.vue === "occupes";
-  const { roles } = await exigerRole(clubId);
   const gere = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "starter" || r === "admin");
 
   const supabase = await createClient();
@@ -35,7 +35,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
     supabase.rpc("feuille_departs", { club: clubId, p_jour: jour }),
     supabase.from("blocages_departs").select("heure_debut, heure_fin, motif").eq("club_id", clubId).eq("jour", jour),
     gere
-      ? supabase.from("adhesions").select("joueur_id, statut, joueurs(prenom, nom)").eq("club_id", clubId)
+      ? supabase.from("adhesions").select("joueur_id, statut, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId)
       : Promise.resolve({ data: [] }),
   ]);
   if (error || !club) throw new Error(`Lecture de la feuille impossible : ${error?.message ?? "club introuvable"}`);
