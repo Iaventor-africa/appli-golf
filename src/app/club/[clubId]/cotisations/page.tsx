@@ -21,14 +21,14 @@ type Ligne = {
 
 async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/cotisations">) {
   const { clubId } = await params;
-  const saison = lireSaison((await searchParams).saison);
   const { roles } = await exigerRole(clubId, ["accueil", "admin", "comite"]);
+  const saison = lireSaison((await searchParams).saison);
   const peutGenerer = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "admin");
 
   const supabase = await createClient();
   const [{ data: club }, { data: adhesions, error }, { data: cotisations }, { data: tarifs }] = await Promise.all([
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
-    supabase.from("adhesions").select("joueur_id, categorie, statut, formule, titulaire_id, joueurs(prenom, nom)").eq("club_id", clubId),
+    supabase.from("adhesions").select("joueur_id, categorie, statut, formule, titulaire_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId),
     supabase.from("cotisations").select("joueur_id, libelle, montant_du, paiements_cotisation(montant)")
       .eq("club_id", clubId).eq("saison", saison).eq("nature", "cotisation"),
     supabase.from("formules_cotisation").select("libelle, montant")
