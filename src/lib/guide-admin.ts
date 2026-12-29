@@ -12,7 +12,7 @@ export const PROCEDURES: Procedure[] = [
     id: "demarrage", titre: "Mettre le club en service", quand: "Une seule fois, avant d'ouvrir l'appli aux membres.",
     etapes: [
       "Dans Réglages, vérifiez les horaires et les règles de réservation.",
-      "Saisissez les tarifs de la saison : cotisations et droits d'entrée.",
+      "Saisissez les tarifs de la saison : cotisations, droits d'entrée, puis tarifs de jeu (green fees, practice, caddies).",
       "Saisissez le parcours : par et ordre de difficulté de chaque trou, d'après la carte de score.",
       "Ajoutez les membres, titulaires d'abord, avec leur e-mail et leur formule.",
       "Contrôlez dans Réglages que chaque personne de l'équipe a le bon rôle.",
@@ -71,6 +71,7 @@ export const PROCEDURES: Procedure[] = [
     etapes: [
       "Dans Réglages, passez à la saison suivante et recopiez les tarifs de l'année.",
       "Ajustez les montants en gardant les mêmes libellés.",
+      "Faites de même pour les tarifs de jeu, plus bas dans la page.",
       "Complétez les fiches des membres qui n'ont pas de formule.",
       "Dans Cotisations, choisissez la nouvelle saison et créez les cotisations manquantes.",
     ],
@@ -182,6 +183,8 @@ export const REGLES: Regle[] = [
     pourquoi: "Éviter les doublons et garder l'index et les cotisations." },
   { ref: "R21", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
     regle: "Refuser une demande exige un motif, montré au joueur et conservé. Le joueur peut refaire une demande." },
+  { ref: "R22", domaine: "Tarifs de jeu", date: "2026-12-29", statut: "en vigueur",
+    regle: "La page Tarifs montre à tout compte connecté les green fees, le practice et les caddies, et eux seuls. Elle affiche les prix sans encaisser. Tant que la saison en cours n'est pas saisie, elle montre la dernière connue et le signale." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
@@ -189,10 +192,18 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
-    numero: "1.4", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
+    numero: "1.5", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
     nouveautes: [
       "Page Aide : des questions et réponses adaptées au rôle et aux droits de chaque compte.",
       "Guide de l'administrateur : procédures, droits par rôle, règles de gestion et versions.",
+    ],
+  },
+  {
+    numero: "1.4", date: "2026-12-29", titre: "Page Tarifs",
+    nouveautes: [
+      "Page Tarifs : green fees, practice et caddies, visible par tout compte connecté.",
+      "Tarifs de jeu modifiables par l'administrateur dans les réglages, saison par saison.",
+      "Tarifs 2026 de Yaoundé d'après le document du comité.",
     ],
   },
   {

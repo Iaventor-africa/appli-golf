@@ -95,6 +95,19 @@ export const THEMES: Theme[] = [
     ],
   },
   {
+    titre: "Prix du jeu",
+    questions: [
+      {
+        question: "Où voir le prix du green fee, du practice et des caddies ?", pour: ["visiteur"],
+        reponse: "Dans la page Tarifs, une fois votre compte créé et connecté. Il n'est pas nécessaire d'être membre d'un club. Le paiement se fait à l'accueil du club.",
+      },
+      {
+        question: "Combien coûtent le green fee, le practice et les caddies ?", pour: ["sansClub", "membre", ...PERSONNEL],
+        reponse: "Les prix sont dans la page Tarifs, ouverte depuis Mon golf ou Réserver. Si ceux de l'année ne sont pas encore saisis, la page montre les derniers connus et le signale. Le paiement se fait à l'accueil du club.",
+      },
+    ],
+  },
+  {
     titre: "Ma cotisation",
     questions: [
       {
@@ -263,6 +276,10 @@ export const THEMES: Theme[] = [
       {
         question: "Comment préparer les tarifs de la prochaine saison ?", pour: ["admin"],
         reponse: "Dans Réglages, partie « Tarifs des cotisations », passez à la saison suivante, puis recopiez les tarifs de l'année et ajustez les montants. Gardez les mêmes libellés : ils font le lien avec les fiches des membres.",
+      },
+      {
+        question: "Comment changer les prix du green fee, du practice ou des caddies ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Tarifs de jeu », modifiez les montants puis enregistrez. La page Tarifs des joueurs change aussitôt. Pour supprimer une ligne, videz son libellé.",
       },
       {
         question: "Comment donner un rôle à une personne de l'équipe ?", pour: ["admin"],
