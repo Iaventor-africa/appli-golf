@@ -56,7 +56,9 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions">
           {!parcours?.length ? (
             <p className="message message-refus">
               Il faut d&apos;abord saisir le parcours (par et difficulté de chaque trou), depuis la carte de score du club :{" "}
-              <Link href={`/club/${clubId}/parcours`} className="lien">page Parcours</Link>.
+              {mesRoles.includes("admin")
+                ? <Link href={`/club/${clubId}/parcours`} className="lien">page Parcours</Link>
+                : "demandez-le à l'administrateur du club"}.
             </p>
           ) : (
             <FormDepart action={creerCompetition} libelle="Créer la compétition" className="grid items-end gap-4 sm:grid-cols-2">
