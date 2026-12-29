@@ -70,6 +70,12 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 
 ## Rôles
 Joueur, accueil, secrétariat sportif, comité, administrateur de club, administrateur plateforme. Rôles attribués club par club.
+- L'administrateur du club donne et retire les rôles dans Réglages, à partir de l'e-mail du compte ; chaque changement est au journal (Ol, 29 déc. 2026).
+- Il ne peut pas retirer son propre rôle d'administrateur, et un club garde toujours au moins un administrateur.
+
+## Mots de passe
+- Oublié : lien envoyé par e-mail. Changement depuis « Mon golf » : l'ancien mot de passe est demandé. Les autres appareils sont déconnectés.
+- Un compte à simple identifiant n'a pas d'e-mail : seul l'administrateur de l'appli peut changer son mot de passe, dans Supabase.
 
 ## Identité visuelle
 - Couleurs relevées sur le logo de Yaoundé (Ol, 28 déc. 2026) : vert `#00501c` pour les actions, violet `#632c80` pour le choix et le départ du joueur, or `#f5a00f` pour l'appel principal sur fond vert.

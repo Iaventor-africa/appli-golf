@@ -6,6 +6,13 @@ const PREFIXES_PROTEGES = ["/compte", "/club", "/reserver", "/competitions"];
 
 /** Rafraîchit la session Supabase à chaque requête et renvoie vers la connexion si besoin. */
 export async function mettreAJourSession(request: NextRequest) {
+  // Quand Supabase n'accepte pas l'adresse de retour d'un lien e-mail, il renvoie sur l'accueil avec le code.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirmer";
+    return NextResponse.redirect(url);
+  }
+
   let reponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
