@@ -1,0 +1,281 @@
+// Foire aux questions, filtrée selon le compte : rôle dans le club, adhésion, ou simple visiteur.
+// Fonctions pures (testées). À mettre à jour dans la même modification que la fonctionnalité décrite.
+// Le dépôt est public : aucun identifiant, mot de passe ou nom de personne ici.
+import type { RolePersonnel } from "./roles.ts";
+import { heureCourte, libelleDelai, limite18Trous, type ReglagesDeparts } from "./departs.ts";
+
+/** À qui s'adresse une question. « sansClub » : compte créé mais pas encore rattaché à un club. */
+export type Public = "visiteur" | "sansClub" | "membre" | RolePersonnel;
+
+export type Profil = { connecte: boolean; adherent: boolean; roles: RolePersonnel[] };
+
+export type Question = {
+  question: string;
+  /** Les réglages chiffrés viennent du club choisi ; null si la personne n'a pas de club. */
+  reponse: string | ((r: ReglagesDeparts | null) => string);
+  pour: Public[];
+};
+
+export type Theme = { titre: string; questions: Question[] };
+
+export function publicsDuProfil(p: Profil): Public[] {
+  if (!p.connecte) return ["visiteur"];
+  const publics: Public[] = [...p.roles];
+  if (p.adherent) publics.push("membre");
+  return publics.length ? publics : ["sansClub"];
+}
+
+const TOUS: Public[] = ["visiteur", "sansClub", "membre", "accueil", "starter", "sportif", "comite", "admin"];
+const PERSONNEL: Public[] = ["accueil", "starter", "sportif", "comite", "admin"];
+const DEPARTS: Public[] = ["accueil", "starter", "admin"];
+const FICHES: Public[] = ["accueil", "admin"];
+const ORGANISE: Public[] = ["sportif", "admin"];
+
+export const THEMES: Theme[] = [
+  {
+    titre: "Mon compte",
+    questions: [
+      {
+        question: "Comment créer mon compte ?", pour: ["visiteur"],
+        reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est retrouvée toute seule.",
+      },
+      {
+        question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["visiteur"],
+        reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail. Le mot de passe oublié ne se change pas encore en ligne : adressez-vous au club.",
+      },
+      {
+        question: "L'appli est-elle payante ?", pour: ["visiteur", "sansClub", "membre"],
+        reponse: "Non, elle est gratuite pour les joueurs et pour les clubs. Cotisation, green fee et droit de jeu se règlent à l'accueil du club, pas dans l'appli.",
+      },
+      {
+        question: "Pourquoi ne puis-je pas encore réserver ?", pour: ["sansClub"],
+        reponse: "La réservation est ouverte aux membres d'un club, et votre compte n'est rattaché à aucun club pour l'instant. Présentez-vous à l'accueil de votre club avec l'e-mail de votre compte.",
+      },
+      {
+        question: "Comment installer l'appli sur mon téléphone ?", pour: TOUS,
+        reponse: "Sur iPhone, ouvrez le site dans Safari, touchez Partager, puis « Sur l'écran d'accueil ». Sur Android, ouvrez le menu ⋮ de Chrome, puis « Installer l'application ».",
+      },
+    ],
+  },
+  {
+    titre: "Réserver mon départ",
+    questions: [
+      {
+        question: "Comment réserver un départ ?", pour: ["membre"],
+        reponse: (r) => `Ouvrez Réserver, choisissez le jour, puis l'heure${r?.departs_trou_10 ? " et le trou de départ (1 ou 10)" : ""}, et 9 ou 18 trous.${r ? ` La réservation est ouverte jusqu'à ${jours(r.reservation_jours_avance)} à l'avance.` : ""} Votre départ apparaît ensuite dans Mon golf.`,
+      },
+      {
+        question: "Puis-je amener des invités ?", pour: ["membre"],
+        reponse: (r) => `Oui, écrivez leurs noms au moment de réserver${r ? `, dans la limite de ${joueurs(r.joueurs_max_par_depart)} par départ, vous compris` : ""}. Si vous annulez votre place, celles de vos invités sont annulées aussi.`,
+      },
+      {
+        question: "Jusqu'à quand puis-je annuler ?", pour: ["membre"],
+        reponse: (r) => `${r ? `Vous annulez vous-même jusqu'à ${libelleDelai(r.annulation_minutes_avant)} avant le départ` : "Vous annulez vous-même jusqu'au délai fixé par le club"}, depuis Mon golf ou Réserver. Après, adressez-vous à l'accueil.`,
+      },
+      {
+        question: "Pourquoi une heure n'est-elle pas proposée ?", pour: ["membre"],
+        reponse: (r) => `Elle est déjà passée, complète, ou bloquée par une compétition.${r && limite18Trous(r) < heureCourte(r.heure_dernier_depart) ? ` Après ${limite18Trous(r)}, seuls les 9 trous sont proposés.` : ""} Vous ne pouvez avoir qu'un départ par jour dans le même club.`,
+      },
+      {
+        question: "Les autres joueurs voient-ils mon nom ?", pour: ["membre"],
+        reponse: "Les autres membres voient votre prénom et l'initiale de votre nom. L'équipe du club voit votre nom complet.",
+      },
+    ],
+  },
+  {
+    titre: "Ma cotisation",
+    questions: [
+      {
+        question: "Où voir ce que je dois et ce que j'ai payé ?", pour: ["membre"],
+        reponse: "Dans Mon golf, partie « Ma cotisation » : le montant, les paiements reçus et le reste à payer. Le paiement se fait à l'accueil, en plusieurs fois si besoin.",
+      },
+      {
+        question: "Je suis en couple ou en famille : où est ma cotisation ?", pour: ["membre"],
+        reponse: "Il n'y a qu'une cotisation, au nom du titulaire de la formule. Les autres membres voient qu'ils sont couverts par la sienne.",
+      },
+      {
+        question: "Mon adhésion est suspendue. Que faire ?", pour: ["membre"],
+        reponse: "La réservation et l'inscription aux compétitions sont fermées pendant la suspension. Voyez l'accueil, qui peut réactiver votre fiche.",
+      },
+    ],
+  },
+  {
+    titre: "Index",
+    questions: [
+      {
+        question: "Pourquoi un index est-il vide ?", pour: ["membre", "comite", "sportif"],
+        reponse: "Le calcul automatique de l'index à partir des cartes validées n'est pas encore en service. En attendant, un joueur sans index joue les compétitions avec un index de 54, avant le pourcentage prévu par la formule.",
+      },
+    ],
+  },
+  {
+    titre: "Jouer une compétition",
+    questions: [
+      {
+        question: "Comment m'inscrire ou me désinscrire ?", pour: ["membre"],
+        reponse: "Ouvrez Compétitions, choisissez l'épreuve, puis « M'inscrire ». Vous pouvez vous désinscrire au même endroit jusqu'à la date limite ; après, voyez le secrétariat sportif. Le droit de jeu se règle à l'accueil.",
+      },
+      {
+        question: "Comment remplir la carte de score ?", pour: ["membre"],
+        reponse: "Une fois les départs publiés, ouvrez la compétition sur votre téléphone. Notez les coups de chaque joueur de votre partie avec − et +, trou par trou, puis enregistrez.",
+      },
+      {
+        question: "Qui signe ma carte ?", pour: ["membre"],
+        reponse: "Un autre joueur de votre partie la contresigne quand tous les trous sont remplis, puis le secrétariat sportif la valide. Si un score change après la signature, il faut la signer de nouveau.",
+      },
+    ],
+  },
+  {
+    titre: "Feuille de départs",
+    questions: [
+      {
+        question: "Comment ajouter un joueur sur un départ ?", pour: DEPARTS,
+        reponse: "Dans Départs, choisissez le jour, puis « + Ajouter un joueur » à l'heure voulue. Prenez un membre dans la liste, ou écrivez le nom d'un invité, et indiquez 9 ou 18 trous.",
+      },
+      {
+        question: "Comment pointer les arrivées et les absents ?", pour: DEPARTS,
+        reponse: "Touchez « Pointer l'arrivée » à côté du nom ; « Annuler l'arrivée » corrige une erreur. En fin de journée, le bouton « Marquer les non-arrivés comme absents » traite tous les joueurs restants.",
+      },
+      {
+        question: "Un joueur veut annuler trop tard. Que faire ?", pour: DEPARTS,
+        reponse: "Touchez « Retirer » à côté de son nom et donnez le motif, qui est obligatoire et conservé. Pensez à retirer aussi ses invités : ils ne partent pas avec lui quand c'est l'équipe qui annule.",
+      },
+      {
+        question: "Pourquoi certaines heures sont-elles hachurées ?", pour: PERSONNEL,
+        reponse: "Elles sont bloquées par une compétition dont les départs sont publiés. Personne ne peut y réserver.",
+      },
+      {
+        question: "Puis-je modifier la feuille de départs ?", pour: ["comite", "sportif"],
+        reponse: "Non, votre rôle permet de la consulter. L'accueil, le starter et l'administrateur la modifient.",
+      },
+      {
+        question: "Que puis-je faire avec le rôle starter ?", pour: ["starter"],
+        reponse: "Vous gérez la feuille de départs : ajouts, arrivées, absents et retraits. Vous consultez aussi les membres et les compétitions, sans les modifier. Les cotisations ne vous sont pas ouvertes.",
+      },
+    ],
+  },
+  {
+    titre: "Membres",
+    questions: [
+      {
+        question: "Comment ajouter un membre ?", pour: FICHES,
+        reponse: "Dans Membres, touchez « Ajouter un membre ». Renseignez si possible son e-mail : quand il créera son compte avec la même adresse, sa fiche lui sera rattachée.",
+      },
+      {
+        question: "Comment enregistrer un couple ou une famille ?", pour: FICHES,
+        reponse: "Créez d'abord le titulaire, celui qui paie, avec sa formule. Créez ensuite les autres membres et choisissez son nom dans « Couple ou famille : rattaché à ».",
+      },
+      {
+        question: "Comment suspendre ou réactiver un membre ?", pour: FICHES,
+        reponse: "Sur sa fiche, changez le statut et indiquez le motif, qui est obligatoire et conservé. Un membre suspendu ne peut plus réserver en ligne.",
+      },
+      {
+        question: "Un membre a un compte mais ne voit pas sa fiche. Pourquoi ?", pour: FICHES,
+        reponse: "Son compte n'utilise sans doute pas l'e-mail de sa fiche. Le rattachement se fait seulement à la création du compte, avec la même adresse ; après coup, prévenez l'administrateur de l'appli.",
+      },
+      {
+        question: "Puis-je modifier la fiche d'un membre ?", pour: ["comite", "sportif", "starter"],
+        reponse: "Non, votre rôle permet de la consulter. L'accueil et l'administrateur la modifient.",
+      },
+    ],
+  },
+  {
+    titre: "Cotisations et paiements",
+    questions: [
+      {
+        question: "Comment créer les cotisations de la saison ?", pour: FICHES,
+        reponse: "Dans Cotisations, choisissez la saison, puis « Créer les cotisations manquantes ». Chaque membre actif titulaire reçoit la sienne, au tarif de sa formule. Celles qui existent déjà ne changent pas.",
+      },
+      {
+        question: "Comment enregistrer un paiement ?", pour: FICHES,
+        reponse: "Ouvrez la fiche du membre, partie Cotisations. Indiquez le montant reçu, le mode et la date, puis « Enregistrer le paiement ». Un paiement partiel est accepté : le reste à payer se met à jour.",
+      },
+      {
+        question: "Je me suis trompé de montant. Comment corriger ?", pour: FICHES,
+        reponse: "Un paiement ne se modifie pas et ne se supprime pas. Touchez « Annuler ce paiement », donnez le motif, puis enregistrez le bon montant. Les deux écritures restent visibles.",
+      },
+      {
+        question: "Un membre n'a pas reçu de cotisation. Pourquoi ?", pour: FICHES,
+        reponse: "Il n'a pas de formule sur sa fiche, sa formule n'a pas de tarif cette saison, il est suspendu, ou il est couvert par un titulaire.",
+      },
+      {
+        question: "Que puis-je voir dans les cotisations ?", pour: ["comite"],
+        reponse: "Le total encaissé, le reste à encaisser et la situation de chaque membre, saison par saison. L'accueil et l'administrateur enregistrent les paiements.",
+      },
+    ],
+  },
+  {
+    titre: "Organiser une compétition",
+    questions: [
+      {
+        question: "Dans quel ordre préparer une compétition ?", pour: ORGANISE,
+        reponse: "Créez-la, ouvrez les inscriptions, faites le tirage, ajustez les heures si besoin, puis publiez les départs. Après le jeu, validez les cartes et clôturez.",
+      },
+      {
+        question: "Pourquoi ne puis-je pas créer de compétition ?", pour: ORGANISE,
+        reponse: "Le parcours doit d'abord être saisi, avec le par et l'ordre de difficulté de chaque trou. L'administrateur du club le fait dans la page Parcours.",
+      },
+      {
+        question: "Puis-je refaire le tirage ?", pour: ORGANISE,
+        reponse: "Oui, tant qu'aucun score n'est saisi. Pensez à republier les départs ensuite.",
+      },
+      {
+        question: "Une carte contient une erreur. Que faire ?", pour: ORGANISE,
+        reponse: "Corrigez-la directement si elle n'est pas encore validée, ou renvoyez-la en saisie avec un motif. Dans les deux cas, elle doit être contresignée avant d'être validée.",
+      },
+      {
+        question: "Comment inscrire un joueur ou noter son droit de jeu ?", pour: ["accueil", "sportif", "admin"],
+        reponse: "Ouvrez la compétition depuis l'espace du club. Choisissez le membre puis « Inscrire ». Dans le tableau, touchez Non ou Oui dans la colonne « Droit payé » pour la changer.",
+      },
+    ],
+  },
+  {
+    titre: "Administrer le club",
+    questions: [
+      {
+        question: "Où changer les horaires et les règles de réservation ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Réglages des départs ». Les changements s'appliquent aussitôt aux nouvelles réservations.",
+      },
+      {
+        question: "Comment préparer les tarifs de la prochaine saison ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Tarifs des cotisations », passez à la saison suivante, puis recopiez les tarifs de l'année et ajustez les montants. Gardez les mêmes libellés : ils font le lien avec les fiches des membres.",
+      },
+      {
+        question: "Comment donner un rôle à une personne de l'équipe ?", pour: ["admin"],
+        reponse: "Cela ne se fait pas encore dans l'appli. Transmettez à l'administrateur de l'appli le nom de la personne et le rôle voulu. La liste de l'équipe est visible dans Réglages.",
+      },
+      {
+        question: "Où trouver les procédures et les nouveautés ?", pour: ["admin"],
+        reponse: "Dans le Guide de l'administrateur, depuis l'accueil de l'espace du club : procédures pas à pas, règles de gestion et historique des versions.",
+      },
+    ],
+  },
+];
+
+function jours(n: number): string {
+  return `${n} jour${n > 1 ? "s" : ""}`;
+}
+
+function joueurs(n: number): string {
+  return `${n} joueur${n > 1 ? "s" : ""}`;
+}
+
+/** Thèmes et questions utiles à ce profil ; pour l'équipe, les thèmes de son rôle passent avant ceux du joueur. */
+export function faqPour(profil: Profil): Theme[] {
+  const publics = publicsDuProfil(profil);
+  const retenues = (theme: Theme) => theme.questions.filter((q) => q.pour.some((p) => publics.includes(p)));
+  const themes = THEMES.map((t) => ({ titre: t.titre, questions: retenues(t) })).filter((t) => t.questions.length);
+  const duRole = (t: Theme) => t.questions.some((q) => !q.pour.includes("membre") && q.pour.some((p) => (profil.roles as Public[]).includes(p)));
+  return profil.roles.length
+    ? [...themes.filter((t) => duRole(t) && t.titre !== "Mon compte"), ...themes.filter((t) => !duRole(t) || t.titre === "Mon compte")]
+    : themes;
+}
+
+/** Espaces insécables devant la ponctuation double : un « ? » ne passe jamais seul à la ligne. */
+export function insecables(texte: string): string {
+  return texte.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
+export function texteReponse(q: Question, reglages: ReglagesDeparts | null): string {
+  return insecables(typeof q.reponse === "string" ? q.reponse : q.reponse(reglages));
+}

@@ -34,6 +34,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   }
   if (mesRoles.includes("admin")) {
     acces.push({ href: "admin", icone: "reglages", titre: "Réglages du club", texte: "Horaires des départs, tarifs, équipe" });
+    acces.push({ href: "guide", icone: "guide", titre: "Guide de l'administrateur", texte: "Procédures, règles de gestion et versions" });
   }
 
   return (

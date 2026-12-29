@@ -1,0 +1,221 @@
+// Guide de l'administrateur : procédures, règles de gestion et versions.
+// Même principe que le registre de BENDO : une règle ou une version n'est jamais effacée ;
+// si elle change, on ajoute une ligne et l'ancienne passe en « remplacée ».
+// Chaque mise en ligne ajoute sa version en tête de VERSIONS. Le dépôt est public : aucun identifiant ici.
+import { heureCourte, libelleDelai, type ReglagesDeparts } from "./departs.ts";
+
+export type Procedure = { id: string; titre: string; quand: string; etapes: string[]; attention?: string; page?: { chemin: string; libelle: string } };
+
+/** « chemin » est relatif à l'espace du club (/club/[clubId]/…). */
+export const PROCEDURES: Procedure[] = [
+  {
+    id: "demarrage", titre: "Mettre le club en service", quand: "Une seule fois, avant d'ouvrir l'appli aux membres.",
+    etapes: [
+      "Dans Réglages, vérifiez les horaires et les règles de réservation.",
+      "Saisissez les tarifs de la saison : cotisations et droits d'entrée.",
+      "Saisissez le parcours : par et ordre de difficulté de chaque trou, d'après la carte de score.",
+      "Ajoutez les membres, titulaires d'abord, avec leur e-mail et leur formule.",
+      "Contrôlez dans Réglages que chaque personne de l'équipe a le bon rôle.",
+    ],
+    page: { chemin: "admin", libelle: "Ouvrir les réglages" },
+  },
+  {
+    id: "journee", titre: "Tenir la feuille de départs", quand: "Chaque jour, par l'accueil ou le starter.",
+    etapes: [
+      "Ouvrez Départs : la feuille du jour s'affiche.",
+      "Ajoutez les joueurs qui se présentent sans réservation, membres ou invités.",
+      "Pointez l'arrivée de chaque joueur.",
+      "Pour un retrait, touchez « Retirer » et donnez le motif.",
+      "En fin de journée, marquez les non-arrivés comme absents.",
+    ],
+    page: { chemin: "departs", libelle: "Ouvrir la feuille de départs" },
+  },
+  {
+    id: "membre", titre: "Inscrire un nouveau membre", quand: "À chaque adhésion, par l'accueil ou l'administrateur.",
+    etapes: [
+      "Dans Membres, touchez « Ajouter un membre ».",
+      "Renseignez l'identité, la catégorie et la formule de cotisation. Mettez l'e-mail si le membre veut un compte.",
+      "Pour un couple ou une famille, créez le titulaire, puis rattachez-lui les autres.",
+      "Sur la fiche, ajoutez le droit d'entrée.",
+      "Dans Cotisations, créez les cotisations manquantes de la saison.",
+      "Demandez au membre de créer son compte avec le même e-mail.",
+    ],
+    attention: "Le rattachement se fait seulement à la création du compte. Si l'e-mail diffère, le membre aura un compte sans club.",
+    page: { chemin: "membres", libelle: "Ouvrir les membres" },
+  },
+  {
+    id: "paiement", titre: "Encaisser une cotisation", quand: "À chaque paiement reçu à l'accueil.",
+    etapes: [
+      "Ouvrez la fiche du membre, partie Cotisations.",
+      "Saisissez le montant reçu, le mode et la date, puis enregistrez.",
+      "Vérifiez le reste à payer affiché.",
+      "En cas d'erreur, annulez le paiement avec un motif, puis saisissez le bon.",
+    ],
+    attention: "Un paiement ne se supprime jamais : l'annulation ajoute une écriture inverse.",
+    page: { chemin: "cotisations", libelle: "Ouvrir les cotisations" },
+  },
+  {
+    id: "saison", titre: "Ouvrir une nouvelle saison", quand: "En fin d'année ; la saison est l'année civile.",
+    etapes: [
+      "Dans Réglages, passez à la saison suivante et recopiez les tarifs de l'année.",
+      "Ajustez les montants en gardant les mêmes libellés.",
+      "Complétez les fiches des membres qui n'ont pas de formule.",
+      "Dans Cotisations, choisissez la nouvelle saison et créez les cotisations manquantes.",
+    ],
+    page: { chemin: "admin", libelle: "Ouvrir les tarifs" },
+  },
+  {
+    id: "suspension", titre: "Suspendre ou réactiver un membre", quand: "Sur décision du club.",
+    etapes: [
+      "Ouvrez la fiche du membre.",
+      "Changez le statut et indiquez le motif.",
+      "Enregistrez : l'auteur, la date et le motif sont conservés.",
+    ],
+    attention: "Les départs déjà réservés ne sont pas annulés : retirez-les sur la feuille si besoin.",
+    page: { chemin: "membres", libelle: "Ouvrir les membres" },
+  },
+  {
+    id: "competition", titre: "Organiser une compétition", quand: "Par le secrétariat sportif ou l'administrateur.",
+    etapes: [
+      "Créez la compétition : date, parcours, formule, date limite et droit de jeu.",
+      "Ouvrez les inscriptions ; l'accueil peut inscrire un membre et noter les droits payés.",
+      "Après la date limite, lancez le tirage, par index ou au hasard, et ajustez les heures.",
+      "Publiez les départs : les heures sont bloquées à la réservation et la saisie des cartes s'ouvre.",
+      "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif.",
+      "Vérifiez les classements brut et net, puis clôturez.",
+    ],
+    attention: "Dès qu'un score est saisi, le tirage ne peut plus être refait.",
+    page: { chemin: "competitions", libelle: "Ouvrir les compétitions" },
+  },
+  {
+    id: "equipe", titre: "Donner ou retirer un rôle", quand: "À l'arrivée ou au départ d'une personne de l'équipe.",
+    etapes: [
+      "La personne crée son compte, avec un e-mail qui lui est propre.",
+      "Transmettez son nom et le rôle voulu à l'administrateur de l'appli, qui l'attribue.",
+      "Contrôlez la liste de l'équipe dans Réglages.",
+    ],
+    attention: "L'attribution des rôles ne se fait pas encore dans l'appli.",
+    page: { chemin: "admin", libelle: "Voir l'équipe" },
+  },
+];
+
+/** Qui peut faire quoi. « voir » : consultation seule. */
+export const DROITS: { action: string; accueil: Droit; starter: Droit; sportif: Droit; comite: Droit; admin: Droit }[] = [
+  { action: "Feuille de départs", accueil: "oui", starter: "oui", sportif: "voir", comite: "voir", admin: "oui" },
+  { action: "Fiches des membres", accueil: "oui", starter: "voir", sportif: "voir", comite: "voir", admin: "oui" },
+  { action: "Cotisations et paiements", accueil: "oui", starter: "non", sportif: "non", comite: "voir", admin: "oui" },
+  { action: "Inscrits et droits de jeu", accueil: "oui", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
+  { action: "Création, tirage, cartes", accueil: "voir", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
+  { action: "Réglages, tarifs, parcours", accueil: "non", starter: "non", sportif: "non", comite: "non", admin: "oui" },
+  { action: "Guide de l'administrateur", accueil: "non", starter: "non", sportif: "non", comite: "non", admin: "oui" },
+];
+export type Droit = "oui" | "voir" | "non";
+
+export type StatutRegle = "en vigueur" | "à confirmer" | "à venir" | "remplacée";
+
+export type Regle = {
+  ref: string; domaine: string; date: string; statut: StatutRegle;
+  /** Les valeurs réglables sont lues dans les réglages du club affiché. */
+  regle: string | ((r: ReglagesDeparts) => string);
+  /** Absent quand le motif n'a pas été noté au moment de la décision. */
+  pourquoi?: string;
+};
+
+export const REGLES: Regle[] = [
+  { ref: "R01", domaine: "Départs", date: "2026-12-28", statut: "en vigueur",
+    regle: (r) => `Un départ toutes les ${r.intervalle_departs_min} minutes, de ${heureCourte(r.heure_premier_depart)} à ${heureCourte(r.heure_dernier_depart)}, ${r.joueurs_max_par_depart} joueurs au maximum.` },
+  { ref: "R02", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+    regle: (r) => (r.departs_trou_10 ? "Départ du trou 1 ou du trou 10, chacun avec ses propres places." : "Départ du trou 1 seulement ; le trou 10 s'ouvre dans les réglages.") },
+  { ref: "R03", domaine: "Départs", date: "2026-12-28", statut: "en vigueur",
+    regle: "Le joueur choisit 9 ou 18 trous. Le green fee est le même." },
+  { ref: "R04", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+    regle: (r) => `Réservation en ligne pour les membres actifs, ouverte ${r.reservation_jours_avance} jours à l'avance. Un seul départ par jour et par club.` },
+  { ref: "R05", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+    regle: (r) => `Le joueur annule lui-même jusqu'à ${libelleDelai(r.annulation_minutes_avant)} avant le départ ; ses invités sont annulés avec lui. Ensuite, l'équipe retire le joueur avec un motif.`,
+    pourquoi: "Garder une trace des retraits tardifs." },
+  { ref: "R06", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+    regle: "Les membres voient les autres joueurs sous la forme « Prénom N. » ; l'équipe voit les noms complets." },
+  { ref: "R07", domaine: "Membres", date: "2026-12-23", statut: "en vigueur",
+    regle: "Chaque joueur crée lui-même son compte. Un membre peut exister sans compte.",
+    pourquoi: "Le club peut enregistrer tous ses membres sans attendre qu'ils s'inscrivent." },
+  { ref: "R08", domaine: "Membres", date: "2026-12-23", statut: "en vigueur",
+    regle: "Suspendre ou réactiver un membre exige un motif, conservé avec l'auteur et la date.",
+    pourquoi: "Savoir qui a décidé quoi, et quand." },
+  { ref: "R09", domaine: "Cotisations", date: "2026-12-23", statut: "en vigueur",
+    regle: "Une cotisation par membre et par saison ; la saison est l'année civile. Un membre en retard de paiement peut réserver." },
+  { ref: "R10", domaine: "Cotisations", date: "2026-12-23", statut: "en vigueur",
+    regle: "Couple ou famille : une seule cotisation, au nom du titulaire." },
+  { ref: "R11", domaine: "Cotisations", date: "2026-12-23", statut: "à confirmer",
+    regle: "Les tarifs de Yaoundé viennent de la page du club et restent provisoires. Ceux de Nkoabe sont à fournir." },
+  { ref: "R12", domaine: "Paiements", date: "2026-12-23", statut: "en vigueur",
+    regle: "Un paiement ne se modifie ni ne se supprime. Une annulation ajoute une écriture inverse, avec un motif.",
+    pourquoi: "Garder une caisse vérifiable." },
+  { ref: "R13", domaine: "Paiements", date: "2026-11-15", statut: "en vigueur",
+    regle: "Les paiements sont reçus à l'accueil et saisis à la main. Le paiement en ligne MTN MoMo et Orange Money viendra plus tard." },
+  { ref: "R14", domaine: "Compétitions", date: "2026-12-28", statut: "en vigueur",
+    regle: "La carte de score est saisie sur téléphone, contresignée par un joueur de la partie, puis validée par le secrétariat sportif. Toute correction fait tomber la signature." },
+  { ref: "R15", domaine: "Compétitions", date: "2026-12-28", statut: "en vigueur",
+    regle: "Stableford individuel et stroke play net sont en service. Départage sur les 9, 6 et 3 derniers trous, puis sur le dernier." },
+  { ref: "R16", domaine: "Compétitions", date: "2026-12-28", statut: "à venir",
+    regle: "Formule scramble à 2." },
+  { ref: "R17", domaine: "Index", date: "2026-11-16", statut: "à venir",
+    regle: "Index du club : moyenne des 8 meilleurs résultats sur les 20 dernières cartes, plafonnée à 54. Un index par club, jamais saisi à la main." },
+  { ref: "R18", domaine: "Droits", date: "2026-12-23", statut: "en vigueur",
+    regle: "Les rôles se donnent club par club, et aucun club ne voit les données de l'autre. Le starter ne modifie que les départs." },
+];
+
+export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
+
+/** De la plus récente à la plus ancienne. */
+export const VERSIONS: Version[] = [
+  {
+    numero: "1.3", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
+    nouveautes: [
+      "Page Aide : des questions et réponses adaptées au rôle et aux droits de chaque compte.",
+      "Guide de l'administrateur : procédures, droits par rôle, règles de gestion et versions.",
+    ],
+  },
+  {
+    numero: "1.2", date: "2026-12-29", titre: "Compétitions",
+    nouveautes: [
+      "Compétitions : inscriptions en ligne, tirage, publication des départs, classements brut et net en direct.",
+      "Carte de score sur téléphone, contresignée puis validée.",
+      "Saisie du parcours par l'administrateur.",
+      "Le membre voit sa cotisation et ses paiements dans Mon golf.",
+    ],
+    corrections: [
+      "Les pages Membres et Cotisations s'ouvrent de nouveau pour l'équipe.",
+      "Une personne de l'équipe peut annuler son propre départ.",
+    ],
+  },
+  {
+    numero: "1.1", date: "2026-12-28", titre: "Départs et nouvelle interface",
+    nouveautes: [
+      "Réservation en ligne avec invités, feuille de départs, arrivées et absents.",
+      "Départ du trou 1 ou du trou 10, en 9 ou 18 trous.",
+      "Nouvelle interface aux couleurs du club de Yaoundé.",
+      "L'appli s'appelle GOLF237.",
+    ],
+  },
+  {
+    numero: "1.0", date: "2026-12-23", titre: "Première mise en ligne",
+    nouveautes: [
+      "Comptes, rôles et séparation des deux clubs.",
+      "Fichier des membres, tarifs, cotisations et paiements.",
+      "Installation sur l'écran d'accueil du téléphone.",
+    ],
+  },
+];
+
+/** Ce qui est prévu, sans date promise. */
+export const A_VENIR: string[] = [
+  "Calcul automatique de l'index à partir des cartes validées.",
+  "Import des membres depuis un fichier Excel.",
+  "Reçus et totaux de caisse.",
+  "Scramble à 2.",
+  "Paiement en ligne MTN MoMo et Orange Money.",
+];
+
+export function texteRegle(r: Regle, reglages: ReglagesDeparts): string {
+  return typeof r.regle === "string" ? r.regle : r.regle(reglages);
+}
