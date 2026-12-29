@@ -78,6 +78,13 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - V1 : saisie manuelle à l'accueil (objet, montant, mode : espèces, carte, Mobile Money reçu hors application).
 - Pas de suppression : annulation par écriture inverse avec motif. Reçu numéroté par club.
 
+### Paiement en ligne Orange Money (décidé par Ol le 29 déc. 2026, pas encore en service)
+- Préparé en base (`0016_paiement_en_ligne.sql`), fermé pour chaque club. Tant qu'il est fermé, tout se règle à l'accueil et les écrans ne changent pas.
+- Couvre la cotisation et le droit d'entrée (en entier ou en plusieurs fois) et le droit de jeu d'une compétition (en entier). Green fee du visiteur, en entier, pour lui seul (Ol, 29 déc. 2026) ; l'invité sans compte règle à l'accueil.
+- Seul le serveur confirme un paiement, après vérification auprès du prestataire ; le paiement s'ajoute alors tout seul à la fiche. L'accueil ne peut pas saisir ce mode à la main.
+- Une transaction ne compte qu'une fois. Montant différent, somme déjà réglée ou plus due (départ annulé, visiteur devenu membre) : la demande passe « à vérifier », le club tranche.
+- L'argent arrive sur le compte marchand du club, jamais sur un autre. Détails et points à obtenir : `docs/paiement-orange-money.md`.
+
 ## Rôles
 Joueur, accueil, secrétariat sportif, comité, administrateur de club, administrateur plateforme. Rôles attribués club par club.
 - L'administrateur du club donne et retire les rôles dans Réglages, à partir de l'e-mail du compte ; chaque changement est au journal (Ol, 29 déc. 2026).

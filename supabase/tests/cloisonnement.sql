@@ -20,6 +20,7 @@ declare
   comps uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   inscr uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   demandes uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  paies uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   resas uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   parc uuid;
   p_id bigint;
@@ -62,6 +63,8 @@ begin
       values (inscr[i], clubs_a[i], 1, 4, comptes[i]);
     insert into public.demandes_adhesion (id, club_id, joueur_id) values (demandes[i], clubs_a[i], comptes[i]);
     insert into public.tarifs_jeu (club_id, saison, rubrique, libelle, montant) values (clubs_a[i], 2099, 'green_fee', 'Test', 1000);
+    insert into public.demandes_paiement (id, club_id, joueur_id, objet, cotisation_id, montant)
+      values (paies[i], clubs_a[i], comptes[i], 'cotisation', cotis[i], 1000);
   end loop;
 
   for i in 1..2 loop
@@ -234,6 +237,23 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    -- Paiement en ligne : témoin, puis rien de l'autre club, et aucune écriture directe.
+    select count(*) into n from public.demandes_paiement where id = paies[i];
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas sa demande de paiement]', i); end if;
+    select count(*) into n from public.demandes_paiement where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les demandes de paiement de l''autre club]', i); end if;
+    update public.demandes_paiement set statut = 'confirmee' where id = any (paies);
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s confirme un paiement en ligne]', i); end if;
+    update public.paiement_en_ligne set actif = true;
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ouvre le paiement en ligne]', i); end if;
+    begin
+      perform public.demander_paiement_cotisation(cotis[3 - i], 1000);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s paie une cotisation de l''autre club]', i);
+    exception when no_data_found then null;
+    end;
+
     -- Green fees et jours fériés : rien dans l'autre club.
     begin
       perform public.noter_green_fee(resas[3 - i], 'paye');
@@ -258,7 +278,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 43 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 48 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;

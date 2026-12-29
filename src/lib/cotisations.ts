@@ -1,14 +1,18 @@
 // Cotisations : calculs et mises en forme, en fonctions pures (testées).
 // Montants en francs CFA entiers. Un paiement annulé reste en base, compensé par une ligne négative.
 
-export type ModePaiement = "especes" | "carte" | "mobile_money" | "virement";
+export type ModePaiement = "especes" | "carte" | "mobile_money" | "virement" | "orange_money";
 
 export const LIBELLES_MODES: Record<ModePaiement, string> = {
   especes: "Espèces",
   carte: "Carte bancaire",
   mobile_money: "Mobile Money (à l'accueil)",
   virement: "Virement",
+  orange_money: "Orange Money (en ligne)",
 };
+
+/** Modes saisis à la main par l'accueil. « orange_money » n'est écrit que par le serveur, une fois le paiement vérifié. */
+export const MODES_ACCUEIL = ["especes", "carte", "mobile_money", "virement"] as const satisfies readonly ModePaiement[];
 
 export type EtatCotisation = "payee" | "partielle" | "impayee";
 

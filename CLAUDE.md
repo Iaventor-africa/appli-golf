@@ -21,4 +21,5 @@ Gratuite pour les clubs et les joueurs. Règles métier : `docs/regles-metier.md
 - Aide et guide : toute fonctionnalité ou règle qui change met à jour, dans la même modification, `src/lib/aide.ts` (FAQ par rôle)
   et `src/lib/guide-admin.ts` (procédures, droits, règles) ; chaque mise en ligne ajoute sa version en tête de `VERSIONS`. Rien n'y est effacé.
 - Avant de terminer une tâche : `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
-- Hors périmètre V1 : paiement en ligne MoMo/Orange Money, caisse proshop/restauration, WHS fédéral, multi-devises.
+- Paiement en ligne Orange Money : décidé le 29 déc. 2026, voir `docs/paiement-orange-money.md`. Aucune clé du prestataire dans le dépôt (public).
+- Hors périmètre V1 : paiement en ligne MTN MoMo, caisse proshop/restauration, WHS fédéral, multi-devises.

@@ -8,7 +8,8 @@
 | 3. Compétitions | Création, inscription, tirage, carte de score, classement | Une compétition réelle est jouée de l'inscription au classement |
 | 4. Index | Calcul, historique, écran du comité, reprise des index actuels | Les index recalculés sont validés par le comité de chaque club |
 | 5. Encaissements | Saisie, reçus, totaux, annulations | La caisse d'une semaine est rapprochée sans écart |
-| Plus tard | Paiement MTN MoMo et Orange Money | — |
+| Orange Money | Paiement dans l'appli par Paynote (Ol, 29 déc. 2026) ; base prête, voir `docs/paiement-orange-money.md` | Un vrai paiement arrive sur le compte du club et sur la fiche du membre |
+| Plus tard | Paiement MTN MoMo | — |
 
 ## Reste à faire dans le lot 0
 

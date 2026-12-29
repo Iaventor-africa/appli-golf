@@ -4,14 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { lireMontant, planifierCotisations, type ModePaiement, type NatureSomme } from "@/lib/cotisations";
+import { MODES_ACCUEIL, lireMontant, planifierCotisations, type NatureSomme } from "@/lib/cotisations";
 import { JOURS_GREEN_FEE, LIBELLES_JOURS, RUBRIQUES } from "@/lib/tarifs-jeu";
 
 export type EtatAction = { erreur?: string; message?: string };
 
 const CATEGORIES = ["membre", "junior", "corporate", "invite"] as const;
 const STATUTS = ["actif", "suspendu"] as const;
-const MODES: ModePaiement[] = ["especes", "carte", "mobile_money", "virement"];
 
 function texte(formData: FormData, nom: string): string {
   return String(formData.get(nom) ?? "").trim();
@@ -252,7 +251,7 @@ export async function ajouterDroitEntree(_etat: EtatAction, formData: FormData):
 export async function enregistrerPaiement(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
   const clubId = texte(formData, "club_id");
   const montant = lireMontant(texte(formData, "montant"));
-  const mode = parmi(texte(formData, "mode"), MODES);
+  const mode = parmi(texte(formData, "mode"), MODES_ACCUEIL);
   if (montant === null) return { erreur: "Saisissez un montant en FCFA, sans décimales." };
   if (!mode) return { erreur: "Choisissez le mode de paiement." };
 
