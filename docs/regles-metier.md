@@ -22,12 +22,29 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
   (ex. Yaoundé : national, autre nationalité, senior national, chacun seul / couple / famille). Un senior d'une autre
   nationalité paie le tarif des autres nationalités. Chaque membre a une formule sur sa fiche.
 - Couple ou famille : une seule cotisation, au nom du titulaire ; les autres membres lui sont rattachés.
-- Droit d'entrée, payé une fois à l'adhésion (Yaoundé : 100 000 F individuel, 150 000 F famille, gratuit pour les 16 ans et moins).
-- Tarifs de Yaoundé saisis le 23 déc. 2026 d'après la page du club : provisoires, à confirmer avec le club.
+- Droit d'entrée, payé une fois à l'adhésion (Yaoundé 2026 : 150 000 F individuel, 200 000 F couple ou famille, gratuit pour les 16 ans et moins).
+- Tarifs 2026 de Yaoundé : document « Tarifications 2026 » signé pour le comité, transmis par Ol le 29 déc. 2026
+  (`supabase/tests/tarifs-yaounde.sql`). La formule famille est réservée aux familles avec enfant de moins de 21 ans.
+  Le document range 16 ans dans les deux tranches juniors : l'appli applique « 16 ans et moins », puis « 17 à 21 ans ».
+  À confirmer par Ol : le tarif senior (absent du document) et les tarifs 2027.
 - L'accueil crée les cotisations de la saison pour les membres actifs titulaires, au tarif de leur formule, puis enregistre les paiements reçus (espèces, carte, Mobile Money reçu à l'accueil, virement). Paiement en plusieurs fois possible.
 - Un paiement ne se modifie ni ne se supprime : une annulation crée une écriture inverse avec motif, et une ligne dans `journal_audit`.
 - Une suspension ou réactivation de membre exige un motif, tracé dans `journal_audit`.
-- Green fee sans adhésion (Yaoundé, 18 trous) : 15 000 F en semaine, 20 000 F le week-end. Droits de jeu : à fournir.
+- Green fee sans adhésion (Yaoundé, 18 trous) : 25 000 F en semaine, 30 000 F le week-end et les jours fériés, carte de 10 green fees 200 000 F. Droits de jeu : à fournir.
+- La page « Tarifs » montre à tout compte connecté les green fees, le practice et les caddies, et eux seuls (Ol, 29 déc. 2026). Affichage sans encaissement ; montants modifiables par l'administrateur dans les réglages, par saison. Tant que la saison en cours n'est pas saisie, la page montre la dernière connue et le signale.
+- Yaoundé 2026 : practice 2 000 F le ticket (40 balles), 15 000 F le carnet de 10 ; caddie 5 000 F pour 9 trous, 10 000 F pour 18 trous.
+
+### Tarifs 2026 de Yaoundé sans place dans l'appli
+Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
+
+| Rubrique | Montant (FCFA) |
+|---|---|
+| Participation individuelle à la rénovation du club house | 54 000 |
+| Initiation : 10 cours avec coach, carnet de practice, casquette ou gant | 150 000 |
+| École de golf : inscription / scolarité | 5 000 / 150 000 |
+| Panneau publicitaire, redevance annuelle | 1 000 000 |
+| Location du terrain de golf : membres / non-membres | 3 000 000 / 4 000 000 |
+| Sponsoring : privilège (un trou, à l'année) / Platinium | 5 000 000 / 30 000 000 |
 
 ## Compétitions
 - Formules : Stableford individuel, stroke play net, scramble à 2.

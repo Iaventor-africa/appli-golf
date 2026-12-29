@@ -158,7 +158,10 @@ async function ContenuCompte() {
             {membre ? "Aucun départ réservé pour l'instant." : "La réservation est ouverte aux membres. Demandez votre adhésion à votre club ci-dessous : l'accueil vous répondra ici."}
           </p>
         )}
-        {membre ? <Link href="/reserver" className="bouton bouton-principal sm:self-start">Réserver un départ</Link> : null}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {membre ? <Link href="/reserver" className="bouton bouton-principal">Réserver un départ</Link> : null}
+          <Link href="/tarifs" className="bouton bouton-clair">Voir les tarifs</Link>
+        </div>
       </section>
 
       {membre ? (

@@ -56,6 +56,7 @@ begin
     insert into public.scores_competition (inscription_id, club_id, trou, coups, saisi_par)
       values (inscr[i], clubs_a[i], 1, 4, comptes[i]);
     insert into public.demandes_adhesion (id, club_id, joueur_id) values (demandes[i], clubs_a[i], comptes[i]);
+    insert into public.tarifs_jeu (club_id, saison, rubrique, libelle, montant) values (clubs_a[i], 2099, 'green_fee', 'Test', 1000);
   end loop;
 
   for i in 1..2 loop
@@ -199,6 +200,19 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    -- Tarifs de jeu : lisibles par tous, modifiables seulement dans son club.
+    update public.tarifs_jeu set montant = 2000 where club_id = mon_club and saison = 2099;
+    get diagnostics n = row_count;
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne modifie pas les tarifs de jeu de son club]', i); end if;
+    update public.tarifs_jeu set montant = 1 where club_id = autre_club;
+    get diagnostics n = row_count;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s modifie les tarifs de jeu de l''autre club]', i); end if;
+    begin
+      insert into public.tarifs_jeu (club_id, saison, rubrique, libelle, montant) values (autre_club, 2098, 'caddie', 'Intrus', 1);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s ajoute un tarif de jeu à l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     -- Un paiement ne se supprime ni ne se modifie, même dans son propre club.
     delete from public.paiements_cotisation where id = paiements[i];
     get diagnostics n = row_count;
@@ -211,7 +225,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 38 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 41 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;

@@ -2,7 +2,8 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, type RolePersonnel } from "@/lib/roles";
 import { LIBELLES_NATURES, lireSaison, type NatureSomme } from "@/lib/cotisations";
-import { copierFormules, enregistrerFormules } from "../actions";
+import { LIBELLES_RUBRIQUES, type RubriqueTarif } from "@/lib/tarifs-jeu";
+import { copierFormules, copierTarifsJeu, enregistrerFormules, enregistrerTarifsJeu } from "../actions";
 import { enregistrerReglagesDeparts } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
@@ -17,17 +18,25 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
   await exigerRole(clubId, ["admin"]);
   const saison = lireSaison((await searchParams).saison);
   const supabase = await createClient();
-  const [{ data: club }, { data: personnel }, { data: tarifs }] = await Promise.all([
+  const [{ data: club }, { data: personnel }, { data: tarifs }, { data: tarifsJeu }] = await Promise.all([
     supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18")
       .eq("id", clubId).maybeSingle(),
     supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
       .eq("club_id", clubId).eq("saison", saison).order("nature").order("ordre"),
+    supabase.from("tarifs_jeu").select("id, rubrique, libelle, montant")
+      .eq("club_id", clubId).eq("saison", saison).order("rubrique").order("ordre"),
   ]);
   type Ligne = { id: string; nature: NatureSomme; libelle: string; montant: number | "" };
   const lignes: Ligne[] = [
     ...((tarifs ?? []) as Ligne[]),
     ...Array.from({ length: 3 }, () => ({ id: "", nature: "cotisation" as const, libelle: "", montant: "" as const })),
+  ];
+
+  type LigneJeu = { id: string; rubrique: RubriqueTarif; libelle: string; montant: number | "" };
+  const lignesJeu: LigneJeu[] = [
+    ...((tarifsJeu ?? []) as LigneJeu[]),
+    ...Array.from({ length: 3 }, () => ({ id: "", rubrique: "green_fee" as const, libelle: "", montant: "" as const })),
   ];
 
   return (
@@ -95,6 +104,37 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
                 {Object.entries(LIBELLES_NATURES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
               </select>
               <input name={`libelle_${i}`} defaultValue={l.libelle} placeholder="Ex. : National · seul" aria-label="Libellé"
+                className="champ order-first col-span-2 sm:order-none sm:col-span-1" />
+              <input name={`montant_${i}`} defaultValue={l.montant} inputMode="numeric" placeholder="FCFA" aria-label="Montant"
+                className="champ" />
+            </div>
+          ))}
+        </Formulaire>
+      </section>
+
+      <section className="carte flex flex-col gap-4">
+        <h2 className="text-xl text-marque">Tarifs de jeu {saison}</h2>
+        <p className="text-sm text-encre-2">
+          Green fees, practice et caddies, affichés aux joueurs dans la page Tarifs. Montants en FCFA ; videz le
+          libellé d&apos;une ligne pour la supprimer. L&apos;année se choisit au-dessus, avec les cotisations.
+        </p>
+        {!tarifsJeu?.length ? (
+          <Formulaire action={copierTarifsJeu} libelle={`Recopier les tarifs de jeu ${saison - 1}`} libelleEnCours="Copie…">
+            <input type="hidden" name="club_id" value={clubId} />
+            <input type="hidden" name="saison" value={saison} />
+          </Formulaire>
+        ) : null}
+        <Formulaire action={enregistrerTarifsJeu} libelle="Enregistrer les tarifs de jeu" className="flex flex-col gap-3">
+          <input type="hidden" name="club_id" value={clubId} />
+          <input type="hidden" name="saison" value={saison} />
+          <input type="hidden" name="nombre_lignes" value={lignesJeu.length} />
+          {lignesJeu.map((l, i) => (
+            <div key={l.id || `nouveau-${i}`} className="grid grid-cols-2 gap-2 border-b border-trait pb-3 sm:grid-cols-[12rem_1fr_9rem] sm:border-0 sm:pb-0">
+              <input type="hidden" name={`tarif_id_${i}`} value={l.id} />
+              <select name={`rubrique_${i}`} defaultValue={l.rubrique} aria-label="Rubrique" className="champ">
+                {Object.entries(LIBELLES_RUBRIQUES).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+              <input name={`libelle_${i}`} defaultValue={l.libelle} placeholder="Ex. : Semaine" aria-label="Libellé"
                 className="champ order-first col-span-2 sm:order-none sm:col-span-1" />
               <input name={`montant_${i}`} defaultValue={l.montant} inputMode="numeric" placeholder="FCFA" aria-label="Montant"
                 className="champ" />
