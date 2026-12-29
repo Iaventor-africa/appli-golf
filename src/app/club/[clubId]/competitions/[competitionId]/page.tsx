@@ -32,7 +32,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
 
   const supabase = await createClient();
   const { data: membres } = encaisse
-    ? await supabase.from("adhesions").select("joueur_id, joueurs(prenom, nom)").eq("club_id", clubId)
+    ? await supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId)
     : { data: [] };
   const dejaInscrits = new Set(inscrits.map((i) => i.joueur_id));
   const choix = (membres ?? []).filter((m) => !dejaInscrits.has(m.joueur_id)).map((m) => {
