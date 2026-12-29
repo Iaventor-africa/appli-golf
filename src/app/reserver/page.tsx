@@ -76,7 +76,8 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
 
   return (
     <div data-identite={identiteClub(club.nom).couleurs} className="flex flex-col gap-6">
-      <Titre detail={mesClubs.length === 1 ? club.nom : undefined}>Réserver un départ</Titre>
+      <Titre detail={mesClubs.length === 1 ? club.nom : undefined}
+        action={<Link href="/tarifs" className="bouton bouton-clair">Tarifs</Link>}>Réserver un départ</Titre>
 
       {mesClubs.length > 1 ? (
         <nav aria-label="Club" className="flex flex-wrap gap-2">

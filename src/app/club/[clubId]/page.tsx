@@ -34,6 +34,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   if (mesRoles.some((r) => r === "accueil" || r === "admin" || r === "comite")) {
     acces.push({ href: "cotisations", icone: "cotisations", titre: "Cotisations", texte: "Suivre ce qui est payé et ce qui reste dû" });
   }
+  acces.push({ href: "/tarifs", icone: "cotisations", titre: "Tarifs de jeu", texte: "Green fees, practice et caddies" });
   if (mesRoles.includes("admin")) {
     acces.push({ href: "admin", icone: "reglages", titre: "Réglages du club", texte: "Horaires des départs, tarifs, équipe" });
     acces.push({ href: "guide", icone: "guide", titre: "Guide de l'administrateur", texte: "Procédures, règles de gestion et versions" });
@@ -61,7 +62,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
       <ul className="grid gap-3 sm:grid-cols-2">
         {acces.map((a) => (
           <li key={a.href}>
-            <Link href={`/club/${clubId}/${a.href}`} className="carte flex h-full items-center gap-4 hover:border-marque">
+            <Link href={a.href.startsWith("/") ? a.href : `/club/${clubId}/${a.href}`} className="carte flex h-full items-center gap-4 hover:border-marque">
               <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-marque-pale text-marque"><Icone nom={a.icone} className="size-6" /></span>
               <span className="flex-1">
                 <span className="block text-lg font-bold">{a.titre}</span>

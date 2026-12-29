@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { lireMontant, planifierCotisations, type ModePaiement, type NatureSomme } from "@/lib/cotisations";
+import { RUBRIQUES } from "@/lib/tarifs-jeu";
 
 export type EtatAction = { erreur?: string; message?: string };
 
@@ -129,6 +130,65 @@ export async function copierFormules(_etat: EtatAction, formData: FormData): Pro
   if (e2) return { erreur: messageErreur(e2) };
   rafraichir(clubId);
   return { message: `Tarifs ${saison - 1} recopiés dans ${saison}. Ajustez les montants si besoin.` };
+}
+
+/**
+ * Enregistre les tarifs de jeu d'une saison. Chaque ligne i porte tarif_id_i (vide pour une nouvelle),
+ * rubrique_i, libelle_i et montant_i ; une ligne existante dont le libellé est vidé est supprimée.
+ */
+export async function enregistrerTarifsJeu(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
+  const clubId = texte(formData, "club_id");
+  const saison = Number(texte(formData, "saison"));
+  const nombre = Number(texte(formData, "nombre_lignes"));
+  const aGarder = [];
+  const aSupprimer: string[] = [];
+  for (let i = 0; i < nombre; i++) {
+    const id = texte(formData, `tarif_id_${i}`);
+    const libelle = texte(formData, `libelle_${i}`);
+    const saisie = texte(formData, `montant_${i}`);
+    if (!libelle) { if (id) aSupprimer.push(id); continue; }
+    const rubrique = parmi(texte(formData, `rubrique_${i}`), RUBRIQUES);
+    if (!rubrique) return { erreur: `Choisissez une rubrique pour « ${libelle} ».` };
+    const montant = saisie === "0" ? 0 : lireMontant(saisie);
+    if (montant === null) return { erreur: `Montant illisible pour « ${libelle} » : « ${saisie} ».` };
+    aGarder.push({ ...(id ? { id } : {}), club_id: clubId, saison, rubrique, libelle, montant, ordre: i });
+  }
+
+  const supabase = await createClient();
+  if (aSupprimer.length) {
+    const { error } = await supabase.from("tarifs_jeu").delete().in("id", aSupprimer).eq("club_id", clubId);
+    if (error) return { erreur: messageErreur(error) };
+  }
+  for (const ligne of aGarder) {
+    const { error } = "id" in ligne
+      ? await supabase.from("tarifs_jeu").update(ligne).eq("id", ligne.id).eq("club_id", clubId)
+      : await supabase.from("tarifs_jeu").insert(ligne);
+    if (error) {
+      return { erreur: error.code === "23505" ? `Le libellé « ${ligne.libelle} » est en double.` : messageErreur(error) };
+    }
+  }
+  rafraichir(clubId);
+  revalidatePath("/tarifs");
+  return { message: `Tarifs de jeu ${saison} enregistrés.` };
+}
+
+/** Recopie les tarifs de jeu de la saison précédente dans une saison qui n'en a pas encore. */
+export async function copierTarifsJeu(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
+  const clubId = texte(formData, "club_id");
+  const saison = Number(texte(formData, "saison"));
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tarifs_jeu")
+    .select("rubrique, libelle, montant, ordre").eq("club_id", clubId).eq("saison", saison - 1);
+  if (error) return { erreur: messageErreur(error) };
+  if (!data?.length) return { erreur: `Aucun tarif de jeu en ${saison - 1} à recopier.` };
+  const { error: e2 } = await supabase.from("tarifs_jeu")
+    .upsert(data.map((t) => ({ ...t, club_id: clubId, saison })), {
+      onConflict: "club_id,saison,rubrique,libelle", ignoreDuplicates: true,
+    });
+  if (e2) return { erreur: messageErreur(e2) };
+  rafraichir(clubId);
+  revalidatePath("/tarifs");
+  return { message: `Tarifs de jeu ${saison - 1} recopiés dans ${saison}. Ajustez les montants si besoin.` };
 }
 
 /** Crée la cotisation de la saison pour chaque membre actif titulaire qui n'en a pas, au tarif de sa formule. */
