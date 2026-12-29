@@ -25,7 +25,8 @@
 - [x] Tarifs par saison et catégorie, cotisations, paiements et annulations (`0005_membres_cotisations.sql`, cloisonnement revérifié le 23 déc. 2026)
 - [ ] Import Excel des membres réels
 - [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
-- [ ] Tarifs de Yaoundé confirmés par le club (provisoires saisis) ; tarifs de Nkoabe
+- [x] Tarifs 2026 de Yaoundé selon le document du comité (saisis le 29 déc. 2026)
+- [ ] Tarifs 2027 et tarif senior de Yaoundé à confirmer ; tarifs de Nkoabe
 - [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
 - [x] Demandes d'adhésion : le joueur demande, l'accueil accepte, relie à une fiche existante ou refuse (`0011_demandes_adhesion.sql`)
 
