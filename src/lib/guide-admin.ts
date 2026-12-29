@@ -31,7 +31,19 @@ export const PROCEDURES: Procedure[] = [
     page: { chemin: "departs", libelle: "Ouvrir la feuille de départs" },
   },
   {
-    id: "membre", titre: "Inscrire un nouveau membre", quand: "À chaque adhésion, par l'accueil ou l'administrateur.",
+    id: "demande", titre: "Traiter une demande d'adhésion", quand: "Dès qu'un compteur s'affiche sur Membres, par l'accueil ou l'administrateur.",
+    etapes: [
+      "Ouvrez Membres, puis « Demandes d'adhésion ».",
+      "Si la personne a déjà une fiche au club, reliez son compte à cette fiche.",
+      "Sinon, acceptez-la comme nouveau membre, avec sa catégorie et sa formule.",
+      "Pour refuser, écrivez le motif : le joueur le verra.",
+      "Après une nouvelle adhésion, ajoutez le droit d'entrée sur la fiche, puis créez la cotisation dans Cotisations.",
+    ],
+    attention: "Aucun e-mail n'est envoyé : le joueur lit la réponse dans Mon golf.",
+    page: { chemin: "membres/demandes", libelle: "Ouvrir les demandes" },
+  },
+  {
+    id: "membre", titre: "Inscrire un membre à l'accueil", quand: "Quand la personne n'a pas fait de demande en ligne.",
     etapes: [
       "Dans Membres, touchez « Ajouter un membre ».",
       "Renseignez l'identité, la catégorie et la formule de cotisation. Mettez l'e-mail si le membre veut un compte.",
@@ -40,7 +52,7 @@ export const PROCEDURES: Procedure[] = [
       "Dans Cotisations, créez les cotisations manquantes de la saison.",
       "Demandez au membre de créer son compte avec le même e-mail.",
     ],
-    attention: "Le rattachement se fait seulement à la création du compte. Si l'e-mail diffère, le membre aura un compte sans club.",
+    attention: "Si l'e-mail du compte diffère, le membre envoie une demande d'adhésion et l'accueil relie son compte à sa fiche.",
     page: { chemin: "membres", libelle: "Ouvrir les membres" },
   },
   {
@@ -103,6 +115,7 @@ export const PROCEDURES: Procedure[] = [
 export const DROITS: { action: string; accueil: Droit; starter: Droit; sportif: Droit; comite: Droit; admin: Droit }[] = [
   { action: "Feuille de départs", accueil: "oui", starter: "oui", sportif: "voir", comite: "voir", admin: "oui" },
   { action: "Fiches des membres", accueil: "oui", starter: "voir", sportif: "voir", comite: "voir", admin: "oui" },
+  { action: "Demandes d'adhésion", accueil: "oui", starter: "non", sportif: "non", comite: "non", admin: "oui" },
   { action: "Cotisations et paiements", accueil: "oui", starter: "non", sportif: "non", comite: "voir", admin: "oui" },
   { action: "Inscrits et droits de jeu", accueil: "oui", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
   { action: "Création, tirage, cartes", accueil: "voir", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
@@ -162,6 +175,13 @@ export const REGLES: Regle[] = [
     regle: "Index du club : moyenne des 8 meilleurs résultats sur les 20 dernières cartes, plafonnée à 54. Un index par club, jamais saisi à la main." },
   { ref: "R18", domaine: "Droits", date: "2026-12-23", statut: "en vigueur",
     regle: "Les rôles se donnent club par club, et aucun club ne voit les données de l'autre. Le starter ne modifie que les départs." },
+  { ref: "R19", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
+    regle: "Le joueur demande son adhésion en ligne. L'accueil ou l'administrateur accepte ou refuse, sans passer par le comité." },
+  { ref: "R20", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
+    regle: "Si le club a déjà une fiche pour le demandeur, son compte est relié à cette fiche.",
+    pourquoi: "Éviter les doublons et garder l'index et les cotisations." },
+  { ref: "R21", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
+    regle: "Refuser une demande exige un motif, montré au joueur et conservé. Le joueur peut refaire une demande." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
@@ -169,10 +189,18 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
-    numero: "1.3", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
+    numero: "1.4", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
     nouveautes: [
       "Page Aide : des questions et réponses adaptées au rôle et aux droits de chaque compte.",
       "Guide de l'administrateur : procédures, droits par rôle, règles de gestion et versions.",
+    ],
+  },
+  {
+    numero: "1.3", date: "2026-12-29", titre: "Demandes d'adhésion",
+    nouveautes: [
+      "Le joueur demande son adhésion depuis Mon golf et y lit la réponse.",
+      "L'accueil accepte, relie le compte à une fiche existante ou refuse avec un motif.",
+      "Un compteur signale les demandes à traiter.",
     ],
   },
   {

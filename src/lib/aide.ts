@@ -49,7 +49,19 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Pourquoi ne puis-je pas encore réserver ?", pour: ["sansClub"],
-        reponse: "La réservation est ouverte aux membres d'un club, et votre compte n'est rattaché à aucun club pour l'instant. Présentez-vous à l'accueil de votre club avec l'e-mail de votre compte.",
+        reponse: "La réservation est ouverte aux membres d'un club, et votre compte n'est rattaché à aucun club pour l'instant. Demandez votre adhésion depuis Mon golf : dès que l'accueil l'accepte, vous pouvez réserver.",
+      },
+      {
+        question: "Comment demander mon adhésion à un club ?", pour: ["visiteur", "sansClub"],
+        reponse: "Créez votre compte, puis dans Mon golf, partie « Mes clubs », touchez « Demander mon adhésion ». Vous pouvez ajouter un message pour l'accueil, par exemple si vous êtes déjà membre.",
+      },
+      {
+        question: "Où voir la réponse à ma demande d'adhésion ?", pour: ["sansClub"],
+        reponse: "Dans Mon golf, partie « Mes clubs » ; aucun e-mail n'est envoyé. Tant qu'elle est en attente, vous pouvez la retirer. En cas de refus, le motif s'affiche et vous pouvez refaire une demande.",
+      },
+      {
+        question: "Je joue aussi dans l'autre club. Comment le rejoindre ?", pour: ["membre"],
+        reponse: "Dans Mon golf, partie « Mes clubs », touchez « Demander mon adhésion » sous le nom de l'autre club. Son accueil vous répond au même endroit.",
       },
       {
         question: "Comment installer l'appli sur mon téléphone ?", pour: TOUS,
@@ -158,6 +170,18 @@ export const THEMES: Theme[] = [
     titre: "Membres",
     questions: [
       {
+        question: "Comment traiter une demande d'adhésion ?", pour: FICHES,
+        reponse: "Un compteur sur Membres signale les demandes. Ouvrez Membres, puis « Demandes d'adhésion » : acceptez avec une catégorie et une formule, reliez le compte à une fiche existante, ou refusez. Vous décidez sans passer par le comité.",
+      },
+      {
+        question: "Le demandeur a déjà une fiche au club. Que faire ?", pour: FICHES,
+        reponse: "Choisissez « Déjà membre : relier à sa fiche » au lieu de l'accepter comme nouveau membre. Il garde ainsi son index et ses cotisations, sans doublon. L'appli signale les fiches au même nom ou au même téléphone.",
+      },
+      {
+        question: "Que voit le joueur si je refuse sa demande ?", pour: FICHES,
+        reponse: "Il voit le motif que vous avez écrit, dans Mon golf. Le motif est obligatoire et conservé. Aucun e-mail n'est envoyé, et il peut refaire une demande.",
+      },
+      {
         question: "Comment ajouter un membre ?", pour: FICHES,
         reponse: "Dans Membres, touchez « Ajouter un membre ». Renseignez si possible son e-mail : quand il créera son compte avec la même adresse, sa fiche lui sera rattachée.",
       },
@@ -171,7 +195,7 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Un membre a un compte mais ne voit pas sa fiche. Pourquoi ?", pour: FICHES,
-        reponse: "Son compte n'utilise sans doute pas l'e-mail de sa fiche. Le rattachement se fait seulement à la création du compte, avec la même adresse ; après coup, prévenez l'administrateur de l'appli.",
+        reponse: "Son compte n'utilise sans doute pas l'e-mail de sa fiche. Demandez-lui d'envoyer une demande d'adhésion depuis Mon golf, puis reliez son compte à sa fiche.",
       },
       {
         question: "Puis-je modifier la fiche d'un membre ?", pour: ["comite", "sportif", "starter"],
