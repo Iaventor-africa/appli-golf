@@ -19,6 +19,7 @@ declare
   paiements bigint[] := array[0, 0]::bigint[];
   comps uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   inscr uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  demandes uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   parc uuid;
   p_id bigint;
   n int;
@@ -54,6 +55,7 @@ begin
       values (inscr[i], comps[i], clubs_a[i], comptes[i], '08:00');
     insert into public.scores_competition (inscription_id, club_id, trou, coups, saisi_par)
       values (inscr[i], clubs_a[i], 1, 4, comptes[i]);
+    insert into public.demandes_adhesion (id, club_id, joueur_id) values (demandes[i], clubs_a[i], comptes[i]);
   end loop;
 
   for i in 1..2 loop
@@ -197,6 +199,22 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    -- Demandes d'adhésion : témoin, puis rien de l'autre club.
+    select count(*) into n from public.demandes_du_club(mon_club) d where d.id = demandes[i];
+    if n <> 1 then echecs := echecs + 1; rapport := rapport || format(' [compte %s ne voit pas les demandes de son club]', i); end if;
+    select count(*) into n from public.demandes_adhesion where club_id = autre_club;
+    if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les demandes de l''autre club]', i); end if;
+    begin
+      perform public.demandes_du_club(autre_club);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s liste les demandes de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.accepter_demande_adhesion(demandes[3 - i], 'membre', null, null);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s accepte une demande de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     -- Un paiement ne se supprime ni ne se modifie, même dans son propre club.
     delete from public.paiements_cotisation where id = paiements[i];
     get diagnostics n = row_count;
@@ -209,7 +227,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 37 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 41 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;
