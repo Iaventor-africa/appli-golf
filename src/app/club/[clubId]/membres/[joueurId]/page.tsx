@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_CATEGORIES, afficherIndex, type LigneMembre } from "@/lib/membres";
 import { rolesDansClub } from "@/lib/roles";
 import {
-  LIBELLES_ETATS, LIBELLES_MODES, LIBELLES_NATURES, calculerSolde, formaterFCFA, saisonCourante,
+  LIBELLES_ETATS, LIBELLES_MODES, LIBELLES_NATURES, MODES_ACCUEIL, calculerSolde, formaterFCFA, saisonCourante,
   type ModePaiement, type NatureSomme,
 } from "@/lib/cotisations";
 import { ajouterDroitEntree, annulerPaiement, enregistrerPaiement, modifierMembre } from "../../actions";
@@ -188,7 +188,7 @@ function CarteCotisation({ cotisation: c, clubId, peutEncaisser }: {
           </label>
           <label className="etiquette">Mode
             <select name="mode" defaultValue="especes" className="champ">
-              {Object.entries(LIBELLES_MODES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {MODES_ACCUEIL.map((m) => <option key={m} value={m}>{LIBELLES_MODES[m]}</option>)}
             </select>
           </label>
           <label className="etiquette">Reçu le
