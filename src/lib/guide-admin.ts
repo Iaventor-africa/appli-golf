@@ -159,8 +159,8 @@ export const REGLES: Regle[] = [
     regle: "Une cotisation par membre et par saison ; la saison est l'année civile. Un membre en retard de paiement peut réserver." },
   { ref: "R10", domaine: "Cotisations", date: "2026-12-23", statut: "en vigueur",
     regle: "Couple ou famille : une seule cotisation, au nom du titulaire." },
-  { ref: "R11", domaine: "Cotisations", date: "2026-12-29", statut: "à confirmer",
-    regle: "Les tarifs 2026 de Yaoundé viennent du document « Tarifications 2026 » signé pour le comité. Le tarif senior et les tarifs 2027 restent à confirmer. Ceux de Nkoabe sont à fournir." },
+  { ref: "R11", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
+    regle: "Les tarifs 2026 de Yaoundé viennent du document « Tarifications 2026 » signé pour le comité ; les mêmes prix valent pour 2027. Il n'y a pas de tarif senior. Ceux de Nkoabe sont à fournir." },
   { ref: "R12", domaine: "Paiements", date: "2026-12-23", statut: "en vigueur",
     regle: "Un paiement ne se modifie ni ne se supprime. Une annulation ajoute une écriture inverse, avec un motif.",
     pourquoi: "Garder une caisse vérifiable." },
@@ -203,7 +203,7 @@ export const VERSIONS: Version[] = [
     nouveautes: [
       "Page Tarifs : green fees, practice et caddies, visible par tout compte connecté.",
       "Tarifs de jeu modifiables par l'administrateur dans les réglages, saison par saison.",
-      "Tarifs 2026 de Yaoundé d'après le document du comité.",
+      "Tarifs 2026 de Yaoundé d'après le document du comité, repris pour 2027.",
     ],
   },
   {
