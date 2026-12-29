@@ -7,6 +7,7 @@ import { ROLES_DEMANDES, compterDemandes } from "@/lib/demandes-attente";
 import { identiteClub } from "@/lib/identite-club";
 import { NOM_APPLI } from "@/lib/nom-appli";
 import { rolesDansClub } from "@/lib/roles";
+import { Icone } from "./icones";
 import { Navigation, type Onglet } from "./navigation";
 
 /** Emblème du club dans un rond blanc ; initiale du club s'il n'a pas de logo, icône de l'appli sans club. */
@@ -23,7 +24,7 @@ export function Embleme({ club, taille = 40 }: { club?: string | null; taille?: 
   );
 }
 
-function BarreEntete({ club, accueil, children }: { club?: string | null; accueil: string; children?: ReactNode }) {
+function BarreEntete({ club, accueil, aide = "/aide", children }: { club?: string | null; accueil: string; aide?: string; children?: ReactNode }) {
   return (
     <header data-identite={club ? identiteClub(club).couleurs : undefined}
       className="sur-marque sticky top-0 z-40 bg-marque pt-[env(safe-area-inset-top)] text-white">
@@ -33,6 +34,9 @@ function BarreEntete({ club, accueil, children }: { club?: string | null; accuei
           <span className="truncate text-[1.0625rem] font-bold">{club ?? NOM_APPLI}</span>
         </Link>
         {children}
+        <Link href={aide} className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 font-semibold text-white/85 hover:text-white md:ml-0">
+          <Icone nom="aide" className="size-6 md:size-5" /><span className="md:sr-only">Aide</span>
+        </Link>
       </div>
     </header>
   );
@@ -76,7 +80,7 @@ async function EnteteClub({ params }: { params: Promise<{ clubId: string }> }) {
   if (roles.includes("admin")) onglets.push({ href: `${base}/admin`, libelle: "Réglages", icone: "reglages" });
   onglets.push({ href: "/compte", libelle: "Mon golf", icone: "compte" });
   return (
-    <BarreEntete club={club?.nom} accueil={base}>
+    <BarreEntete club={club?.nom} accueil={base} aide={`/aide?club=${clubId}`}>
       {roles.length ? <Navigation onglets={onglets} /> : null}
     </BarreEntete>
   );

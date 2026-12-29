@@ -19,14 +19,14 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 - Une adhésion par joueur et par club : catégorie (membre, junior, corporate, invité), statut (actif, suspendu).
 - Une cotisation par membre et par saison. Un membre en retard peut réserver ; le blocage est une option du club.
 - Saison = année civile. Tarifs par club et par saison, sous forme de formules saisies par l'administrateur du club
-  (ex. Yaoundé : national, autre nationalité, senior national, chacun seul / couple / famille). Un senior d'une autre
-  nationalité paie le tarif des autres nationalités. Chaque membre a une formule sur sa fiche.
+  (ex. Yaoundé : national et autre nationalité, chacun seul / couple / famille ; juniors ; débutants).
+  Chaque membre a une formule sur sa fiche.
 - Couple ou famille : une seule cotisation, au nom du titulaire ; les autres membres lui sont rattachés.
 - Droit d'entrée, payé une fois à l'adhésion (Yaoundé 2026 : 150 000 F individuel, 200 000 F couple ou famille, gratuit pour les 16 ans et moins).
 - Tarifs 2026 de Yaoundé : document « Tarifications 2026 » signé pour le comité, transmis par Ol le 29 déc. 2026
   (`supabase/tests/tarifs-yaounde.sql`). La formule famille est réservée aux familles avec enfant de moins de 21 ans.
   Le document range 16 ans dans les deux tranches juniors : l'appli applique « 16 ans et moins », puis « 17 à 21 ans ».
-  À confirmer par Ol : le tarif senior (absent du document) et les tarifs 2027.
+  Les mêmes prix valent pour 2027, et le tarif senior 65 ans et plus est supprimé (Ol, 29 déc. 2026).
 - L'accueil crée les cotisations de la saison pour les membres actifs titulaires, au tarif de leur formule, puis enregistre les paiements reçus (espèces, carte, Mobile Money reçu à l'accueil, virement). Paiement en plusieurs fois possible.
 - Un paiement ne se modifie ni ne se supprime : une annulation crée une écriture inverse avec motif, et une ligne dans `journal_audit`.
 - Une suspension ou réactivation de membre exige un motif, tracé dans `journal_audit`.

@@ -18,6 +18,7 @@ export default function PageConnexion({ searchParams }: PageProps<"/connexion">)
             <ContenuConnexion searchParams={searchParams} />
           </Suspense>
         </div>
+        <Link href="/aide" className="lien self-center">Besoin d&apos;aide ?</Link>
         <ul className="flex flex-col gap-3 self-center text-sm text-encre-2">
           {["Yaoundé Golf & Country Club", "Nkoabe Golf Club"].map((nom) => (
             <li key={nom} className="flex items-center gap-3"><Embleme club={nom} taille={44} /> {nom}</li>

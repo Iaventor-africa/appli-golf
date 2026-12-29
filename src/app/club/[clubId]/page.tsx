@@ -37,6 +37,7 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   acces.push({ href: "/tarifs", icone: "cotisations", titre: "Tarifs de jeu", texte: "Green fees, practice et caddies" });
   if (mesRoles.includes("admin")) {
     acces.push({ href: "admin", icone: "reglages", titre: "Réglages du club", texte: "Horaires des départs, tarifs, équipe" });
+    acces.push({ href: "guide", icone: "guide", titre: "Guide de l'administrateur", texte: "Procédures, règles de gestion et versions" });
   }
 
   return (

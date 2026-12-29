@@ -18,5 +18,7 @@ Gratuite pour les clubs et les joueurs. Règles métier : `docs/regles-metier.md
 - Encaissements : jamais de suppression ; une annulation est une écriture inverse avec motif.
 - Actions sensibles (correction d'index, annulation, suppression de réservation par le personnel) : une ligne dans `journal_audit`.
 - Paramètres chiffrés (intervalle des départs, délai de réservation, tarifs) : en base, par club, jamais en dur.
+- Aide et guide : toute fonctionnalité ou règle qui change met à jour, dans la même modification, `src/lib/aide.ts` (FAQ par rôle)
+  et `src/lib/guide-admin.ts` (procédures, droits, règles) ; chaque mise en ligne ajoute sa version en tête de `VERSIONS`. Rien n'y est effacé.
 - Avant de terminer une tâche : `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 - Hors périmètre V1 : paiement en ligne MoMo/Orange Money, caisse proshop/restauration, WHS fédéral, multi-devises.
