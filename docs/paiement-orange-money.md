@@ -11,7 +11,11 @@ Fermé pour chaque club (`paiement_en_ligne.actif = false`).
 1. L'appel qui lance le paiement, côté serveur.
 2. L'adresse qui reçoit le résultat. Elle ne croit pas la notification sur parole : elle redemande le statut à Paynote, puis appelle `terminer_demande_paiement`.
 3. Le bouton « Payer avec Orange Money ». Sa forme dépend de l'API : page de paiement Orange, ou numéro saisi dans l'appli et validation sur le téléphone.
-4. Aide, guide de l'administrateur et textes « à régler à l'accueil », le jour de l'ouverture seulement.
+4. Le green fee du visiteur, dans une migration qui suit celle de la réservation des visiteurs (0015, colonnes `green_fee_du` et `green_fee_paye` de `reservations_depart`) :
+   - une demande ne vise que la réservation du joueur connecté ; l'invité sans compte règle à l'accueil ;
+   - quand un compte est relié à une fiche existante (`rattacher_demande_adhesion`), ses `demandes_paiement` suivent la fiche, sinon la suppression de l'ancienne échoue ;
+   - un visiteur devenu membre ne doit plus rien : un paiement reçu ensuite passe « à vérifier ».
+5. Aide, guide de l'administrateur et textes « à régler à l'accueil », le jour de l'ouverture seulement.
 
 ## Ce que dit la documentation publique (lue le 29 déc. 2026, à confirmer)
 - Page de paiement Orange ([guide](https://www.y-note.cm/comment-deployer-lapi-orange-money/)) : jeton, puis création d'un lien vers lequel on envoie le client ; résultat envoyé à une adresse de notification, avec un jeton à comparer. Un environnement d'essai est cité.
