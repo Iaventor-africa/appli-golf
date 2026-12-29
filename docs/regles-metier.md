@@ -27,22 +27,24 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 - Un joueur crée son compte seul, puis demande son adhésion à un club depuis « Mon golf ». L'accueil (ou l'administrateur) accepte ou refuse, sans passer par le comité (Ol, 29 déc. 2026). D'ici là, il réserve en visiteur.
 - Accepter demande une catégorie et une formule ; si le club a déjà une fiche pour cette personne, l'accueil relie le compte à cette fiche au lieu de créer un doublon (tracé au journal). Un refus exige un motif, montré au joueur et tracé au journal ; le joueur peut refaire une demande.
 - Une adhésion par joueur et par club : catégorie (membre, junior, corporate, invité), statut (actif, suspendu).
+- Première saison de l'appli : 2027 (Ol, 29 déc. 2026). Aucune saison antérieure n'est proposée ni affichée ; les données éventuelles restent en base.
+- Période de grâce, une date par club (`clubs.fin_grace_cotisation`), valable pour la saison de son année. Yaoundé : 28 février 2027 inclus (Ol, 29 déc. 2026) ; Nkoabe : non fixée. D'ici là, un membre qui n'a pas réglé garde ses droits et n'est pas en retard ; ensuite il est signalé « En retard » et peut toujours réserver, l'accueil suspendant au cas par cas (Ol, 29 déc. 2026).
 - Une cotisation par membre et par saison. Un membre en retard peut réserver ; le blocage est une option du club.
 - Saison = année civile. Tarifs par club et par saison, sous forme de formules saisies par l'administrateur du club
   (ex. Yaoundé : national et autre nationalité, chacun seul / couple / famille ; juniors ; débutants).
   Chaque membre a une formule sur sa fiche.
 - Couple ou famille : une seule cotisation, au nom du titulaire ; les autres membres lui sont rattachés.
-- Droit d'entrée, payé une fois à l'adhésion (Yaoundé 2026 : 150 000 F individuel, 200 000 F couple ou famille, gratuit pour les 16 ans et moins).
+- Droit d'entrée, payé une fois à l'adhésion (Yaoundé 2027 : 150 000 F individuel, 200 000 F couple ou famille, gratuit pour les 16 ans et moins).
 - Tarifs 2026 de Yaoundé : document « Tarifications 2026 » signé pour le comité, transmis par Ol le 29 déc. 2026
   (`supabase/tests/tarifs-yaounde.sql`). La formule famille est réservée aux familles avec enfant de moins de 21 ans.
   Le document range 16 ans dans les deux tranches juniors : l'appli applique « 16 ans et moins », puis « 17 à 21 ans ».
-  Les mêmes prix valent pour 2027, et le tarif senior 65 ans et plus est supprimé (Ol, 29 déc. 2026).
+  Ces prix valent pour 2027, et le tarif senior 65 ans et plus est supprimé (Ol, 29 déc. 2026).
 - L'accueil crée les cotisations de la saison pour les membres actifs titulaires, au tarif de leur formule, puis enregistre les paiements reçus (espèces, carte, Mobile Money reçu à l'accueil, virement). Paiement en plusieurs fois possible.
 - Un paiement ne se modifie ni ne se supprime : une annulation crée une écriture inverse avec motif, et une ligne dans `journal_audit`.
 - Une suspension ou réactivation de membre exige un motif, tracé dans `journal_audit`.
 - Green fee sans adhésion (Yaoundé, 18 trous) : 25 000 F en semaine, 30 000 F le week-end et les jours fériés, carte de 10 green fees 200 000 F. Droits de jeu : à fournir.
 - La page « Tarifs » montre à tout compte connecté les green fees, le practice et les caddies, et eux seuls (Ol, 29 déc. 2026). Affichage sans encaissement ; montants modifiables par l'administrateur dans les réglages, par saison. Tant que la saison en cours n'est pas saisie, la page montre la dernière connue et le signale.
-- Yaoundé 2026 : practice 2 000 F le ticket (40 balles), 15 000 F le carnet de 10 ; caddie 5 000 F pour 9 trous, 10 000 F pour 18 trous.
+- Yaoundé 2027 : practice 2 000 F le ticket (40 balles), 15 000 F le carnet de 10 ; caddie 5 000 F pour 9 trous, 10 000 F pour 18 trous.
 
 ### Tarifs 2026 de Yaoundé sans place dans l'appli
 Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.

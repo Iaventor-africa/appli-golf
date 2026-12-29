@@ -86,6 +86,7 @@ export const PROCEDURES: Procedure[] = [
       "Faites de même pour les tarifs de jeu, plus bas dans la page.",
       "Complétez les fiches des membres qui n'ont pas de formule.",
       "Dans Cotisations, choisissez la nouvelle saison et créez les cotisations manquantes.",
+      "Dans Réglages, fixez le dernier jour de la période de grâce de la nouvelle saison.",
     ],
     page: { chemin: "admin", libelle: "Ouvrir les tarifs" },
   },
@@ -173,7 +174,7 @@ export const REGLES: Regle[] = [
     regle: "Une cotisation par membre et par saison ; la saison est l'année civile. Un membre en retard de paiement peut réserver." },
   { ref: "R10", domaine: "Cotisations", date: "2026-12-23", statut: "en vigueur",
     regle: "Couple ou famille : une seule cotisation, au nom du titulaire." },
-  { ref: "R11", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
+  { ref: "R11", domaine: "Cotisations", date: "2026-12-29", statut: "remplacée",
     regle: "Les tarifs 2026 de Yaoundé viennent du document « Tarifications 2026 » signé pour le comité ; les mêmes prix valent pour 2027. Il n'y a pas de tarif senior. Ceux de Nkoabe sont à fournir." },
   { ref: "R12", domaine: "Paiements", date: "2026-12-23", statut: "en vigueur",
     regle: "Un paiement ne se modifie ni ne se supprime. Une annulation ajoute une écriture inverse, avec un motif.",
@@ -215,12 +216,27 @@ export const REGLES: Regle[] = [
   { ref: "R29", domaine: "Départs", date: "2026-12-29", statut: "à confirmer",
     regle: "Remplace R06. Les membres voient les autres joueurs sous la forme « Prénom N. », l'équipe voit les noms complets, et les visiteurs voient seulement les places prises.",
     pourquoi: "Tout le monde peut créer un compte : les noms des membres ne doivent pas être publics." },
+  // R30 est prise par la modification « Comptes plus sûrs ».
+  { ref: "R31", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
+    regle: "Remplace R11. L'appli démarre sur la saison 2027 : aucune saison antérieure n'est proposée ni affichée. Les tarifs 2027 de Yaoundé sont ceux du document signé pour le comité, sans tarif senior. Ceux de Nkoabe sont à fournir." },
+  { ref: "R32", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
+    regle: "Période de grâce, réglable par club : jusqu'au dernier jour fixé, un membre qui n'a pas réglé garde ses droits et n'est pas en retard. Pour la saison 2027 à Yaoundé : jusqu'au 28 février 2027 inclus." },
+  { ref: "R33", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
+    regle: "Après la période de grâce, une cotisation non soldée est signalée « En retard ». Le membre peut toujours réserver ; l'accueil peut suspendre sa fiche, avec un motif." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.11", date: "2026-12-29", titre: "Saison 2027",
+    nouveautes: [
+      "L'appli démarre sur la saison 2027 : cotisations, droits d'entrée et tarifs.",
+      "Période de grâce des cotisations, réglable par club : jusqu'au 28 février 2027 inclus à Yaoundé.",
+      "Après cette date, les cotisations non soldées sont signalées « En retard » à l'équipe et au membre.",
+    ],
+  },
   {
     numero: "1.9", date: "2026-12-29", titre: "Création de compte plus claire",
     nouveautes: [
