@@ -3,7 +3,7 @@
 -- Rejouable : les montants existants sont mis à jour, les formules manquantes ajoutées.
 -- Les libellés déjà choisis sur les fiches des membres ne changent pas.
 -- Non traités ici : le tarif senior (absent du document) et la saison 2027 (à confirmer par Ol).
--- Les rubriques sans place dans l'appli sont listées dans docs/regles-metier.md.
+-- Green fees, practice et caddies : tarifs-jeu-yaounde.sql. Les autres rubriques sont dans docs/regles-metier.md.
 begin;
 
 update public.formules_cotisation f set libelle = 'Couple ou famille (gratuit pour les 16 ans et moins)'

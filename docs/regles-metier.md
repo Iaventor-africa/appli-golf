@@ -31,15 +31,15 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 - Un paiement ne se modifie ni ne se supprime : une annulation crée une écriture inverse avec motif, et une ligne dans `journal_audit`.
 - Une suspension ou réactivation de membre exige un motif, tracé dans `journal_audit`.
 - Green fee sans adhésion (Yaoundé, 18 trous) : 25 000 F en semaine, 30 000 F le week-end et les jours fériés, carte de 10 green fees 200 000 F. Droits de jeu : à fournir.
+- La page « Tarifs » montre à tout compte connecté les green fees, le practice et les caddies, et eux seuls (Ol, 29 déc. 2026). Affichage sans encaissement ; montants modifiables par l'administrateur dans les réglages, par saison. Tant que la saison en cours n'est pas saisie, la page montre la dernière connue et le signale.
+- Yaoundé 2026 : practice 2 000 F le ticket (40 balles), 15 000 F le carnet de 10 ; caddie 5 000 F pour 9 trous, 10 000 F pour 18 trous.
 
 ### Tarifs 2026 de Yaoundé sans place dans l'appli
-Même document. Aucun écran ne les affiche ni ne les encaisse, green fee ci-dessus compris.
+Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 
 | Rubrique | Montant (FCFA) |
 |---|---|
 | Participation individuelle à la rénovation du club house | 54 000 |
-| Practice : carnet de 10 tickets (400 balles) / ticket (40 balles) | 15 000 / 2 000 |
-| Caddie : 18 trous / 9 trous | 10 000 / 5 000 |
 | Initiation : 10 cours avec coach, carnet de practice, casquette ou gant | 150 000 |
 | École de golf : inscription / scolarité | 5 000 / 150 000 |
 | Panneau publicitaire, redevance annuelle | 1 000 000 |

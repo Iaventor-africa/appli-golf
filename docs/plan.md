@@ -26,6 +26,7 @@
 - [ ] Import Excel des membres réels
 - [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
 - [x] Tarifs 2026 de Yaoundé selon le document du comité (saisis le 29 déc. 2026)
+- [x] Page Tarifs : green fees, practice, caddies, modifiables dans les réglages (`0013_tarifs_jeu.sql`)
 - [ ] Tarifs 2027 et tarif senior de Yaoundé à confirmer ; tarifs de Nkoabe
 - [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
 - [x] Demandes d'adhésion : le joueur demande, l'accueil accepte, relie à une fiche existante ou refuse (`0011_demandes_adhesion.sql`)
