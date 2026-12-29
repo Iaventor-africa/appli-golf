@@ -14,8 +14,8 @@ export default function AdministrationClub({ params, searchParams }: PageProps<"
 
 async function ContenuAdministration({ params, searchParams }: PageProps<"/club/[clubId]/admin">) {
   const { clubId } = await params;
-  const saison = lireSaison((await searchParams).saison);
   await exigerRole(clubId, ["admin"]);
+  const saison = lireSaison((await searchParams).saison);
   const supabase = await createClient();
   const [{ data: club }, { data: personnel }, { data: tarifs }] = await Promise.all([
     supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18")

@@ -16,7 +16,7 @@ export async function lireChoixFiche(clubId: string, sauf?: string): Promise<Cho
   const [{ data: formules }, { data: membres }] = await Promise.all([
     supabase.from("formules_cotisation").select("libelle, ordre").eq("club_id", clubId)
       .eq("nature", "cotisation").in("saison", [saison, saison + 1]).order("ordre"),
-    supabase.from("adhesions").select("joueur_id, joueurs(prenom, nom)").eq("club_id", clubId).is("titulaire_id", null),
+    supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId).is("titulaire_id", null),
   ]);
   return {
     formules: [...new Set((formules ?? []).map((f) => f.libelle))],

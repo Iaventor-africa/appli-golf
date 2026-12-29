@@ -68,6 +68,29 @@ export async function annulerReservation(_etat: EtatDepart, formData: FormData):
   return { message: "Réservation annulée." };
 }
 
+/**
+ * Annulation par le joueur de sa propre place, avec ses invités. La base exige un motif des membres du personnel
+ * et n'annule pas leurs invités : on fournit le motif et on annule les invités du même départ.
+ */
+export async function annulerMaReservation(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
+  const supabase = await createClient();
+  const { data: place } = await supabase.from("reservations_depart")
+    .select("id, club_id, jour, heure, trou_depart, joueur_id").eq("id", texte(formData, "reservation_id")).maybeSingle();
+  if (!place) return { erreur: "Réservation introuvable." };
+  const annuler = (id: string) => supabase.rpc("annuler_reservation_depart", { reservation: id, p_motif: "Annulé par le joueur" });
+  const { error } = await annuler(place.id);
+  if (error) return { erreur: messageErreur(error) };
+
+  // Vide pour un simple membre : la base a déjà annulé ses invités.
+  const { data: invites, error: e2 } = await supabase.from("reservations_depart").select("id")
+    .eq("club_id", place.club_id).eq("jour", place.jour).eq("heure", place.heure).eq("trou_depart", place.trou_depart)
+    .eq("reserve_par", place.joueur_id).is("joueur_id", null).neq("statut", "annulee");
+  const refus = e2 ?? (await Promise.all((invites ?? []).map((i) => annuler(i.id)))).find((r) => r.error)?.error;
+  rafraichir();
+  if (refus) return { erreur: "Votre place est annulée, mais pas celle de tous vos invités : retirez-les sur la feuille de départs." };
+  return { message: "Réservation annulée." };
+}
+
 export async function pointerDepart(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("pointer_depart", {
