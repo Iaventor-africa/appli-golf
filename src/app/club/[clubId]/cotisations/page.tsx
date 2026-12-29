@@ -3,7 +3,7 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { LigneMembre } from "@/lib/membres";
 import { rolesDansClub } from "@/lib/roles";
-import { LIBELLES_ETATS, calculerSolde, formaterFCFA, lireSaison, type EtatCotisation } from "@/lib/cotisations";
+import { LIBELLES_ETATS, TONS_ETATS, calculerSolde, formaterFCFA, lireSaison, type EtatCotisation } from "@/lib/cotisations";
 import { genererCotisations } from "../actions";
 import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
 import { Formulaire } from "../formulaire";
@@ -11,8 +11,6 @@ import { Formulaire } from "../formulaire";
 export default function PageCotisations({ params, searchParams }: PageProps<"/club/[clubId]/cotisations">) {
   return <Cadre params={params}><Contenu params={params} searchParams={searchParams} /></Cadre>;
 }
-
-const TONS_ETATS = { payee: "ok", partielle: "alerte", impayee: "refus" } as const;
 
 type Ligne = {
   joueur_id: string; nom: string; categorie: LigneMembre["categorie"]; formule: string | null; titulaire: string | null;
