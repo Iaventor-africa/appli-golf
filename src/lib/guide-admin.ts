@@ -222,6 +222,12 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
+    numero: "1.8", date: "2026-12-29", titre: "E-mails aux joueurs",
+    nouveautes: [
+      "Les e-mails de confirmation de compte et de mot de passe oublié arrivent aux joueurs, en français.",
+    ],
+  },
+  {
     numero: "1.7", date: "2026-12-29", titre: "Réservation ouverte aux visiteurs",
     nouveautes: [
       "Un non-membre crée son compte et réserve un départ en visiteur ; il voit le green fee à régler.",
@@ -294,7 +300,6 @@ export const VERSIONS: Version[] = [
 
 /** Ce qui est prévu, sans date promise. */
 export const A_VENIR: string[] = [
-  "Envoi des e-mails aux joueurs : confirmation du compte et mot de passe oublié. En attendant, ces liens n'arrivent pas.",
   "Calcul automatique de l'index à partir des cartes validées.",
   "Import des membres depuis un fichier Excel.",
   "Reçus et totaux de caisse.",
