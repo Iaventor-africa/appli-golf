@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_RETOUR } from "@/lib/inscription";
+import { cheminDeRetour } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 // Liens reçus par e-mail : confirmation du compte ou mot de passe oublié. Deux formes acceptées :
@@ -25,11 +27,18 @@ export async function GET(request: NextRequest) {
     recuperation = (data as { redirectType?: string | null }).redirectType === "recovery";
   }
 
-  if (valide) {
-    destination.pathname = recuperation ? "/compte/mot-de-passe" : "/compte";
-  } else {
+  // La page demandée avant l'inscription, si le lien est ouvert dans le même navigateur.
+  const retour = cheminDeRetour(request.cookies.get(COOKIE_RETOUR)?.value);
+  if (!valide) {
     destination.pathname = "/connexion";
-    destination.search = "?lien=invalide";
+    destination.search = `?lien=invalide&retour=${encodeURIComponent(retour)}`;
+    return NextResponse.redirect(destination);
   }
-  return NextResponse.redirect(destination);
+  if (recuperation) {
+    destination.pathname = "/compte/mot-de-passe";
+    return NextResponse.redirect(destination);
+  }
+  const reponse = NextResponse.redirect(new URL(retour, request.nextUrl.origin));
+  reponse.cookies.set(COOKIE_RETOUR, "", { path: "/auth", maxAge: 0 });
+  return reponse;
 }

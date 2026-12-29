@@ -23,9 +23,9 @@ begin
   samedi := mardi + 4;
   ferie := mardi + 1;
   select id into ya from public.clubs where nom = 'Yaoundé Golf & Country Club';
-  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at)
   select u.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', u.nom || '@exemple.invalid',
-    jsonb_build_object('prenom', 'Test', 'nom', u.nom), now(), now()
+    jsonb_build_object('prenom', 'Test', 'nom', u.nom), now(), now(), now()
   from (values (accueil, 'visaccueil'), (starter, 'visstarter'), (membre, 'vismembre'), (a, 'visiteur-a'), (b, 'visiteur-b')) as u(id, nom);
   insert into public.roles values (accueil, ya, 'accueil'), (starter, ya, 'starter');
   insert into public.adhesions (joueur_id, club_id) values (membre, ya);

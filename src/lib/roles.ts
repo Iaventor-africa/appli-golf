@@ -42,7 +42,8 @@ export function rolesDansClub(roles: RoleDansClub[], clubId: string): RolePerson
 
 /** Chemin de retour accepté après connexion : uniquement un chemin interne, jamais une autre adresse. */
 export function cheminDeRetour(valeur: unknown): string {
-  if (typeof valeur !== "string" || !valeur.startsWith("/") || valeur.startsWith("//") || valeur.includes("\\")) {
+  // Les navigateurs ignorent tabulations et retours à la ligne : « /<tab>/exemple.com » mènerait à un autre site.
+  if (typeof valeur !== "string" || !valeur.startsWith("/") || valeur.startsWith("//") || /[\\\u0000-\u001f]/.test(valeur)) {
     return "/compte";
   }
   return valeur;

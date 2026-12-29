@@ -35,6 +35,7 @@ test("le retour après connexion refuse les adresses externes", () => {
   assert.equal(cheminDeRetour("//exemple.com"), "/compte");
   assert.equal(cheminDeRetour("https://exemple.com"), "/compte");
   assert.equal(cheminDeRetour("/\\exemple.com"), "/compte");
+  assert.equal(cheminDeRetour("/\t/exemple.com"), "/compte");
   assert.equal(cheminDeRetour(null), "/compte");
 });
 

@@ -64,7 +64,7 @@ export const PROCEDURES: Procedure[] = [
       "Dans Cotisations, créez les cotisations manquantes de la saison.",
       "Demandez au membre de créer son compte avec le même e-mail.",
     ],
-    attention: "Si l'e-mail du compte diffère, le membre envoie une demande d'adhésion et l'accueil relie son compte à sa fiche.",
+    attention: "Si l'e-mail du compte diffère, ou s'il est partagé par plusieurs fiches (couple, famille), le membre envoie une demande d'adhésion et l'accueil relie son compte à sa fiche.",
     page: { chemin: "membres", libelle: "Ouvrir les membres" },
   },
   {
@@ -215,12 +215,27 @@ export const REGLES: Regle[] = [
   { ref: "R29", domaine: "Départs", date: "2026-12-29", statut: "à confirmer",
     regle: "Remplace R06. Les membres voient les autres joueurs sous la forme « Prénom N. », l'équipe voit les noms complets, et les visiteurs voient seulement les places prises.",
     pourquoi: "Tout le monde peut créer un compte : les noms des membres ne doivent pas être publics." },
+  { ref: "R30", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
+    regle: "Un compte n'est relié tout seul à une fiche du club qu'après confirmation de l'e-mail, et seulement si une seule fiche sans compte porte cet e-mail et n'a aucun rôle. Sinon, l'accueil relie le compte depuis la demande d'adhésion.",
+    pourquoi: "Personne ne doit pouvoir prendre la fiche d'un autre en tapant son adresse." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.8", date: "2026-12-29", titre: "Création de compte plus sûre et plus simple",
+    nouveautes: [
+      "Après l'inscription, un écran rappelle l'adresse à vérifier et permet de renvoyer le lien.",
+      "Après l'inscription ou la connexion, le joueur revient à la page qu'il demandait, avec le club et le jour choisis.",
+    ],
+    corrections: [
+      "Une erreur à l'inscription ne vide plus le formulaire, et son message est en français.",
+      "Une fiche de membre n'est reliée à un compte qu'après confirmation de l'e-mail.",
+      "Seules les opérations prévues dans l'appli peuvent modifier une fiche de joueur.",
+    ],
+  },
   {
     numero: "1.7", date: "2026-12-29", titre: "Réservation ouverte aux visiteurs",
     nouveautes: [

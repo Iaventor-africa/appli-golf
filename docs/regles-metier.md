@@ -83,6 +83,10 @@ Joueur, accueil, secrétariat sportif, comité, administrateur de club, administ
 - L'administrateur du club donne et retire les rôles dans Réglages, à partir de l'e-mail du compte ; chaque changement est au journal (Ol, 29 déc. 2026).
 - Il ne peut pas retirer son propre rôle d'administrateur, et un club garde toujours au moins un administrateur.
 
+## Comptes
+- Un compte n'est relié à une fiche existante qu'après confirmation de l'e-mail, si une seule fiche sans compte porte cet e-mail et n'a aucun rôle. Sinon (couple, famille), une fiche neuve est créée et l'accueil relie le compte depuis la demande d'adhésion.
+- La table `joueurs` ne s'écrit que par les fonctions de la base, jamais directement.
+
 ## Mots de passe
 - Oublié : lien envoyé par e-mail. Changement depuis « Mon golf » : l'ancien mot de passe est demandé. Les autres appareils sont déconnectés.
 - Un compte à simple identifiant n'a pas d'e-mail : seul l'administrateur de l'appli peut changer son mot de passe, dans Supabase.
