@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compteSansEmail, refusNouveauMotDePasse, vientDUnLienEmail } from "./mot-de-passe.ts";
+import { attenteAvantNouvelEmail, compteSansEmail, refusCreationCompte, refusNouveauMotDePasse, vientDUnLienEmail } from "./mot-de-passe.ts";
 import { grouperEquipe, lireRole } from "./roles.ts";
 
 test("le nouveau mot de passe fait 8 caractères et est confirmé", () => {
@@ -32,4 +32,17 @@ test("un rôle inconnu est refusé", () => {
 test("une personne à deux rôles n'apparaît qu'une fois dans l'équipe", () => {
   const p = { joueur_id: "a", prenom: "Awa", nom: "Essai", compte: null };
   assert.deepEqual(grouperEquipe([{ ...p, role: "accueil" }, { ...p, role: "admin" }]), [{ ...p, roles: ["accueil", "admin"] }]);
+});
+
+test("un second envoi trop rapide n'est pas une erreur : l'e-mail est déjà parti", () => {
+  const code = "over_email_send_rate_limit";
+  assert.equal(attenteAvantNouvelEmail(code, "For security purposes, you can only request this after 4 seconds."), 4);
+  assert.equal(attenteAvantNouvelEmail(code, "email rate limit exceeded"), null);
+  assert.equal(attenteAvantNouvelEmail("over_request_rate_limit", "Request rate limit reached"), null);
+});
+
+test("un refus de création de compte s'explique en français", () => {
+  assert.match(refusCreationCompte("over_email_send_rate_limit"), /pas encore créé/);
+  assert.match(refusCreationCompte("user_already_exists"), /existe déjà/);
+  assert.match(refusCreationCompte(undefined), /a échoué/);
 });
