@@ -31,6 +31,15 @@ Base de développement : projet Supabase `hyljivsbjfimtvqguvtl` (organisation Ap
 - Comptes à identifiant : créés dans Supabase (Authentication, Add user) avec l'adresse `identifiant@appligolf.test` ;
   on se connecte ensuite en tapant seulement l'identifiant. Mots de passe hors du dépôt. À supprimer avant les vraies données.
 
+## E-mails de connexion
+
+Sans serveur d'envoi à soi, Supabase n'écrit qu'aux membres de l'organisation Supabase. À faire avant d'ouvrir aux joueurs :
+
+1. Authentication, Emails, SMTP Settings : brancher un service d'envoi.
+2. Authentication, Emails, Templates : remplacer le lien, pour qu'il marche aussi depuis l'appli installée sur le téléphone.
+   - « Confirm signup » : `{{ .SiteURL }}/auth/confirmer?token_hash={{ .TokenHash }}&type=email`
+   - « Reset password » : `{{ .SiteURL }}/auth/confirmer?token_hash={{ .TokenHash }}&type=recovery`
+
 ## Test de cloisonnement
 
 Coller `supabase/tests/cloisonnement.sql` dans l'éditeur SQL et l'exécuter. Il crée deux comptes fictifs, un par club,
@@ -42,6 +51,8 @@ vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'aff
 | Page | Accès |
 | --- | --- |
 | `/connexion` | Connexion et création de compte |
+| `/mot-de-passe-oublie` | Tout le monde : demande d'un lien par e-mail |
+| `/compte/mot-de-passe` | Compte connecté : changer son mot de passe |
 | `/compte` | Compte connecté : clubs, adhésions, rôles |
 | `/club/[clubId]` | Tout rôle du personnel dans ce club |
 | `/club/[clubId]/membres` | Tout rôle du personnel : liste et recherche des membres |

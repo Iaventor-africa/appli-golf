@@ -1,9 +1,10 @@
-import { exigerRole } from "@/lib/auth";
+import { exigerRole, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { LIBELLES_ROLES, type RolePersonnel } from "@/lib/roles";
+import { DESCRIPTIONS_ROLES, LIBELLES_ROLES, grouperEquipe, libelleCompte, type LigneEquipe, type RolePersonnel } from "@/lib/roles";
 import { LIBELLES_NATURES, lireSaison, type NatureSomme } from "@/lib/cotisations";
 import { LIBELLES_RUBRIQUES, type RubriqueTarif } from "@/lib/tarifs-jeu";
 import { copierFormules, copierTarifsJeu, enregistrerFormules, enregistrerTarifsJeu } from "../actions";
+import { attribuerRole, retirerRole } from "../actions-equipe";
 import { enregistrerReglagesDeparts } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
@@ -15,18 +16,21 @@ export default function AdministrationClub({ params, searchParams }: PageProps<"
 
 async function ContenuAdministration({ params, searchParams }: PageProps<"/club/[clubId]/admin">) {
   const { clubId } = await params;
-  await exigerRole(clubId, ["admin"]);
+  const { utilisateur } = await exigerRole(clubId, ["admin"]);
   const saison = lireSaison((await searchParams).saison);
   const supabase = await createClient();
-  const [{ data: club }, { data: personnel }, { data: tarifs }, { data: tarifsJeu }] = await Promise.all([
+  const [moi, { data: club }, { data: lignesEquipe, error: erreurEquipe }, { data: tarifs }, { data: tarifsJeu }] = await Promise.all([
+    lireMaFiche(utilisateur),
     supabase.from("clubs").select("nom, intervalle_departs_min, joueurs_max_par_depart, reservation_jours_avance, heure_premier_depart, heure_dernier_depart, annulation_minutes_avant, departs_trou_10, heure_dernier_depart_18")
       .eq("id", clubId).maybeSingle(),
-    supabase.from("roles").select("role, joueurs(prenom, nom)").eq("club_id", clubId),
+    supabase.rpc("lister_equipe", { club: clubId }),
     supabase.from("formules_cotisation").select("id, nature, libelle, montant")
       .eq("club_id", clubId).eq("saison", saison).order("nature").order("ordre"),
     supabase.from("tarifs_jeu").select("id, rubrique, libelle, montant")
       .eq("club_id", clubId).eq("saison", saison).order("rubrique").order("ordre"),
   ]);
+  if (erreurEquipe) throw new Error(`Lecture de l'équipe impossible : ${erreurEquipe.message}`);
+  const equipe = grouperEquipe((lignesEquipe ?? []) as LigneEquipe[]);
   type Ligne = { id: string; nature: NatureSomme; libelle: string; montant: number | "" };
   const lignes: Ligne[] = [
     ...((tarifs ?? []) as Ligne[]),
@@ -143,19 +147,47 @@ async function ContenuAdministration({ params, searchParams }: PageProps<"/club/
         </Formulaire>
       </section>
 
-      <section className="carte flex flex-col gap-4">
-        <h2 className="text-xl text-marque">Personnel</h2>
+      <section id="equipe" className="carte flex flex-col gap-4">
+        <h2 className="text-xl text-marque">Équipe et rôles</h2>
         <ul className="flex flex-col divide-y divide-trait">
-          {(personnel ?? []).map((p, i) => {
-            const j = p.joueurs as unknown as { prenom: string; nom: string } | null;
-            return (
-              <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="font-semibold">{j ? `${j.prenom} ${j.nom}` : "?"}</span>
-                <Pastille ton="accent">{LIBELLES_ROLES[p.role as RolePersonnel]}</Pastille>
-              </li>
-            );
-          })}
+          {equipe.map((p) => (
+            <li key={p.joueur_id} className="flex flex-col gap-2 py-3">
+              <p><span className="font-semibold">{p.prenom} {p.nom}</span>{" "}
+                <span className="text-sm break-all text-encre-2">{libelleCompte(p.compte) ?? "sans compte"}</span></p>
+              {p.roles.map((role) => (
+                <div key={role} className="flex flex-wrap items-center justify-between gap-2">
+                  <Pastille ton="accent">{LIBELLES_ROLES[role]}</Pastille>
+                  {role === "admin" && p.joueur_id === moi?.id ? <span className="text-sm text-encre-2">C&apos;est vous</span> : (
+                    <FormDepart action={retirerRole} libelle="Retirer" style="danger" className="flex flex-wrap justify-end gap-2">
+                      <input type="hidden" name="club_id" value={clubId} />
+                      <input type="hidden" name="joueur_id" value={p.joueur_id} />
+                      <input type="hidden" name="role" value={role} />
+                    </FormDepart>
+                  )}
+                </div>
+              ))}
+            </li>
+          ))}
         </ul>
+        <h3 className="text-lg">Donner un rôle</h3>
+        <p className="text-sm text-encre-2">
+          La personne crée d&apos;abord son compte, puis vous indiquez ici l&apos;e-mail avec lequel elle se connecte.
+        </p>
+        <Formulaire action={attribuerRole} libelle="Donner ce rôle">
+          <input type="hidden" name="club_id" value={clubId} />
+          <label className="etiquette">E-mail ou identifiant du compte
+            <input name="compte" type="text" inputMode="email" autoCapitalize="none" autoComplete="off" required className="champ" />
+          </label>
+          <fieldset className="flex flex-col gap-1">
+            <legend className="mb-1 font-semibold">Rôle</legend>
+            {(Object.keys(LIBELLES_ROLES) as RolePersonnel[]).map((role) => (
+              <label key={role} className="flex min-h-11 items-center gap-3">
+                <input type="radio" name="role" value={role} required className="size-5 shrink-0 accent-marque" />
+                <span><strong>{LIBELLES_ROLES[role]}</strong> <span className="text-sm text-encre-2">: {DESCRIPTIONS_ROLES[role]}</span></span>
+              </label>
+            ))}
+          </fieldset>
+        </Formulaire>
       </section>
     </>
   );

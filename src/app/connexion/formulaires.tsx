@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { creerCompte, seConnecter, type EtatFormulaire } from "./actions";
 
@@ -42,6 +43,7 @@ export function Formulaires({ retour, modeInitial }: { retour: string; modeIniti
           <button type="submit" disabled={connexionEnCours} className={bouton}>
             {connexionEnCours ? "Connexion…" : "Se connecter"}
           </button>
+          <Link href="/mot-de-passe-oublie" className="lien self-center">Mot de passe oublié ?</Link>
         </form>
       ) : (
         <form action={actionInscription} className="flex flex-col gap-4">

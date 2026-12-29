@@ -15,6 +15,8 @@
 - [x] Créer le projet Supabase et appliquer `0001_socle.sql`, `seed.sql` et `0002_creation_joueur.sql`
 - [x] Connexion et création de compte par e-mail (téléphone : plus tard, demande un fournisseur SMS)
 - [x] Protection des pages du personnel selon le rôle
+- [x] Mot de passe oublié ou à changer, attribution des rôles par l'administrateur du club (`0012_attribution_roles.sql`)
+- [ ] Service d'envoi d'e-mails branché dans Supabase (voir README) : sans lui, seuls les membres de l'organisation Supabase reçoivent les liens
 - [x] Test de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement (`supabase/tests/cloisonnement.sql`, passé le 21 déc. 2026)
 - [ ] Déploiement Vercel avec un environnement de test séparé
 

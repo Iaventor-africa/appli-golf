@@ -29,6 +29,16 @@ export default function PageConnexion({ searchParams }: PageProps<"/connexion">)
 }
 
 async function ContenuConnexion({ searchParams }: Pick<PageProps<"/connexion">, "searchParams">) {
-  const { retour, mode } = await searchParams;
-  return <Formulaires retour={cheminDeRetour(retour)} modeInitial={mode === "inscription" ? "inscription" : "connexion"} />;
+  const { retour, mode, lien } = await searchParams;
+  return (
+    <>
+      {lien === "invalide" ? (
+        <p role="alert" className="message message-refus">
+          Ce lien a expiré, a déjà servi ou a été ouvert dans un autre navigateur. Essayez de vous connecter ; sinon,
+          demandez un nouveau lien avec « Mot de passe oublié ? ».
+        </p>
+      ) : null}
+      <Formulaires retour={cheminDeRetour(retour)} modeInitial={mode === "inscription" ? "inscription" : "connexion"} />
+    </>
+  );
 }

@@ -14,6 +14,20 @@ export const LIBELLES_ROLES: Record<RolePersonnel, string> = {
   admin: "Administrateur du club",
 };
 
+/** Ce que chaque rôle permet, pour aider l'administrateur à choisir. */
+export const DESCRIPTIONS_ROLES: Record<RolePersonnel, string> = {
+  accueil: "membres, cotisations, paiements et feuille de départs",
+  starter: "feuille de départs seulement, et consulte les membres",
+  sportif: "compétitions, tirage et validation des cartes",
+  comite: "consulte tout, cotisations comprises, sans modifier",
+  admin: "tout, y compris les réglages, les tarifs et les rôles",
+};
+
+/** Un rôle reçu d'un formulaire, ou null s'il n'existe pas. */
+export function lireRole(valeur: unknown): RolePersonnel | null {
+  return typeof valeur === "string" && Object.hasOwn(LIBELLES_ROLES, valeur) ? (valeur as RolePersonnel) : null;
+}
+
 /** Vrai si la personne a au moins un des rôles admis dans ce club (n'importe quel rôle si la liste est vide). */
 export function aRoleDansClub(roles: RoleDansClub[], clubId: string, admis: RolePersonnel[] = []): boolean {
   return roles.some((r) => r.club_id === clubId && (admis.length === 0 || admis.includes(r.role)));
@@ -48,4 +62,17 @@ export function libelleCompte(email: string | null): string | null {
   if (!email) return null;
   const suffixe = `@${DOMAINE_IDENTIFIANTS}`;
   return email.endsWith(suffixe) ? email.slice(0, -suffixe.length) : email;
+}
+
+export type LigneEquipe = { joueur_id: string; prenom: string; nom: string; compte: string | null; role: RolePersonnel };
+
+/** Une entrée par personne, avec tous ses rôles dans le club, dans l'ordre reçu. */
+export function grouperEquipe(lignes: LigneEquipe[]): (Omit<LigneEquipe, "role"> & { roles: RolePersonnel[] })[] {
+  const parPersonne = new Map<string, Omit<LigneEquipe, "role"> & { roles: RolePersonnel[] }>();
+  for (const { role, ...personne } of lignes) {
+    const connue = parPersonne.get(personne.joueur_id);
+    if (connue) connue.roles.push(role);
+    else parPersonne.set(personne.joueur_id, { ...personne, roles: [role] });
+  }
+  return [...parPersonne.values()];
 }
