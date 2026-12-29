@@ -222,6 +222,16 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
+    numero: "1.9", date: "2026-12-29", titre: "Création de compte plus claire",
+    nouveautes: [
+      "Une fois le compte créé, un écran demande au joueur d'aller voir ses e-mails et d'activer son compte.",
+    ],
+    corrections: [
+      "Un second envoi trop rapide n'affiche plus une erreur en anglais : le joueur apprend que son e-mail est déjà parti.",
+      "Le formulaire garde ce qui a été saisi quand l'envoi est refusé.",
+    ],
+  },
+  {
     numero: "1.7", date: "2026-12-29", titre: "Réservation ouverte aux visiteurs",
     nouveautes: [
       "Un non-membre crée son compte et réserve un départ en visiteur ; il voit le green fee à régler.",
