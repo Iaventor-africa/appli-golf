@@ -41,7 +41,15 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["visiteur"],
-        reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail. Le mot de passe oublié ne se change pas encore en ligne : adressez-vous au club.",
+        reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail. Sinon, choisissez un nouveau mot de passe avec « Mot de passe oublié ? ».",
+      },
+      {
+        question: "J'ai oublié mon mot de passe. Que faire ?", pour: ["visiteur"],
+        reponse: "Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail. Ouvrez le lien reçu, puis choisissez un nouveau mot de passe. Si rien n'arrive, regardez dans les courriers indésirables, puis adressez-vous à l'accueil. Si vous vous connectez avec un simple identifiant, demandez à l'administrateur de l'appli.",
+      },
+      {
+        question: "Comment changer mon mot de passe ?", pour: ["sansClub", "membre", ...PERSONNEL],
+        reponse: "En bas de Mon golf, touchez « Changer mon mot de passe ». L'ancien vous est demandé. Vos autres appareils devront ensuite se reconnecter.",
       },
       {
         question: "L'appli est-elle payante ?", pour: ["visiteur", "sansClub", "membre"],
@@ -283,7 +291,7 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Comment donner un rôle à une personne de l'équipe ?", pour: ["admin"],
-        reponse: "Cela ne se fait pas encore dans l'appli. Transmettez à l'administrateur de l'appli le nom de la personne et le rôle voulu. La liste de l'équipe est visible dans Réglages.",
+        reponse: "La personne crée d'abord son compte. Dans Réglages, partie « Équipe et rôles », indiquez l'e-mail ou l'identifiant de son compte, choisissez le rôle, puis touchez « Donner ce rôle ». « Retirer » enlève un rôle ; vous ne pouvez pas enlever votre propre rôle d'administrateur.",
       },
       {
         question: "Où trouver les procédures et les nouveautés ?", pour: ["admin"],

@@ -15,7 +15,7 @@ export const PROCEDURES: Procedure[] = [
       "Saisissez les tarifs de la saison : cotisations, droits d'entrée, puis tarifs de jeu (green fees, practice, caddies).",
       "Saisissez le parcours : par et ordre de difficulté de chaque trou, d'après la carte de score.",
       "Ajoutez les membres, titulaires d'abord, avec leur e-mail et leur formule.",
-      "Contrôlez dans Réglages que chaque personne de l'équipe a le bon rôle.",
+      "Dans Réglages, partie « Équipe et rôles », donnez son rôle à chaque personne de l'équipe.",
     ],
     page: { chemin: "admin", libelle: "Ouvrir les réglages" },
   },
@@ -104,11 +104,12 @@ export const PROCEDURES: Procedure[] = [
     id: "equipe", titre: "Donner ou retirer un rôle", quand: "À l'arrivée ou au départ d'une personne de l'équipe.",
     etapes: [
       "La personne crée son compte, avec un e-mail qui lui est propre.",
-      "Transmettez son nom et le rôle voulu à l'administrateur de l'appli, qui l'attribue.",
-      "Contrôlez la liste de l'équipe dans Réglages.",
+      "Dans Réglages, partie « Équipe et rôles », indiquez l'e-mail ou l'identifiant de son compte.",
+      "Choisissez le rôle, puis touchez « Donner ce rôle ».",
+      "Au départ de la personne, touchez « Retirer » à côté de son rôle.",
     ],
-    attention: "L'attribution des rôles ne se fait pas encore dans l'appli.",
-    page: { chemin: "admin", libelle: "Voir l'équipe" },
+    attention: "Vous ne pouvez pas retirer votre propre rôle d'administrateur. Chaque changement est conservé avec son auteur et sa date.",
+    page: { chemin: "admin", libelle: "Ouvrir l'équipe et les rôles" },
   },
 ];
 
@@ -120,7 +121,7 @@ export const DROITS: { action: string; accueil: Droit; starter: Droit; sportif: 
   { action: "Cotisations et paiements", accueil: "oui", starter: "non", sportif: "non", comite: "voir", admin: "oui" },
   { action: "Inscrits et droits de jeu", accueil: "oui", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
   { action: "Création, tirage, cartes", accueil: "voir", starter: "voir", sportif: "oui", comite: "voir", admin: "oui" },
-  { action: "Réglages, tarifs, parcours", accueil: "non", starter: "non", sportif: "non", comite: "non", admin: "oui" },
+  { action: "Réglages, tarifs, parcours, rôles", accueil: "non", starter: "non", sportif: "non", comite: "non", admin: "oui" },
   { action: "Guide de l'administrateur", accueil: "non", starter: "non", sportif: "non", comite: "non", admin: "oui" },
 ];
 export type Droit = "oui" | "voir" | "non";
@@ -185,6 +186,10 @@ export const REGLES: Regle[] = [
     regle: "Refuser une demande exige un motif, montré au joueur et conservé. Le joueur peut refaire une demande." },
   { ref: "R22", domaine: "Tarifs de jeu", date: "2026-12-29", statut: "en vigueur",
     regle: "La page Tarifs montre à tout compte connecté les green fees, le practice et les caddies, et eux seuls. Elle affiche les prix sans encaisser. Tant que la saison en cours n'est pas saisie, elle montre la dernière connue et le signale." },
+  { ref: "R23", domaine: "Droits", date: "2026-12-29", statut: "en vigueur",
+    regle: "L'administrateur du club donne et retire les rôles, à partir de l'e-mail ou de l'identifiant du compte. Il ne peut pas retirer son propre rôle d'administrateur, et le club en garde toujours au moins un. Chaque changement est conservé." },
+  { ref: "R24", domaine: "Mots de passe", date: "2026-12-29", statut: "en vigueur",
+    regle: "Un mot de passe oublié se remplace par un lien reçu par e-mail. Un compte à simple identifiant n'a pas d'e-mail : seul l'administrateur de l'appli change son mot de passe." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
@@ -192,10 +197,18 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
-    numero: "1.5", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
+    numero: "1.6", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
     nouveautes: [
       "Page Aide : des questions et réponses adaptées au rôle et aux droits de chaque compte.",
       "Guide de l'administrateur : procédures, droits par rôle, règles de gestion et versions.",
+    ],
+  },
+  {
+    numero: "1.5", date: "2026-12-29", titre: "Mots de passe et rôles",
+    nouveautes: [
+      "Mot de passe oublié : un lien par e-mail permet d'en choisir un nouveau.",
+      "Changement de mot de passe depuis Mon golf.",
+      "L'administrateur du club donne et retire les rôles dans Réglages.",
     ],
   },
   {
@@ -248,6 +261,7 @@ export const VERSIONS: Version[] = [
 
 /** Ce qui est prévu, sans date promise. */
 export const A_VENIR: string[] = [
+  "Envoi des e-mails aux joueurs : confirmation du compte et mot de passe oublié. En attendant, ces liens n'arrivent pas.",
   "Calcul automatique de l'index à partir des cartes validées.",
   "Import des membres depuis un fichier Excel.",
   "Reçus et totaux de caisse.",
