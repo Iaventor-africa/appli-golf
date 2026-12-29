@@ -6,7 +6,7 @@ import { Embleme } from "./composants/cadre";
 import { Icone, type NomIcone } from "./composants/icones";
 
 const USAGES: { icone: NomIcone; titre: string; texte: string }[] = [
-  { icone: "drapeau", titre: "Réserver un départ", texte: "Choisissez le jour, l'heure et le trou, puis ajoutez vos invités." },
+  { icone: "drapeau", titre: "Réserver un départ", texte: "Choisissez le jour, l'heure et le trou, puis ajoutez vos invités. Pas membre ? Réservez en visiteur." },
   { icone: "compte", titre: "Suivre son golf", texte: "Vos prochains départs, votre adhésion et votre index au même endroit." },
   { icone: "membres", titre: "Gérer le club", texte: "Feuille de départs, membres et cotisations pour l'équipe du club." },
 ];

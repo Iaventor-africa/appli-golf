@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { formaterFCFA } from "@/lib/cotisations";
 import { rolesDansClub } from "@/lib/roles";
 import {
-  ajouterJours, aujourdhui, genererCreneaux, grouperParCreneau, libelleJour, lireJour, motifBlocage, trousDepart, limite18Trous,
+  ajouterJours, aujourdhui, genererCreneaux, greenFeesARegler, grouperParCreneau, libelleJour, lireJour, motifBlocage, trousDepart, limite18Trous,
   type Blocage, type LigneFeuille,
 } from "@/lib/departs";
-import { ajouterAuDepart, annulerReservation, marquerAbsents, pointerDepart } from "@/app/actions-departs";
+import { ajouterAuDepart, annulerReservation, marquerAbsents, noterGreenFee, pointerDepart } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
 import { Icone } from "@/app/composants/icones";
@@ -26,6 +27,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const jour = lireJour(sp.jour, jourCourant);
   const occupesSeuls = sp.vue === "occupes";
   const gere = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "starter" || r === "admin");
+  const encaisse = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "admin");
 
   const supabase = await createClient();
   const [{ data: club }, { data: lignes, error }, { data: blocages }, { data: membres }] = await Promise.all([
@@ -55,6 +57,8 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
   const arrives = (lignes ?? []).filter((l: LigneFeuille) => l.statut === "arrivee").length;
   const restants = (lignes ?? []).filter((l: LigneFeuille) => l.statut === "reservee").length;
 
+  const aRegler = greenFeesARegler((lignes ?? []) as LigneFeuille[]);
+
   const lien = (j: string) => `?jour=${j}${occupesSeuls ? "&vue=occupes" : ""}`;
 
   return (
@@ -77,6 +81,7 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
         { libelle: "joueurs inscrits", valeur: total },
         { libelle: "arrivés", valeur: arrives },
         { libelle: "attendus", valeur: restants },
+        ...(aRegler > 0 ? [{ libelle: "green fees à régler", valeur: formaterFCFA(aRegler) }] : []),
       ]} />
 
       <nav aria-label="Affichage" className="grid grid-cols-2 gap-1 rounded-xl bg-marque-pale p-1 sm:w-96">
@@ -120,6 +125,8 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
                         <span className={`min-w-32 flex-1 font-semibold ${j.statut === "absente" ? "text-refus line-through" : ""}`}>{j.nom}</span>
                         {j.nb_trous === 9 ? <span className="text-sm font-semibold text-accent">9 trous</span> : null}
                         <Pastille ton={TONS_STATUTS[j.statut]}>{LIBELLES_STATUTS[j.statut]}</Pastille>
+                        {j.visiteur ? <Pastille ton="accent">Visiteur</Pastille> : null}
+                        {j.green_fee_du ? <GreenFee ligne={j} encaisse={encaisse} /> : null}
                         {gere ? (
                           <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto [&_.bouton]:px-3">
                             <FormDepart key={j.statut} action={pointerDepart} libelle={j.statut === "arrivee" ? "Annuler l'arrivée" : "Pointer l'arrivée"}
@@ -177,5 +184,32 @@ async function Contenu({ params, searchParams }: PageProps<"/club/[clubId]/depar
         })}
       </ol>
     </>
+  );
+}
+
+/** Ce que doit un visiteur ou un invité ; l'accueil et l'administrateur notent la somme reçue. */
+function GreenFee({ ligne: j, encaisse }: { ligne: LigneFeuille; encaisse: boolean }) {
+  const montant = formaterFCFA(j.green_fee_du ?? 0);
+  const etat = <Pastille ton={j.green_fee_paye ? "ok" : "alerte"}>Green fee {montant} {j.green_fee_paye ? "payé" : "à régler"}</Pastille>;
+  if (!encaisse) return etat;
+  return (
+    <details key={String(j.green_fee_paye)} className="open:w-full">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
+        {etat}<Icone nom="droite" className="size-4 text-encre-2" />
+      </summary>
+      <div className="flex flex-col gap-3 pb-2">
+        {j.green_fee_paye ? null : (
+          <FormDepart action={noterGreenFee} libelle={`${montant} reçus`} className="flex flex-wrap gap-2">
+            <input type="hidden" name="reservation_id" value={j.reservation_id} />
+            <input type="hidden" name="etat" value="paye" />
+          </FormDepart>
+        )}
+        <FormDepart action={noterGreenFee} libelle={j.green_fee_paye ? "Remettre à régler" : "Ne doit rien"} style="discret" className="flex flex-wrap gap-2 sm:max-w-md sm:flex-nowrap [&_.bouton]:shrink-0">
+          <input type="hidden" name="reservation_id" value={j.reservation_id} />
+          <input type="hidden" name="etat" value={j.green_fee_paye ? "a_regler" : "non_du"} />
+          <input name="motif" required placeholder={j.green_fee_paye ? "Motif de la correction" : "Motif, ex. : déjà membre"} aria-label="Motif" className="champ" />
+        </FormDepart>
+      </div>
+    </details>
   );
 }

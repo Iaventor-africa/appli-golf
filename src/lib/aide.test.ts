@@ -52,3 +52,10 @@ test("le guide : références uniques, versions de la plus récente à la plus a
   assert.deepEqual(dates, [...dates].sort().reverse());
   for (const p of PROCEDURES) if (p.page) assert.ok(existsSync(`src/app/club/[clubId]/${p.page.chemin}/page.tsx`), p.page.chemin);
 });
+
+test("un visiteur sait qu'il peut réserver et ce qu'il paie, sans les questions de cotisation", () => {
+  const vues = questions(profil({}));
+  assert.ok(vues.includes("Comment réserver un départ ?"));
+  assert.ok(vues.includes("Combien vais-je payer, et où ?"));
+  assert.ok(!vues.includes("Où voir ce que je dois et ce que j'ai payé ?"));
+});

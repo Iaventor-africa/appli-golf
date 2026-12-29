@@ -111,7 +111,16 @@ export function parcoursPossibles(heure: string, limite18: string): (9 | 18)[] {
 export type LigneFeuille = {
   reservation_id: string; heure: string; trou_depart: number; nb_trous: number; joueur_id: string | null; nom: string;
   statut: "reservee" | "arrivee" | "absente" | "annulee"; invite: boolean; reserve_par_moi: boolean; est_moi: boolean;
+  /** Compte sans adhésion au club. */
+  visiteur: boolean;
+  /** Somme due en FCFA ; null si rien n'est dû, ou si la personne connectée n'a pas à le voir. */
+  green_fee_du: number | null; green_fee_paye: boolean;
 };
+
+/** Green fees encore à encaisser sur la feuille ; un joueur absent n'est pas compté. */
+export function greenFeesARegler(lignes: Pick<LigneFeuille, "statut" | "green_fee_du" | "green_fee_paye">[]): number {
+  return lignes.reduce((s, l) => s + (l.green_fee_paye || l.statut === "absente" ? 0 : l.green_fee_du ?? 0), 0);
+}
 
 /** Regroupe les réservations par créneau, en gardant tous les créneaux de la journée. */
 export function grouperParCreneau(creneaux: string[], lignes: LigneFeuille[]): Map<string, LigneFeuille[]> {
