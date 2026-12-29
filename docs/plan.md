@@ -34,5 +34,13 @@
 - [x] Départ du trou 1 ou du trou 10, annulation par le joueur jusqu'à 1 h avant (`0009_departs_trou_10_annulation.sql`)
 - [x] Choix 9 ou 18 trous, départs jusqu'à 17 h à Yaoundé (`0010_departs_9_18_trous.sql`)
 - [ ] Règles de réservation confirmées par les clubs (10 min, 4 joueurs, 7 jours : hypothèses gardées par Ol)
-- Compétitions (lot 3) : mises de côté à la demande d'Ol le 23 déc. 2026, travail conservé sur la branche `lot3-competitions`. La migration `0008_competitions.sql` est déjà appliquée (tables vides, sans écran).
 - [ ] Une journée réelle tenue dans l'application
+
+## Avancement du lot 3 (compétitions, relancé par Ol le 28 déc. 2026)
+
+- [x] Parcours saisi par l'administrateur (par et difficulté de chaque trou)
+- [x] Création, inscriptions en ligne, tirage par index ou au hasard, publication (créneaux bloqués sur la feuille de départs) (`0008_competitions.sql`)
+- [x] Carte de score numérique sur téléphone : un trou à la fois pour toute la partie, contresignature par un joueur de la partie, validation ou renvoi motivé par le secrétariat
+- [x] Classements brut et net en direct, départage sur les derniers trous
+- [ ] Carte du parcours de Yaoundé (pars et difficultés) à saisir
+- [ ] Scramble à 2

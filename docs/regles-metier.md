@@ -31,7 +31,8 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 - Formules : Stableford individuel, stroke play net, scramble à 2.
 - Inscription en ligne jusqu'à une date limite ; droit de jeu réglé à l'accueil, sans remboursement.
 - Tirage : parties de 3 ou 4, par ordre d'index ou aléatoire ; ajustement manuel possible avant publication.
-- Score saisi trou par trou par le joueur, contresigné par son marqueur, validé par le secrétariat.
+- Carte de score numérique (Ol, 28 déc. 2026) : saisie sur téléphone trou par trou, par le joueur ou un joueur de sa partie ; contresignée par un autre joueur de la partie, validée par le secrétariat sportif. Toute correction après signature fait tomber la signature ; un renvoi en saisie par le secrétariat exige un motif, tracé au journal.
+- Formules en service : Stableford individuel et stroke play net ; le scramble à 2 viendra ensuite.
 - Classements brut et net ; départage sur les 9, 6, 3 derniers trous puis le dernier.
 
 ## Index club
