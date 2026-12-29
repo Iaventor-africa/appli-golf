@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_RETOUR } from "@/lib/inscription";
-import { cheminDeRetour } from "@/lib/roles";
+import { COOKIE_RETOUR, cheminDeRetour } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 
 // Liens reçus par e-mail : confirmation du compte ou mot de passe oublié. Deux formes acceptées :

@@ -225,15 +225,24 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
-    numero: "1.8", date: "2026-12-29", titre: "Création de compte plus sûre et plus simple",
+    numero: "1.10", date: "2026-12-29", titre: "Comptes plus sûrs, retour à la bonne page",
     nouveautes: [
-      "Après l'inscription, un écran rappelle l'adresse à vérifier et permet de renvoyer le lien.",
       "Après l'inscription ou la connexion, le joueur revient à la page qu'il demandait, avec le club et le jour choisis.",
+      "Un bouton renvoie l'e-mail d'activation, aussi à la connexion d'un compte pas encore activé.",
     ],
     corrections: [
-      "Une erreur à l'inscription ne vide plus le formulaire, et son message est en français.",
       "Une fiche de membre n'est reliée à un compte qu'après confirmation de l'e-mail.",
       "Seules les opérations prévues dans l'appli peuvent modifier une fiche de joueur.",
+    ],
+  },
+  {
+    numero: "1.9", date: "2026-12-29", titre: "Création de compte plus claire",
+    nouveautes: [
+      "Une fois le compte créé, un écran demande au joueur d'aller voir ses e-mails et d'activer son compte.",
+    ],
+    corrections: [
+      "Un second envoi trop rapide n'affiche plus une erreur en anglais : le joueur apprend que son e-mail est déjà parti.",
+      "Le formulaire garde ce qui a été saisi quand l'envoi est refusé.",
     ],
   },
   {

@@ -49,6 +49,9 @@ export function cheminDeRetour(valeur: unknown): string {
   return valeur;
 }
 
+/** Cookie qui garde la page demandée pendant que la personne active son compte par e-mail. */
+export const COOKIE_RETOUR = "retour_inscription";
+
 /** Domaine des comptes créés avec un simple identifiant (ex. « accueilyde ») au lieu d'un e-mail. */
 export const DOMAINE_IDENTIFIANTS = "appligolf.test";
 

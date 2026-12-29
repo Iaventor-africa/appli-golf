@@ -4,63 +4,51 @@ import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { exigerConnexion } from "@/lib/auth";
-import { COOKIE_RETOUR, DUREE_RETOUR_S, messageRefusCompte } from "@/lib/inscription";
-import { LONGUEUR_MIN, compteSansEmail, refusNouveauMotDePasse } from "@/lib/mot-de-passe";
-import { adresseDeConnexion, cheminDeRetour } from "@/lib/roles";
+import { attenteAvantNouvelEmail, compteSansEmail, refusCreationCompte, refusNouveauMotDePasse } from "@/lib/mot-de-passe";
+import { COOKIE_RETOUR, adresseDeConnexion, cheminDeRetour } from "@/lib/roles";
 
 export type EtatFormulaire = { erreur?: string; message?: string };
-
-/** Connexion et inscription : la saisie revient avec la réponse, sauf le mot de passe. */
-export type EtatCompte = EtatFormulaire & {
-  valeurs?: Record<string, string>;
-  /** Adresse à confirmer : l'écran « Vérifiez vos e-mails » remplace le formulaire. */
-  aConfirmer?: string;
-};
+/** « envoyeA » : l'e-mail d'activation est parti. « attente » : il était déjà parti, secondes avant de pouvoir le renvoyer. */
+export type EtatInscription = { erreur?: string; envoyeA?: string; attente?: number };
 
 function texte(formData: FormData, champ: string): string {
   return String(formData.get(champ) ?? "").trim();
 }
 
-/** Garde la page demandée jusqu'à l'ouverture du lien de confirmation, dans le même navigateur. */
+/** Garde la page demandée jusqu'à l'ouverture du lien d'activation, dans le même navigateur. */
 async function retenirRetour(retour: string) {
   (await cookies()).set(COOKIE_RETOUR, retour, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/auth", maxAge: DUREE_RETOUR_S,
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/auth", maxAge: 24 * 3600,
   });
 }
 
-export async function seConnecter(_etat: EtatCompte, formData: FormData): Promise<EtatCompte> {
+/** « envoyeA » : le compte existe mais son adresse n'est pas encore confirmée. */
+export async function seConnecter(_etat: EtatInscription, formData: FormData): Promise<EtatInscription> {
   const saisie = texte(formData, "email");
   const motDePasse = String(formData.get("mot_de_passe") ?? "");
-  const valeurs = { email: saisie };
-  if (!saisie || !motDePasse) return { valeurs, erreur: "Renseignez l'e-mail ou l'identifiant, et le mot de passe." };
+  if (!saisie || !motDePasse) return { erreur: "Renseignez l'e-mail ou l'identifiant, et le mot de passe." };
   const email = adresseDeConnexion(saisie);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
   if (error) {
-    if (error.code === "email_not_confirmed") {
-      await retenirRetour(cheminDeRetour(formData.get("retour")));
-      return { valeurs, aConfirmer: email };
-    }
-    return {
-      valeurs,
-      erreur: error.code === "invalid_credentials" ? "Identifiant ou mot de passe incorrect." : messageRefusCompte(error.code),
-    };
+    if (error.code !== "email_not_confirmed") return { erreur: "Identifiant ou mot de passe incorrect." };
+    await retenirRetour(cheminDeRetour(formData.get("retour")));
+    return { envoyeA: email };
   }
   redirect(cheminDeRetour(formData.get("retour")));
 }
 
-export async function creerCompte(_etat: EtatCompte, formData: FormData): Promise<EtatCompte> {
+export async function creerCompte(_etat: EtatInscription, formData: FormData): Promise<EtatInscription> {
   const prenom = texte(formData, "prenom");
   const nom = texte(formData, "nom");
   const telephone = texte(formData, "telephone");
   const email = texte(formData, "email");
   const motDePasse = String(formData.get("mot_de_passe") ?? "");
   const retour = cheminDeRetour(formData.get("retour"));
-  const valeurs = { prenom, nom, telephone, email };
 
-  if (!prenom || !nom || !email) return { valeurs, erreur: "Prénom, nom et e-mail sont obligatoires." };
-  if (motDePasse.length < LONGUEUR_MIN) return { valeurs, erreur: `Le mot de passe doit faire au moins ${LONGUEUR_MIN} caractères.` };
+  if (!prenom || !nom || !email) return { erreur: "Prénom, nom et e-mail sont obligatoires." };
+  if (motDePasse.length < 8) return { erreur: "Le mot de passe doit faire au moins 8 caractères." };
 
   const origine = (await headers()).get("origin") ?? "";
   const supabase = await createClient();
@@ -73,27 +61,33 @@ export async function creerCompte(_etat: EtatCompte, formData: FormData): Promis
     },
   });
   if (error) {
+    const attente = attenteAvantNouvelEmail(error.code, error.message);
+    if (attente !== null) {
+      await retenirRetour(retour);
+      return { envoyeA: email, attente };
+    }
     console.error("Création de compte refusée :", error.code, error.message);
-    return { valeurs, erreur: messageRefusCompte(error.code) };
+    return { erreur: refusCreationCompte(error.code) };
   }
   if (data.session) redirect(retour);
-  // Supabase répond de la même façon si l'adresse a déjà un compte : l'écran suivant couvre les deux cas.
   await retenirRetour(retour);
-  return { valeurs, aConfirmer: email };
+  return { envoyeA: email };
 }
 
-/** Renvoie le lien de confirmation. La réponse ne dit pas si un compte existe avec cette adresse. */
-export async function renvoyerConfirmation(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+/** Renvoie l'e-mail d'activation. La réponse ne dit pas si un compte existe avec cette adresse. */
+export async function renvoyerActivation(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
   const email = texte(formData, "email");
   if (!email) return { erreur: "Indiquez votre e-mail." };
   const origine = (await headers()).get("origin") ?? "";
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${origine}/auth/confirmer` } });
   if (error) {
-    console.error("Renvoi du lien de confirmation refusé :", error.code, error.message);
-    return { erreur: messageRefusCompte(error.code) };
+    const attente = attenteAvantNouvelEmail(error.code, error.message);
+    if (attente !== null) return { erreur: `Un e-mail vient déjà de partir. Réessayez dans ${attente} s.` };
+    console.error("Renvoi de l'e-mail d'activation refusé :", error.code, error.message);
+    return { erreur: "L'e-mail n'a pas pu être envoyé. Réessayez un peu plus tard, ou adressez-vous à l'accueil de votre club." };
   }
-  return { message: "Si cette adresse attend une confirmation, un nouveau lien vient de partir." };
+  return { message: "Si cette adresse attend une activation, un nouvel e-mail vient de partir." };
 }
 
 /** Envoie le lien de réinitialisation. La réponse ne dit pas si un compte existe avec cette adresse. */

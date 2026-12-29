@@ -37,11 +37,15 @@ export const THEMES: Theme[] = [
     questions: [
       {
         question: "Comment créer mon compte ?", pour: ["anonyme"],
-        reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Ouvrez ensuite le lien reçu par e-mail pour activer le compte. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est alors retrouvée toute seule. Si vous partagez cet e-mail avec un proche, demandez plutôt votre adhésion depuis Mon golf : l'accueil reliera votre fiche.",
+        reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est retrouvée toute seule. Ouvrez ensuite le lien reçu par e-mail : il active votre compte. Si vous partagez votre e-mail avec un proche, demandez plutôt votre adhésion depuis Mon golf : l'accueil reliera votre fiche.",
+      },
+      {
+        question: "Je n'ai pas reçu l'e-mail d'activation. Que faire ?", pour: ["anonyme"],
+        reponse: "Regardez d'abord dans les courriers indésirables. Sinon, attendez une minute, puis touchez « Renvoyer l'e-mail ». Vous avez fermé la page ? Connectez-vous avec votre adresse et votre mot de passe : le même bouton s'affiche. Si rien n'arrive, adressez-vous à l'accueil de votre club.",
       },
       {
         question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["anonyme"],
-        reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail ; l'écran « Vérifiez vos e-mails » permet de le renvoyer. Sinon, choisissez un nouveau mot de passe avec « Mot de passe oublié ? ».",
+        reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail. Sinon, choisissez un nouveau mot de passe avec « Mot de passe oublié ? ».",
       },
       {
         question: "J'ai oublié mon mot de passe. Que faire ?", pour: ["anonyme"],
