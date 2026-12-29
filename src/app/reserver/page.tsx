@@ -37,8 +37,8 @@ async function Contenu({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
       <>
         <Titre>Réserver un départ</Titre>
         <p className="carte max-w-2xl">
-          La réservation est ouverte aux membres des clubs. Votre compte n&apos;est rattaché à aucun club pour l&apos;instant :
-          présentez-vous à l&apos;accueil de votre club.
+          La réservation est ouverte aux membres des clubs.{" "}
+          <Link href="/compte#mes-clubs" className="lien">Demandez votre adhésion</Link> : dès que l&apos;accueil l&apos;accepte, vous pouvez réserver.
         </p>
       </>
     );

@@ -27,6 +27,7 @@
 - [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
 - [ ] Tarifs de Yaoundé confirmés par le club (provisoires saisis) ; tarifs de Nkoabe
 - [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
+- [x] Demandes d'adhésion : le joueur demande, l'accueil accepte, relie à une fiche existante ou refuse (`0011_demandes_adhesion.sql`)
 
 ## Avancement du lot 2
 

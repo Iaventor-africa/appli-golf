@@ -32,9 +32,6 @@ export async function lireChoixFiche(clubId: string, sauf?: string): Promise<Cho
 
 /** Champs communs à l'ajout et à la modification d'un membre. */
 export function ChampsFiche({ valeurs = {}, choix }: { valeurs?: ValeursFiche; choix: ChoixFiche }) {
-  // Une formule qui n'a plus de tarif reste affichée pour ne pas être perdue à l'enregistrement.
-  const formules = valeurs.formule && !choix.formules.includes(valeurs.formule)
-    ? [...choix.formules, valeurs.formule] : choix.formules;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="etiquette">Prénom
@@ -52,6 +49,18 @@ export function ChampsFiche({ valeurs = {}, choix }: { valeurs?: ValeursFiche; c
       <label className="etiquette">Date de naissance (facultatif)
         <input name="date_naissance" type="date" defaultValue={valeurs.date_naissance ?? ""} className="champ" />
       </label>
+      <ChampsAdhesion valeurs={valeurs} choix={choix} />
+    </div>
+  );
+}
+
+/** Champs propres à l'adhésion : catégorie, formule, titulaire. Repris pour accepter une demande d'adhésion. */
+export function ChampsAdhesion({ valeurs = {}, choix }: { valeurs?: ValeursFiche; choix: ChoixFiche }) {
+  // Une formule qui n'a plus de tarif reste affichée pour ne pas être perdue à l'enregistrement.
+  const formules = valeurs.formule && !choix.formules.includes(valeurs.formule)
+    ? [...choix.formules, valeurs.formule] : choix.formules;
+  return (
+    <>
       <label className="etiquette">Catégorie
         <select name="categorie" defaultValue={valeurs.categorie ?? "membre"} className="champ">
           {Object.entries(LIBELLES_CATEGORIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -69,6 +78,6 @@ export function ChampsFiche({ valeurs = {}, choix }: { valeurs?: ValeursFiche; c
           {choix.titulaires.map((t) => <option key={t.id} value={t.id}>{t.nom}</option>)}
         </select>
       </label>
-    </div>
+    </>
   );
 }

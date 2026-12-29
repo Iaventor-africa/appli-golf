@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icone, type NomIcone } from "./icones";
 
-export type Onglet = { href: string; libelle: string; icone: NomIcone; exact?: boolean };
+export type Onglet = { href: string; libelle: string; icone: NomIcone; exact?: boolean; aTraiter?: number };
 
 /** Onglets dans l'en-tête sur ordinateur, barre fixe en bas de l'écran sur téléphone. */
 export function Navigation({ onglets }: { onglets: Onglet[] }) {
@@ -18,7 +18,14 @@ export function Navigation({ onglets }: { onglets: Onglet[] }) {
           className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 border-t-3 px-1 pt-1.5 pb-2 text-xs font-semibold md:flex-none md:flex-row md:gap-2 md:rounded-lg md:border-0 md:px-3 md:py-2 md:text-[.9375rem] ${
             actif(o) ? "border-or text-or md:bg-white/12" : "border-transparent text-white/85 hover:text-white"
           }`}>
-          <Icone nom={o.icone} className="size-6 md:size-5" />
+          <span className="relative md:flex md:items-center md:gap-1.5">
+            <Icone nom={o.icone} className="size-6 md:size-5" />
+            {o.aTraiter ? (
+              <span className="absolute -top-1.5 left-3.5 grid h-5 min-w-5 place-items-center rounded-full bg-refus px-1 text-xs leading-none font-bold text-white md:static">
+                {o.aTraiter}<span className="sr-only"> à traiter</span>
+              </span>
+            ) : null}
+          </span>
           <span className="max-w-full truncate">{o.libelle}</span>
         </Link>
       ))}

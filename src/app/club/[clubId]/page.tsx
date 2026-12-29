@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ROLES_DEMANDES, compterDemandes } from "@/lib/demandes-attente";
 import { LIBELLES_ROLES, rolesDansClub } from "@/lib/roles";
 import { aujourdhui, libelleJour, type LigneFeuille } from "@/lib/departs";
 import { Cadre, Chiffres, Titre } from "@/app/composants/cadre";
@@ -16,11 +17,12 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   const { roles } = await exigerRole(clubId);
   const supabase = await createClient();
   const jour = aujourdhui();
-  const [{ data: club }, { data: lignes }] = await Promise.all([
+  const mesRoles = rolesDansClub(roles, clubId);
+  const [{ data: club }, { data: lignes }, demandes] = await Promise.all([
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
     supabase.rpc("feuille_departs", { club: clubId, p_jour: jour }),
+    compterDemandes(clubId, mesRoles.some((r) => ROLES_DEMANDES.includes(r))),
   ]);
-  const mesRoles = rolesDansClub(roles, clubId);
   const feuille = lignes as LigneFeuille[] | null;
   const compter = (statut: LigneFeuille["statut"]) => (feuille ?? []).filter((l) => l.statut === statut).length;
 
@@ -39,6 +41,12 @@ async function ContenuEspace({ params }: Pick<PageProps<"/club/[clubId]">, "para
   return (
     <>
       <Titre detail={mesRoles.map((r) => LIBELLES_ROLES[r]).join(", ")}>{club?.nom ?? "Club"}</Titre>
+      {demandes ? (
+        <Link href={`/club/${clubId}/membres/demandes`} className="message flex items-center gap-3 bg-alerte-pale font-semibold text-alerte">
+          <span className="flex-1">{demandes === 1 ? "1 demande d'adhésion à traiter" : `${demandes} demandes d'adhésion à traiter`}</span>
+          <Icone nom="droite" className="size-5" />
+        </Link>
+      ) : null}
       {feuille ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl first-letter:uppercase">{libelleJour(jour)}</h2>
