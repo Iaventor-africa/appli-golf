@@ -1,9 +1,14 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { vientDUnLienEmail } from "@/lib/mot-de-passe";
 import { aRoleDansClub, type RoleDansClub, type RolePersonnel } from "@/lib/roles";
 
-export type Utilisateur = { id: string; email: string | null };
+export type Utilisateur = {
+  id: string; email: string | null;
+  /** Session ouverte par un lien reçu par e-mail il y a moins d'une heure. */
+  parLienEmail: boolean;
+};
 
 /** Le compte connecté, vérifié auprès de Supabase, ou renvoi vers la connexion. */
 export async function exigerConnexion(retour = "/compte"): Promise<Utilisateur> {
@@ -13,7 +18,10 @@ export async function exigerConnexion(retour = "/compte"): Promise<Utilisateur> 
   if (!claims?.sub) {
     redirect(`/connexion?retour=${encodeURIComponent(retour)}`);
   }
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : null };
+  return {
+    id: claims.sub, email: typeof claims.email === "string" ? claims.email : null,
+    parLienEmail: vientDUnLienEmail(claims.amr, Date.now() / 1000),
+  };
 }
 
 export type MaFiche = { id: string; prenom: string; nom: string };

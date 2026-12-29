@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { exigerConnexion } from "@/lib/auth";
+import { compteSansEmail, refusNouveauMotDePasse } from "@/lib/mot-de-passe";
 import { adresseDeConnexion, cheminDeRetour } from "@/lib/roles";
 
 export type EtatFormulaire = { erreur?: string; message?: string };
@@ -60,6 +62,54 @@ export async function creerCompte(_etat: EtatFormulaire, formData: FormData): Pr
   }
   if (data.session) redirect("/compte");
   return { message: "Compte créé. Ouvrez le lien reçu par e-mail pour l'activer, puis connectez-vous." };
+}
+
+/** Envoie le lien de réinitialisation. La réponse ne dit pas si un compte existe avec cette adresse. */
+export async function demanderNouveauMotDePasse(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+  const saisie = texte(formData, "email");
+  if (!saisie) return { erreur: "Indiquez l'e-mail de votre compte." };
+  const email = adresseDeConnexion(saisie);
+  if (compteSansEmail(email)) {
+    return { erreur: "Un compte à simple identifiant n'a pas d'e-mail : demandez un nouveau mot de passe à l'administrateur de l'appli." };
+  }
+  const origine = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origine}/auth/confirmer` });
+  if (error) {
+    console.error("Envoi du lien de mot de passe refusé :", error.code, error.message);
+    return {
+      erreur: error.code === "over_email_send_rate_limit"
+        ? "Trop de demandes en peu de temps. Patientez quelques minutes, puis réessayez."
+        : "L'e-mail n'a pas pu être envoyé. Vérifiez l'adresse, ou adressez-vous à l'accueil de votre club.",
+    };
+  }
+  return { message: "Si un compte existe avec cet e-mail, le lien vient de partir. Regardez aussi dans les courriers indésirables." };
+}
+
+/** Change le mot de passe du compte connecté. L'actuel est exigé, sauf juste après un lien reçu par e-mail. */
+export async function changerMotDePasse(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+  const { email, parLienEmail } = await exigerConnexion("/compte/mot-de-passe");
+  const nouveau = String(formData.get("nouveau") ?? "");
+  const refus = refusNouveauMotDePasse(nouveau, String(formData.get("confirmation") ?? ""));
+  if (refus) return { erreur: refus };
+
+  const supabase = await createClient();
+  if (!parLienEmail) {
+    const { error } = await supabase.auth.signInWithPassword({ email: email ?? "", password: String(formData.get("actuel") ?? "") });
+    if (error) {
+      return { erreur: error.code === "invalid_credentials" ? "Le mot de passe actuel est incorrect." : "Vérification impossible. Réessayez dans quelques minutes." };
+    }
+  }
+  const { error } = await supabase.auth.updateUser({ password: nouveau });
+  if (error) {
+    if (error.code === "same_password") return { erreur: "Choisissez un mot de passe différent de l'ancien." };
+    if (error.code === "weak_password") return { erreur: "Ce mot de passe est trop simple. Choisissez-en un autre." };
+    console.error("Changement de mot de passe refusé :", error.code, error.message);
+    return { erreur: "Le changement a échoué. Réessayez." };
+  }
+  // Un mot de passe changé ferme les autres appareils, au cas où quelqu'un d'autre serait connecté.
+  await supabase.auth.signOut({ scope: "others" });
+  return { message: "Mot de passe enregistré. Vos autres appareils devront se reconnecter." };
 }
 
 export async function seDeconnecter() {

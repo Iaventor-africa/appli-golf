@@ -180,9 +180,12 @@ async function ContenuCompte() {
       </section>
 
       <AideInstallation />
-      <form action={seDeconnecter}>
-        <button type="submit" className="bouton bouton-clair">Se déconnecter</button>
-      </form>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/compte/mot-de-passe" className="bouton bouton-clair">Changer mon mot de passe</Link>
+        <form action={seDeconnecter}>
+          <button type="submit" className="bouton bouton-clair">Se déconnecter</button>
+        </form>
+      </div>
     </>
   );
 }

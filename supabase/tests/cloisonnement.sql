@@ -101,6 +101,22 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    begin
+      perform public.attribuer_role(autre_club, 'test-nkoabe@exemple.invalid', 'starter');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s attribue un rôle dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.retirer_role(autre_club, autre_compte, 'accueil');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s retire un rôle dans l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      perform public.lister_equipe(autre_club);
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s lit l''équipe de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     select count(*) into n from public.cotisations where club_id = autre_club;
     if n <> 0 then echecs := echecs + 1; rapport := rapport || format(' [compte %s voit les cotisations de l''autre club]', i); end if;
     select count(*) into n from public.paiements_cotisation where club_id = autre_club;
@@ -193,7 +209,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 34 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 37 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;
