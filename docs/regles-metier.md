@@ -70,7 +70,7 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 
 ### Paiement en ligne Orange Money (décidé par Ol le 29 déc. 2026, pas encore en service)
 - Préparé en base (`0014_paiement_en_ligne.sql`), fermé pour chaque club. Tant qu'il est fermé, tout se règle à l'accueil et les écrans ne changent pas.
-- Couvre la cotisation et le droit d'entrée (en entier ou en plusieurs fois) et le droit de jeu d'une compétition (en entier). Green fee : à définir, l'appli n'enregistre pas qui en doit un.
+- Couvre la cotisation et le droit d'entrée (en entier ou en plusieurs fois) et le droit de jeu d'une compétition (en entier). Green fee : payé par le visiteur (non-membre) lui-même, qui crée son compte et réserve (Ol, 29 déc. 2026) ; à brancher quand la réservation des visiteurs enregistrera la somme due.
 - Seul le serveur confirme un paiement, après vérification auprès du prestataire ; le paiement s'ajoute alors tout seul à la fiche. L'accueil ne peut pas saisir ce mode à la main.
 - Une transaction ne compte qu'une fois. Montant différent ou somme déjà réglée : la demande passe « à vérifier », le club tranche.
 - L'argent arrive sur le compte marchand du club, jamais sur un autre. Détails et points à obtenir : `docs/paiement-orange-money.md`.
