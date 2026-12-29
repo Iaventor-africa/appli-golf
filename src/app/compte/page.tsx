@@ -9,6 +9,8 @@ import {
 } from "@/lib/cotisations";
 import { seDeconnecter } from "@/app/connexion/actions";
 import { aujourdhui, heureActuelle, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
+import { demandeAMontrer, dateCourte, type StatutDemande } from "@/lib/demandes";
+import { demanderAdhesion, retirerDemande } from "@/app/actions-adhesions";
 import { annulerMaReservation } from "@/app/actions-departs";
 import { FormDepart } from "@/app/formulaire-depart";
 import { AideInstallation } from "@/app/installer";
@@ -55,13 +57,48 @@ function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; cl
   );
 }
 
+type MaDemande = { id: string; club_id: string; statut: StatutDemande; cree_le: string; motif_refus: string | null };
+
+/** Rejoindre un club : demander, suivre la réponse de l'accueil, redemander après un refus. */
+function DemandeAdhesion({ clubId, demande, discret }: { clubId: string; demande: MaDemande | null; discret: boolean }) {
+  if (demande?.statut === "en_attente") {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <Pastille ton="alerte">Demande en attente</Pastille>
+        <p className="text-sm text-encre-2">Envoyée le {dateCourte(demande.cree_le)}. L&apos;accueil du club va l&apos;examiner ; la réponse s&apos;affichera ici.</p>
+        <FormDepart action={retirerDemande} libelle="Retirer ma demande" style="discret">
+          <input type="hidden" name="demande_id" value={demande.id} />
+        </FormDepart>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {demande ? (
+        <p className="message message-refus">Votre demande du {dateCourte(demande.cree_le)} a été refusée : {demande.motif_refus}</p>
+      ) : null}
+      <details>
+        <summary className={`bouton w-full ${demande || discret ? "bouton-clair" : "bouton-principal"}`}>
+          {demande ? "Refaire une demande" : "Demander mon adhésion"}
+        </summary>
+        <FormDepart action={demanderAdhesion} libelle="Envoyer la demande" className="flex flex-col gap-3 pt-3">
+          <input type="hidden" name="club_id" value={clubId} />
+          <label className="etiquette">Message pour l&apos;accueil (facultatif)
+            <textarea name="message" rows={3} maxLength={500} placeholder="Ex. : je suis déjà membre depuis 2019" className="champ" />
+          </label>
+        </FormDepart>
+      </details>
+    </div>
+  );
+}
+
 async function ContenuCompte() {
   const utilisateur = await exigerConnexion("/compte");
   const supabase = await createClient();
   const joueur = await lireMaFiche(utilisateur);
   const jourCourant = aujourdhui();
   const heureCourante = heureActuelle();
-  const [roles, { data: clubs }, { data: adhesions }, { data: departs }, { data: sommes, error: erreurCotisations }] = await Promise.all([
+  const [roles, { data: clubs }, { data: adhesions }, { data: departs }, { data: sommes, error: erreurCotisations }, { data: demandes, error: erreurDemandes }] = await Promise.all([
     lireMesRoles(utilisateur),
     supabase.from("clubs").select("id, nom, annulation_minutes_avant, departs_trou_10").order("nom"),
     joueur
@@ -76,8 +113,12 @@ async function ContenuCompte() {
         .select("id, club_id, saison, nature, libelle, montant_du, paiements_cotisation(id, montant, mode, recu_le, annule_paiement_id)")
         .eq("joueur_id", joueur.id).order("saison", { ascending: false }).order("nature")
       : Promise.resolve({ data: [] as MaCotisation[], error: null }),
+    joueur
+      ? supabase.from("demandes_adhesion").select("id, club_id, statut, cree_le, motif_refus").eq("joueur_id", joueur.id)
+      : Promise.resolve({ data: [] as MaDemande[], error: null }),
   ]);
   if (erreurCotisations) throw new Error(`Lecture des cotisations impossible : ${erreurCotisations.message}`);
+  if (erreurDemandes) throw new Error(`Lecture des demandes d'adhésion impossible : ${erreurDemandes.message}`);
   const saison = saisonCourante();
   const mesCotisations = cotisationsAMontrer((sommes ?? []) as MaCotisation[], saison);
   const membre = Boolean(adhesions?.length);
@@ -114,7 +155,7 @@ async function ContenuCompte() {
           </ul>
         ) : (
           <p className="text-encre-2">
-            {membre ? "Aucun départ réservé pour l'instant." : "La réservation s'ouvre dès que l'accueil de votre club a rattaché votre compte à votre adhésion."}
+            {membre ? "Aucun départ réservé pour l'instant." : "La réservation est ouverte aux membres. Demandez votre adhésion à votre club ci-dessous : l'accueil vous répondra ici."}
           </p>
         )}
         {membre ? <Link href="/reserver" className="bouton bouton-principal sm:self-start">Réserver un départ</Link> : null}
@@ -143,7 +184,7 @@ async function ContenuCompte() {
         </section>
       ) : null}
 
-      <section className="flex flex-col gap-3">
+      <section id="mes-clubs" className="flex scroll-mt-20 flex-col gap-3">
         <h2 className="text-xl">Mes clubs</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {(clubs ?? []).map((club) => {
@@ -166,6 +207,8 @@ async function ContenuCompte() {
                   <p className="text-sm text-encre-2">
                     Index club <strong className="ml-1 text-xl text-encre">{afficherIndex(adhesion.index_courant)}</strong>
                   </p>
+                ) : joueur ? (
+                  <DemandeAdhesion clubId={club.id} discret={membre} demande={demandeAMontrer((demandes ?? []) as MaDemande[], club.id)} />
                 ) : null}
                 {mesRoles.length > 0 ? (
                   <div className="mt-auto flex flex-col gap-2 border-t border-trait pt-3">

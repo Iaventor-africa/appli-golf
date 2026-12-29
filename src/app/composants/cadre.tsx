@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { lireMesClubs } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ROLES_DEMANDES, compterDemandes } from "@/lib/demandes-attente";
 import { identiteClub } from "@/lib/identite-club";
 import { NOM_APPLI } from "@/lib/nom-appli";
 import { rolesDansClub } from "@/lib/roles";
@@ -52,8 +53,10 @@ async function EnteteJoueur() {
   // Un seul club : l'appli prend son emblème et ses couleurs. Deux clubs : elle reste commune.
   const club = clubs.length === 1 ? clubs[0].nom : null;
   const personnel = clubs.filter((c) => c.personnel);
+  const aTraiter = personnel.length === 1
+    ? await compterDemandes(personnel[0].id, personnel[0].roles.some((r) => ROLES_DEMANDES.includes(r))) : 0;
   const onglets: Onglet[] = personnel.length === 1
-    ? [...ONGLETS_JOUEUR, { href: `/club/${personnel[0].id}`, libelle: "Gérer le club", icone: "reglages" }]
+    ? [...ONGLETS_JOUEUR, { href: `/club/${personnel[0].id}`, libelle: "Gérer le club", icone: "reglages", aTraiter }]
     : ONGLETS_JOUEUR;
   return <BarreEntete club={club} accueil="/compte"><Navigation onglets={onglets} /></BarreEntete>;
 }
@@ -66,10 +69,11 @@ async function EnteteClub({ params }: { params: Promise<{ clubId: string }> }) {
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
   ]);
   const roles = rolesDansClub(clubs.flatMap((c) => c.roles.map((role) => ({ club_id: c.id, role }))), clubId);
+  const aTraiter = await compterDemandes(clubId, roles.some((r) => ROLES_DEMANDES.includes(r)));
   const base = `/club/${clubId}`;
   const onglets: Onglet[] = [{ href: `${base}/departs`, libelle: "Départs", icone: "drapeau" },
     { href: `${base}/competitions`, libelle: "Compétitions", icone: "trophee" },
-    { href: `${base}/membres`, libelle: "Membres", icone: "membres" }];
+    { href: `${base}/membres`, libelle: "Membres", icone: "membres", aTraiter }];
   if (roles.some((r) => r === "accueil" || r === "admin" || r === "comite")) {
     onglets.push({ href: `${base}/cotisations`, libelle: "Cotisations", icone: "cotisations" });
   }
