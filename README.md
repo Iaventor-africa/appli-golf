@@ -33,7 +33,7 @@ Base de développement : projet Supabase `hyljivsbjfimtvqguvtl` (organisation Ap
 
 ## E-mails de connexion
 
-Sans serveur d'envoi à soi, Supabase n'écrit qu'aux membres de l'organisation Supabase. À faire avant d'ouvrir aux joueurs :
+Sans serveur d'envoi à soi, Supabase n'écrit qu'aux membres de l'organisation Supabase. Fait le 29 déc. 2026 ; à refaire sur un nouveau projet Supabase :
 
 1. Authentication, Emails, SMTP Settings : brancher un service d'envoi.
 2. Authentication, Emails, Templates : remplacer le lien, pour qu'il marche aussi depuis l'appli installée sur le téléphone.
