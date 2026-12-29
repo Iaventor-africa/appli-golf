@@ -203,6 +203,19 @@ export async function copierTarifsJeu(_etat: EtatAction, formData: FormData): Pr
   return { message: `Tarifs de jeu ${saison - 1} recopiés dans ${saison}. Ajustez les montants si besoin.` };
 }
 
+/** Dernier jour où une cotisation non réglée n'est pas en retard ; vide = aucun retard signalé. */
+export async function enregistrerFinGrace(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
+  const clubId = texte(formData, "club_id");
+  const jour = texte(formData, "fin_grace_cotisation") || null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("clubs").update({ fin_grace_cotisation: jour }).eq("id", clubId).select("id");
+  if (error) return { erreur: messageErreur(error) };
+  if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };
+  revalidatePath(`/club/${clubId}`, "layout");
+  revalidatePath("/compte");
+  return { message: jour ? "Date enregistrée." : "Période de grâce retirée." };
+}
+
 /** Crée la cotisation de la saison pour chaque membre actif titulaire qui n'en a pas, au tarif de sa formule. */
 export async function genererCotisations(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
   const clubId = texte(formData, "club_id");
