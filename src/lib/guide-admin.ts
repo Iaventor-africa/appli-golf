@@ -25,10 +25,22 @@ export const PROCEDURES: Procedure[] = [
       "Ouvrez Départs : la feuille du jour s'affiche.",
       "Ajoutez les joueurs qui se présentent sans réservation, membres ou invités.",
       "Pointez l'arrivée de chaque joueur.",
+      "Pour un visiteur ou un invité, encaissez le green fee affiché, puis notez-le reçu (accueil ou administrateur).",
       "Pour un retrait, touchez « Retirer » et donnez le motif.",
       "En fin de journée, marquez les non-arrivés comme absents.",
     ],
     page: { chemin: "departs", libelle: "Ouvrir la feuille de départs" },
+  },
+  {
+    id: "visiteurs", titre: "Recevoir des visiteurs", quand: "Une fois pour régler, puis chaque année pour les tarifs et les jours fériés.",
+    etapes: [
+      "Dans Réglages, partie « Tarifs de jeu », indiquez pour les green fees lequel s'applique en semaine et lequel le week-end.",
+      "Vérifiez la liste des jours fériés à venir et ajoutez ceux qui manquent.",
+      "Cochez « Réservation ouverte aux visiteurs » dans les réglages des départs ; décochez pour fermer.",
+      "Le jour du départ, l'accueil encaisse le green fee et le note reçu sur la feuille.",
+    ],
+    attention: "Le montant est fixé au moment de la réservation : un tarif ou un jour férié changé ensuite ne modifie pas les départs déjà pris.",
+    page: { chemin: "admin", libelle: "Ouvrir les réglages" },
   },
   {
     id: "demande", titre: "Traiter une demande d'adhésion", quand: "Dès qu'un compteur s'affiche sur Membres, par l'accueil ou l'administrateur.",
@@ -116,6 +128,7 @@ export const PROCEDURES: Procedure[] = [
 /** Qui peut faire quoi. « voir » : consultation seule. */
 export const DROITS: { action: string; accueil: Droit; starter: Droit; sportif: Droit; comite: Droit; admin: Droit }[] = [
   { action: "Feuille de départs", accueil: "oui", starter: "oui", sportif: "voir", comite: "voir", admin: "oui" },
+  { action: "Green fees reçus", accueil: "oui", starter: "voir", sportif: "voir", comite: "voir", admin: "oui" },
   { action: "Fiches des membres", accueil: "oui", starter: "voir", sportif: "voir", comite: "voir", admin: "oui" },
   { action: "Demandes d'adhésion", accueil: "oui", starter: "non", sportif: "non", comite: "non", admin: "oui" },
   { action: "Cotisations et paiements", accueil: "oui", starter: "non", sportif: "non", comite: "voir", admin: "oui" },
@@ -143,12 +156,12 @@ export const REGLES: Regle[] = [
     regle: (r) => (r.departs_trou_10 ? "Départ du trou 1 ou du trou 10, chacun avec ses propres places." : "Départ du trou 1 seulement ; le trou 10 s'ouvre dans les réglages.") },
   { ref: "R03", domaine: "Départs", date: "2026-12-28", statut: "en vigueur",
     regle: "Le joueur choisit 9 ou 18 trous. Le green fee est le même." },
-  { ref: "R04", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+  { ref: "R04", domaine: "Départs", date: "2026-12-23", statut: "remplacée",
     regle: (r) => `Réservation en ligne pour les membres actifs, ouverte ${r.reservation_jours_avance} jours à l'avance. Un seul départ par jour et par club.` },
   { ref: "R05", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
     regle: (r) => `Le joueur annule lui-même jusqu'à ${libelleDelai(r.annulation_minutes_avant)} avant le départ ; ses invités sont annulés avec lui. Ensuite, l'équipe retire le joueur avec un motif.`,
     pourquoi: "Garder une trace des retraits tardifs." },
-  { ref: "R06", domaine: "Départs", date: "2026-12-23", statut: "en vigueur",
+  { ref: "R06", domaine: "Départs", date: "2026-12-23", statut: "remplacée",
     regle: "Les membres voient les autres joueurs sous la forme « Prénom N. » ; l'équipe voit les noms complets." },
   { ref: "R07", domaine: "Membres", date: "2026-12-23", statut: "en vigueur",
     regle: "Chaque joueur crée lui-même son compte. Un membre peut exister sans compte.",
@@ -190,12 +203,32 @@ export const REGLES: Regle[] = [
     regle: "L'administrateur du club donne et retire les rôles, à partir de l'e-mail ou de l'identifiant du compte. Il ne peut pas retirer son propre rôle d'administrateur, et le club en garde toujours au moins un. Chaque changement est conservé." },
   { ref: "R24", domaine: "Mots de passe", date: "2026-12-29", statut: "en vigueur",
     regle: "Un mot de passe oublié se remplace par un lien reçu par e-mail. Un compte à simple identifiant n'a pas d'e-mail : seul l'administrateur de l'appli change son mot de passe." },
+  { ref: "R25", domaine: "Visiteurs", date: "2026-12-29", statut: "en vigueur",
+    regle: "Un non-membre crée son compte et réserve lui-même, en visiteur, sans validation de l'accueil. C'est lui qui paie son green fee, pas le membre qui l'accompagne." },
+  { ref: "R26", domaine: "Départs", date: "2026-12-29", statut: "en vigueur",
+    regle: (r) => `Remplace R04. Réservation en ligne pour les membres actifs et les visiteurs, ouverte ${r.reservation_jours_avance} jours à l'avance. Un seul départ par jour et par club. Un membre suspendu ne réserve pas, même en visiteur.` },
+  { ref: "R27", domaine: "Visiteurs", date: "2026-12-29", statut: "à confirmer",
+    regle: "Les visiteurs suivent les règles des membres : même délai de réservation, mêmes invités, même délai d'annulation." },
+  { ref: "R28", domaine: "Visiteurs", date: "2026-12-29", statut: "en vigueur",
+    regle: "Le visiteur et chaque invité doivent un green fee, fixé à la réservation : prix du week-end les samedis, dimanches et jours fériés, prix de la semaine sinon. Il est noté reçu par l'accueil ou l'administrateur ; corriger ou dispenser exige un motif. Un visiteur devenu membre ne doit plus rien sur ses départs à venir non réglés.",
+    pourquoi: "Savoir qui doit quoi, même si les tarifs changent ensuite." },
+  { ref: "R29", domaine: "Départs", date: "2026-12-29", statut: "à confirmer",
+    regle: "Remplace R06. Les membres voient les autres joueurs sous la forme « Prénom N. », l'équipe voit les noms complets, et les visiteurs voient seulement les places prises.",
+    pourquoi: "Tout le monde peut créer un compte : les noms des membres ne doivent pas être publics." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.7", date: "2026-12-29", titre: "Réservation ouverte aux visiteurs",
+    nouveautes: [
+      "Un non-membre crée son compte et réserve un départ en visiteur ; il voit le green fee à régler.",
+      "La feuille de départs montre le green fee de chaque visiteur et invité ; l'accueil note les sommes reçues.",
+      "Réglages : ouverture aux visiteurs, green fee de semaine ou de week-end, jours fériés.",
+    ],
+  },
   {
     numero: "1.6", date: "2026-12-29", titre: "Aide et guide de l'administrateur",
     nouveautes: [

@@ -20,6 +20,7 @@ declare
   comps uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   inscr uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   demandes uuid[] := array[gen_random_uuid(), gen_random_uuid()];
+  resas uuid[] := array[gen_random_uuid(), gen_random_uuid()];
   parc uuid;
   p_id bigint;
   n int;
@@ -36,6 +37,10 @@ begin
     (comptes[2], '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
      'test-yaounde@exemple.invalid', '{"prenom":"Test","nom":"Yaoundé"}', now(), now());
 
+  -- Un compte de l'autre club est un visiteur : la réservation aux visiteurs est fermée le temps du test,
+  -- parcours-visiteurs.sql vérifie ce qu'ils voient quand elle est ouverte.
+  update public.clubs set reservation_visiteurs = false where id in (nk, ya);
+
   for i in 1..2 loop
     insert into public.roles values (comptes[i], clubs_a[i], 'admin'), (comptes[i], clubs_a[i], 'accueil');
     insert into public.adhesions (joueur_id, club_id) values (comptes[i], clubs_a[i]);
@@ -46,8 +51,8 @@ begin
     insert into public.paiements_cotisation (cotisation_id, club_id, montant, mode, saisi_par)
       values (cotis[i], clubs_a[i], 50000, 'especes', comptes[i]) returning id into p_id;
     paiements[i] := p_id;
-    insert into public.reservations_depart (club_id, jour, heure, joueur_id, reserve_par)
-      values (clubs_a[i], current_date + 30, '07:00', comptes[i], comptes[i]);
+    insert into public.reservations_depart (id, club_id, jour, heure, joueur_id, reserve_par, green_fee_du)
+      values (resas[i], clubs_a[i], current_date + 30, '07:00', comptes[i], comptes[i], 1000);
     insert into public.parcours (club_id, nom, nb_trous) values (clubs_a[i], 'Test cloisonnement', 9) returning id into parc;
     insert into public.competitions (id, club_id, parcours_id, nom, jour, date_limite_inscription, statut, cree_par)
       values (comps[i], clubs_a[i], parc, 'Test', current_date + 30, current_date + 20, 'tirage_publie', comptes[i]);
@@ -229,6 +234,18 @@ begin
     exception when insufficient_privilege then null;
     end;
 
+    -- Green fees et jours fériés : rien dans l'autre club.
+    begin
+      perform public.noter_green_fee(resas[3 - i], 'paye');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s encaisse un green fee de l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+    begin
+      insert into public.jours_feries values (autre_club, '2099-01-01', 'Intrus');
+      echecs := echecs + 1; rapport := rapport || format(' [compte %s ajoute un jour férié à l''autre club]', i);
+    exception when insufficient_privilege then null;
+    end;
+
     -- Un paiement ne se supprime ni ne se modifie, même dans son propre club.
     delete from public.paiements_cotisation where id = paiements[i];
     get diagnostics n = row_count;
@@ -241,7 +258,7 @@ begin
   end loop;
 
   if echecs = 0 then
-    raise exception 'CLOISONNEMENT OK : 2 comptes x 41 contrôles, aucune fuite entre les clubs. Base inchangée.';
+    raise exception 'CLOISONNEMENT OK : 2 comptes x 43 contrôles, aucune fuite entre les clubs. Base inchangée.';
   else
     raise exception 'CLOISONNEMENT EN ÉCHEC (% problème(s)) :%', echecs, rapport;
   end if;

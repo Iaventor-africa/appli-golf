@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { lireMontant, planifierCotisations, type ModePaiement, type NatureSomme } from "@/lib/cotisations";
-import { RUBRIQUES } from "@/lib/tarifs-jeu";
+import { JOURS_GREEN_FEE, LIBELLES_JOURS, RUBRIQUES } from "@/lib/tarifs-jeu";
 
 export type EtatAction = { erreur?: string; message?: string };
 
@@ -134,7 +134,7 @@ export async function copierFormules(_etat: EtatAction, formData: FormData): Pro
 
 /**
  * Enregistre les tarifs de jeu d'une saison. Chaque ligne i porte tarif_id_i (vide pour une nouvelle),
- * rubrique_i, libelle_i et montant_i ; une ligne existante dont le libellé est vidé est supprimée.
+ * rubrique_i, jours_i (green fee seulement), libelle_i et montant_i ; une ligne existante dont le libellé est vidé est supprimée.
  */
 export async function enregistrerTarifsJeu(_etat: EtatAction, formData: FormData): Promise<EtatAction> {
   const clubId = texte(formData, "club_id");
@@ -151,7 +151,16 @@ export async function enregistrerTarifsJeu(_etat: EtatAction, formData: FormData
     if (!rubrique) return { erreur: `Choisissez une rubrique pour « ${libelle} ».` };
     const montant = saisie === "0" ? 0 : lireMontant(saisie);
     if (montant === null) return { erreur: `Montant illisible pour « ${libelle} » : « ${saisie} ».` };
-    aGarder.push({ ...(id ? { id } : {}), club_id: clubId, saison, rubrique, libelle, montant, ordre: i });
+    aGarder.push({
+      ...(id ? { id } : {}), club_id: clubId, saison, rubrique, libelle, montant, ordre: i,
+      jours: rubrique === "green_fee" ? parmi(texte(formData, `jours_${i}`), JOURS_GREEN_FEE) : null,
+    });
+  }
+
+  for (const jours of JOURS_GREEN_FEE) {
+    if (aGarder.filter((l) => l.jours === jours).length > 1) {
+      return { erreur: `Un seul green fee peut s'appliquer à « ${LIBELLES_JOURS[jours]} ».` };
+    }
   }
 
   const supabase = await createClient();
@@ -163,6 +172,9 @@ export async function enregistrerTarifsJeu(_etat: EtatAction, formData: FormData
     const { error } = "id" in ligne
       ? await supabase.from("tarifs_jeu").update(ligne).eq("id", ligne.id).eq("club_id", clubId)
       : await supabase.from("tarifs_jeu").insert(ligne);
+    if (error?.message.includes("tarifs_jeu_un_par_jours")) {
+      return { erreur: `« ${ligne.libelle} » reprend les jours d'une autre ligne : videz « S'applique » sur les deux, enregistrez, puis choisissez à nouveau.` };
+    }
     if (error) {
       return { erreur: error.code === "23505" ? `Le libellé « ${ligne.libelle} » est en double.` : messageErreur(error) };
     }
@@ -178,7 +190,7 @@ export async function copierTarifsJeu(_etat: EtatAction, formData: FormData): Pr
   const saison = Number(texte(formData, "saison"));
   const supabase = await createClient();
   const { data, error } = await supabase.from("tarifs_jeu")
-    .select("rubrique, libelle, montant, ordre").eq("club_id", clubId).eq("saison", saison - 1);
+    .select("rubrique, libelle, montant, ordre, jours").eq("club_id", clubId).eq("saison", saison - 1);
   if (error) return { erreur: messageErreur(error) };
   if (!data?.length) return { erreur: `Aucun tarif de jeu en ${saison - 1} à recopier.` };
   const { error: e2 } = await supabase.from("tarifs_jeu")

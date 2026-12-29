@@ -30,7 +30,7 @@ function rafraichir() {
   revalidatePath("/", "layout");
 }
 
-/** Réservation par un membre, pour lui et jusqu'à trois invités. */
+/** Réservation par un membre ou un visiteur, pour lui et jusqu'à trois invités. */
 export async function reserverDepart(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
   const invites = [1, 2, 3].map((i) => texte(formData, `invite_${i}`)).filter(Boolean);
   const supabase = await createClient();
@@ -91,6 +91,17 @@ export async function annulerMaReservation(_etat: EtatDepart, formData: FormData
   return { message: "Réservation annulée." };
 }
 
+/** Green fee reçu à l'accueil, remis à régler après une erreur, ou non dû. */
+export async function noterGreenFee(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("noter_green_fee", {
+    reservation: texte(formData, "reservation_id"), p_etat: texte(formData, "etat"), p_motif: texte(formData, "motif") || null,
+  });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return {};
+}
+
 export async function pointerDepart(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("pointer_depart", {
@@ -131,11 +142,36 @@ export async function enregistrerReglagesDeparts(_etat: EtatDepart, formData: Fo
     return { erreur: "L'heure limite des 18 trous doit être entre le premier et le dernier départ." };
   }
   const supabase = await createClient();
-  const { data, error } = await supabase.from("clubs").update({ ...reglages, heure_dernier_depart_18: limite18, departs_trou_10: formData.get("departs_trou_10") === "oui" }).eq("id", texte(formData, "club_id")).select("id");
+  const { data, error } = await supabase.from("clubs").update({
+    ...reglages, heure_dernier_depart_18: limite18, departs_trou_10: formData.get("departs_trou_10") === "oui",
+    reservation_visiteurs: formData.get("reservation_visiteurs") === "oui",
+  }).eq("id", texte(formData, "club_id")).select("id");
   if (error) {
     return { erreur: error.code === "23514" ? "Une valeur sort des limites autorisées (intervalle 5 à 30 min, 1 à 4 joueurs, réservation 0 à 60 jours, annulation 0 à 2 880 minutes)." : messageErreur(error) };
   }
   if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };
   rafraichir();
   return { message: "Réglages enregistrés." };
+}
+
+/** Ajoute un jour férié : le green fee du week-end s'y applique aux nouvelles réservations. */
+export async function ajouterJourFerie(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
+  const jour = texte(formData, "jour");
+  const libelle = texte(formData, "libelle");
+  if (!jour || !libelle) return { erreur: "Indiquez la date et le nom du jour férié." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("jours_feries").insert({ club_id: texte(formData, "club_id"), jour, libelle });
+  if (error) return { erreur: error.code === "23505" ? "Ce jour est déjà dans la liste." : messageErreur(error) };
+  rafraichir();
+  return { message: "Jour férié ajouté." };
+}
+
+export async function retirerJourFerie(_etat: EtatDepart, formData: FormData): Promise<EtatDepart> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("jours_feries").delete()
+    .eq("club_id", texte(formData, "club_id")).eq("jour", texte(formData, "jour")).select("jour");
+  if (error) return { erreur: messageErreur(error) };
+  if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };
+  rafraichir();
+  return {};
 }

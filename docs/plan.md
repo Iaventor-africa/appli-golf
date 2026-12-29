@@ -39,6 +39,7 @@
 - [x] Feuille de départs du jour (personnel), réglages par club, réservation en ligne par les membres avec invités, annulation, arrivées et absents (`0007_departs.sql`, parcours et cloisonnement vérifiés le 23 déc. 2026)
 - [x] Départ du trou 1 ou du trou 10, annulation par le joueur jusqu'à 1 h avant (`0009_departs_trou_10_annulation.sql`)
 - [x] Choix 9 ou 18 trous, départs jusqu'à 17 h à Yaoundé (`0010_departs_9_18_trous.sql`)
+- [x] Réservation ouverte aux visiteurs, green fee dû et noté reçu par l'accueil, jours fériés (`0015_visiteurs.sql`)
 - [ ] Règles de réservation confirmées par les clubs (10 min, 4 joueurs, 7 jours : hypothèses gardées par Ol)
 - [ ] Une journée réelle tenue dans l'application
 

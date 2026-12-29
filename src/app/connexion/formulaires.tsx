@@ -47,6 +47,7 @@ export function Formulaires({ retour, modeInitial }: { retour: string; modeIniti
         </form>
       ) : (
         <form action={actionInscription} className="flex flex-col gap-4">
+          <p className="text-sm text-encre-2">Membre ou visiteur, le compte est le même. Un visiteur peut réserver aussitôt et règle son green fee à l&apos;accueil.</p>
           <div className="flex gap-3">
             <label className="etiquette min-w-0 flex-1">Prénom
               <input name="prenom" autoComplete="given-name" required className="champ" />
