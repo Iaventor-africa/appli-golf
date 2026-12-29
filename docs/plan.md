@@ -26,7 +26,7 @@
 - [ ] Import Excel des membres réels
 - [x] Formules (nationalité, seul / couple / famille), droit d'entrée, rattachement au titulaire (`0006_formules_cotisation.sql`)
 - [ ] Tarifs de Yaoundé confirmés par le club (provisoires saisis) ; tarifs de Nkoabe
-- [ ] Le membre voit sa cotisation dans « Mon compte »
+- [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
 
 ## Avancement du lot 2
 

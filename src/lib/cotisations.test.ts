@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculerSolde, formaterFCFA, lireMontant, lireSaison, planifierCotisations, saisonCourante } from "./cotisations.ts";
+import { calculerSolde, cotisationsAMontrer, formaterFCFA, lireMontant, lireSaison, planifierCotisations, saisonCourante } from "./cotisations.ts";
 
 test("solde : impayée, partielle, payée", () => {
   assert.deepEqual(calculerSolde(150000, []), { paye: 0, reste: 150000, etat: "impayee" });
@@ -57,4 +57,10 @@ test("planification : titulaires au tarif de leur formule, rattachés et suspend
   ]);
   assert.deepEqual(p.sansTarif, ["e", "f"]);
   assert.equal(p.rattaches, 1);
+});
+
+test("écran du membre : saison en cours et suivantes, et anciennes saisons seulement s'il reste à payer", () => {
+  const c = (saison: number, montants: number[]) => ({ saison, montant_du: 100, paiements_cotisation: montants.map((montant) => ({ montant })) });
+  const liste = [c(2027, []), c(2026, [100]), c(2025, [100]), c(2024, [100, -100])];
+  assert.deepEqual(cotisationsAMontrer(liste, 2026).map((x) => x.saison), [2027, 2026, 2024]);
 });

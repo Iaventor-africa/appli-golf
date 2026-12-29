@@ -18,6 +18,8 @@ export const LIBELLES_ETATS: Record<EtatCotisation, string> = {
   impayee: "Impayée",
 };
 
+export const TONS_ETATS = { payee: "ok", partielle: "alerte", impayee: "refus" } as const;
+
 export type Solde = { paye: number; reste: number; etat: EtatCotisation };
 
 /** Somme des paiements (annulations comprises), reste à payer et état de la cotisation. */
@@ -88,4 +90,12 @@ export function planifierCotisations(adhesions: AdhesionAPlanifier[], formules: 
     else resultat.lignes.push({ joueur_id: a.joueur_id, libelle: a.formule!, montant_du: montant });
   }
   return resultat;
+}
+
+/** Pour l'écran du membre : la saison en cours et les suivantes, plus tout ce qui reste à payer des saisons passées. */
+export function cotisationsAMontrer<C extends { saison: number; montant_du: number; paiements_cotisation: { montant: number }[] }>(
+  cotisations: C[], saison: number,
+): C[] {
+  return cotisations.filter((c) => c.saison >= saison
+    || calculerSolde(c.montant_du, c.paiements_cotisation.map((p) => p.montant)).reste > 0);
 }

@@ -3,6 +3,10 @@ import { exigerConnexion, lireMaFiche, lireMesRoles } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_ROLES, libelleCompte, rolesDansClub } from "@/lib/roles";
 import { LIBELLES_CATEGORIES, afficherIndex, type LigneMembre } from "@/lib/membres";
+import {
+  LIBELLES_ETATS, LIBELLES_MODES, LIBELLES_NATURES, TONS_ETATS, calculerSolde, cotisationsAMontrer, formaterFCFA, saisonCourante,
+  type ModePaiement, type NatureSomme,
+} from "@/lib/cotisations";
 import { seDeconnecter } from "@/app/connexion/actions";
 import { aujourdhui, heureActuelle, libelleJour, peutAnnulerSoiMeme } from "@/lib/departs";
 import { annulerMaReservation } from "@/app/actions-departs";
@@ -14,23 +18,68 @@ export default function PageCompte() {
   return <Cadre largeur="moyenne"><ContenuCompte /></Cadre>;
 }
 
+type MaCotisation = {
+  id: string; club_id: string; saison: number; nature: NatureSomme; libelle: string | null; montant_du: number;
+  paiements_cotisation: { id: number; montant: number; mode: ModePaiement; recu_le: string; annule_paiement_id: number | null }[];
+};
+
+/** Ce que le membre doit et a payé, en lecture seule : les paiements se font à l'accueil. */
+function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; club?: string }) {
+  const solde = calculerSolde(c.montant_du, c.paiements_cotisation.map((p) => p.montant));
+  const annules = new Set(c.paiements_cotisation.map((p) => p.annule_paiement_id));
+  const recus = c.paiements_cotisation.filter((p) => p.montant > 0 && !annules.has(p.id)).sort((a, b) => a.id - b.id);
+  return (
+    <div className="carte flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg">{LIBELLES_NATURES[c.nature]} {c.saison}</h3>
+          <p className="text-sm text-encre-2">{club}{c.libelle ? ` · ${c.libelle}` : ""}</p>
+        </div>
+        <Pastille ton={TONS_ETATS[solde.etat]}>{LIBELLES_ETATS[solde.etat]}</Pastille>
+      </div>
+      <p>
+        <strong className="text-xl tabular-nums">{formaterFCFA(solde.reste > 0 ? solde.reste : solde.paye)}</strong>{" "}
+        <span className="text-encre-2">{solde.reste > 0 ? `à payer sur ${formaterFCFA(c.montant_du)}` : "payés"}</span>
+      </p>
+      {recus.length ? (
+        <ul className="flex flex-col divide-y divide-trait border-t border-trait text-sm">
+          {recus.map((p) => (
+            <li key={p.id} className="py-2">
+              Reçu le {new Date(p.recu_le).toLocaleDateString("fr-FR")} : {formaterFCFA(p.montant)}, {LIBELLES_MODES[p.mode]}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {solde.reste > 0 ? <p className="text-sm text-encre-2">Le paiement se fait à l&apos;accueil du club.</p> : null}
+    </div>
+  );
+}
+
 async function ContenuCompte() {
   const utilisateur = await exigerConnexion("/compte");
   const supabase = await createClient();
   const joueur = await lireMaFiche(utilisateur);
   const jourCourant = aujourdhui();
   const heureCourante = heureActuelle();
-  const [roles, { data: clubs }, { data: adhesions }, { data: departs }] = await Promise.all([
+  const [roles, { data: clubs }, { data: adhesions }, { data: departs }, { data: sommes, error: erreurCotisations }] = await Promise.all([
     lireMesRoles(utilisateur),
     supabase.from("clubs").select("id, nom, annulation_minutes_avant, departs_trou_10").order("nom"),
     joueur
-      ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant").eq("joueur_id", joueur.id)
-      : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null }[] }),
+      ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant, titulaire_id").eq("joueur_id", joueur.id)
+      : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null; titulaire_id: string | null }[] }),
     joueur
       ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart, nb_trous").eq("joueur_id", joueur.id)
         .neq("statut", "annulee").gte("jour", jourCourant).order("jour").order("heure")
       : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number; nb_trous: number }[] }),
+    joueur
+      ? supabase.from("cotisations")
+        .select("id, club_id, saison, nature, libelle, montant_du, paiements_cotisation(id, montant, mode, recu_le, annule_paiement_id)")
+        .eq("joueur_id", joueur.id).order("saison", { ascending: false }).order("nature")
+      : Promise.resolve({ data: [] as MaCotisation[], error: null }),
   ]);
+  if (erreurCotisations) throw new Error(`Lecture des cotisations impossible : ${erreurCotisations.message}`);
+  const saison = saisonCourante();
+  const mesCotisations = cotisationsAMontrer((sommes ?? []) as MaCotisation[], saison);
   const membre = Boolean(adhesions?.length);
   const compte = libelleCompte(utilisateur.email);
 
@@ -70,6 +119,29 @@ async function ContenuCompte() {
         )}
         {membre ? <Link href="/reserver" className="bouton bouton-principal sm:self-start">Réserver un départ</Link> : null}
       </section>
+
+      {membre ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xl">Ma cotisation</h2>
+          {adhesions?.map((a) => {
+            const club = clubs?.find((c) => c.id === a.club_id)?.nom;
+            const duClub = mesCotisations.filter((c) => c.club_id === a.club_id);
+            const aCetteSaison = duClub.some((c) => c.saison === saison && c.nature === "cotisation");
+            return (
+              <div key={a.club_id} className="flex flex-col gap-3">
+                {duClub.map((c) => <CarteCotisation key={c.id} cotisation={c} club={club} />)}
+                {aCetteSaison ? null : (
+                  <p className="text-encre-2">
+                    {a.titulaire_id
+                      ? `${club} : votre cotisation est comprise dans celle du titulaire de votre formule couple ou famille.`
+                      : `${club} : votre cotisation ${saison} n'est pas encore enregistrée. Renseignez-vous à l'accueil.`}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      ) : null}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl">Mes clubs</h2>
