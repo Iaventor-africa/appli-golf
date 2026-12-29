@@ -1,11 +1,11 @@
-// Foire aux questions, filtrée selon le compte : rôle dans le club, adhésion, ou simple visiteur.
+// Foire aux questions, filtrée selon le compte : rôle dans le club, adhésion, visiteur, ou personne non connectée.
 // Fonctions pures (testées). À mettre à jour dans la même modification que la fonctionnalité décrite.
 // Le dépôt est public : aucun identifiant, mot de passe ou nom de personne ici.
 import type { RolePersonnel } from "./roles.ts";
 import { heureCourte, libelleDelai, limite18Trous, type ReglagesDeparts } from "./departs.ts";
 
-/** À qui s'adresse une question. « sansClub » : compte créé mais pas encore rattaché à un club. */
-export type Public = "visiteur" | "sansClub" | "membre" | RolePersonnel;
+/** À qui s'adresse une question. « visiteur » : compte connecté sans adhésion ni rôle ; « anonyme » : pas connecté. */
+export type Public = "anonyme" | "visiteur" | "membre" | RolePersonnel;
 
 export type Profil = { connecte: boolean; adherent: boolean; roles: RolePersonnel[] };
 
@@ -19,13 +19,13 @@ export type Question = {
 export type Theme = { titre: string; questions: Question[] };
 
 export function publicsDuProfil(p: Profil): Public[] {
-  if (!p.connecte) return ["visiteur"];
+  if (!p.connecte) return ["anonyme"];
   const publics: Public[] = [...p.roles];
   if (p.adherent) publics.push("membre");
-  return publics.length ? publics : ["sansClub"];
+  return publics.length ? publics : ["visiteur"];
 }
 
-const TOUS: Public[] = ["visiteur", "sansClub", "membre", "accueil", "starter", "sportif", "comite", "admin"];
+const TOUS: Public[] = ["anonyme", "visiteur", "membre", "accueil", "starter", "sportif", "comite", "admin"];
 const PERSONNEL: Public[] = ["accueil", "starter", "sportif", "comite", "admin"];
 const DEPARTS: Public[] = ["accueil", "starter", "admin"];
 const FICHES: Public[] = ["accueil", "admin"];
@@ -36,35 +36,39 @@ export const THEMES: Theme[] = [
     titre: "Mon compte",
     questions: [
       {
-        question: "Comment créer mon compte ?", pour: ["visiteur"],
+        question: "Comment créer mon compte ?", pour: ["anonyme"],
         reponse: "Sur la page de connexion, choisissez « Créer un compte », puis indiquez votre prénom, votre nom, votre e-mail et un mot de passe. Si le club connaît déjà votre e-mail, prenez le même : votre fiche de membre est retrouvée toute seule.",
       },
       {
-        question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["visiteur"],
+        question: "Je n'arrive pas à me connecter. Que faire ?", pour: ["anonyme"],
         reponse: "Vérifiez l'adresse e-mail et le mot de passe, majuscules comprises. Si vous venez de créer votre compte, ouvrez d'abord le lien reçu par e-mail. Sinon, choisissez un nouveau mot de passe avec « Mot de passe oublié ? ».",
       },
       {
-        question: "J'ai oublié mon mot de passe. Que faire ?", pour: ["visiteur"],
+        question: "J'ai oublié mon mot de passe. Que faire ?", pour: ["anonyme"],
         reponse: "Sur la page de connexion, touchez « Mot de passe oublié ? » et indiquez votre e-mail. Ouvrez le lien reçu, puis choisissez un nouveau mot de passe. Si rien n'arrive, regardez dans les courriers indésirables, puis adressez-vous à l'accueil. Si vous vous connectez avec un simple identifiant, demandez à l'administrateur de l'appli.",
       },
       {
-        question: "Comment changer mon mot de passe ?", pour: ["sansClub", "membre", ...PERSONNEL],
+        question: "Comment changer mon mot de passe ?", pour: ["visiteur", "membre", ...PERSONNEL],
         reponse: "En bas de Mon golf, touchez « Changer mon mot de passe ». L'ancien vous est demandé. Vos autres appareils devront ensuite se reconnecter.",
       },
       {
-        question: "L'appli est-elle payante ?", pour: ["visiteur", "sansClub", "membre"],
+        question: "L'appli est-elle payante ?", pour: ["anonyme", "visiteur", "membre"],
         reponse: "Non, elle est gratuite pour les joueurs et pour les clubs. Cotisation, green fee et droit de jeu se règlent à l'accueil du club, pas dans l'appli.",
       },
       {
-        question: "Pourquoi ne puis-je pas encore réserver ?", pour: ["sansClub"],
-        reponse: "La réservation est ouverte aux membres d'un club, et votre compte n'est rattaché à aucun club pour l'instant. Demandez votre adhésion depuis Mon golf : dès que l'accueil l'accepte, vous pouvez réserver.",
+        question: "Puis-je jouer sans être membre d'un club ?", pour: ["anonyme", "visiteur"],
+        reponse: "Oui, en visiteur : créez votre compte, puis réservez votre départ, sans attendre de validation. Vous réglez votre green fee à l'accueil du club. Un club peut fermer la réservation aux visiteurs : il n'apparaît alors pas dans Réserver.",
       },
       {
-        question: "Comment demander mon adhésion à un club ?", pour: ["visiteur", "sansClub"],
+        question: "Je suis déjà membre, mais l'appli me traite en visiteur. Pourquoi ?", pour: ["visiteur"],
+        reponse: "Votre compte n'est pas encore relié à votre fiche de membre. Demandez votre adhésion depuis Mon golf avant de réserver. Dès que l'accueil l'accepte, vos départs à venir non réglés n'ont plus de green fee.",
+      },
+      {
+        question: "Comment demander mon adhésion à un club ?", pour: ["anonyme", "visiteur"],
         reponse: "Créez votre compte, puis dans Mon golf, partie « Mes clubs », touchez « Demander mon adhésion ». Vous pouvez ajouter un message pour l'accueil, par exemple si vous êtes déjà membre.",
       },
       {
-        question: "Où voir la réponse à ma demande d'adhésion ?", pour: ["sansClub"],
+        question: "Où voir la réponse à ma demande d'adhésion ?", pour: ["visiteur"],
         reponse: "Dans Mon golf, partie « Mes clubs » ; aucun e-mail n'est envoyé. Tant qu'elle est en attente, vous pouvez la retirer. En cas de refus, le motif s'affiche et vous pouvez refaire une demande.",
       },
       {
@@ -81,24 +85,24 @@ export const THEMES: Theme[] = [
     titre: "Réserver mon départ",
     questions: [
       {
-        question: "Comment réserver un départ ?", pour: ["membre"],
+        question: "Comment réserver un départ ?", pour: ["membre", "visiteur"],
         reponse: (r) => `Ouvrez Réserver, choisissez le jour, puis l'heure${r?.departs_trou_10 ? " et le trou de départ (1 ou 10)" : ""}, et 9 ou 18 trous.${r ? ` La réservation est ouverte jusqu'à ${jours(r.reservation_jours_avance)} à l'avance.` : ""} Votre départ apparaît ensuite dans Mon golf.`,
       },
       {
-        question: "Puis-je amener des invités ?", pour: ["membre"],
-        reponse: (r) => `Oui, écrivez leurs noms au moment de réserver${r ? `, dans la limite de ${joueurs(r.joueurs_max_par_depart)} par départ, vous compris` : ""}. Si vous annulez votre place, celles de vos invités sont annulées aussi.`,
+        question: "Puis-je amener des invités ?", pour: ["membre", "visiteur"],
+        reponse: (r) => `Oui, écrivez leurs noms au moment de réserver${r ? `, dans la limite de ${joueurs(r.joueurs_max_par_depart)} par départ, vous compris` : ""}. Si vous annulez votre place, celles de vos invités sont annulées aussi. Chaque invité règle son propre green fee à l'accueil. Il peut aussi créer son compte et réserver lui-même en visiteur.`,
       },
       {
-        question: "Jusqu'à quand puis-je annuler ?", pour: ["membre"],
+        question: "Jusqu'à quand puis-je annuler ?", pour: ["membre", "visiteur"],
         reponse: (r) => `${r ? `Vous annulez vous-même jusqu'à ${libelleDelai(r.annulation_minutes_avant)} avant le départ` : "Vous annulez vous-même jusqu'au délai fixé par le club"}, depuis Mon golf ou Réserver. Après, adressez-vous à l'accueil.`,
       },
       {
-        question: "Pourquoi une heure n'est-elle pas proposée ?", pour: ["membre"],
+        question: "Pourquoi une heure n'est-elle pas proposée ?", pour: ["membre", "visiteur"],
         reponse: (r) => `Elle est déjà passée, complète, ou bloquée par une compétition.${r && limite18Trous(r) < heureCourte(r.heure_dernier_depart) ? ` Après ${limite18Trous(r)}, seuls les 9 trous sont proposés.` : ""} Vous ne pouvez avoir qu'un départ par jour dans le même club.`,
       },
       {
-        question: "Les autres joueurs voient-ils mon nom ?", pour: ["membre"],
-        reponse: "Les autres membres voient votre prénom et l'initiale de votre nom. L'équipe du club voit votre nom complet.",
+        question: "Les autres joueurs voient-ils mon nom ?", pour: ["membre", "visiteur"],
+        reponse: "Les membres du club voient votre prénom et l'initiale de votre nom. Les visiteurs voient seulement que la place est prise. L'équipe du club voit votre nom complet.",
       },
     ],
   },
@@ -106,12 +110,21 @@ export const THEMES: Theme[] = [
     titre: "Prix du jeu",
     questions: [
       {
-        question: "Où voir le prix du green fee, du practice et des caddies ?", pour: ["visiteur"],
+        question: "Où voir le prix du green fee, du practice et des caddies ?", pour: ["anonyme"],
         reponse: "Dans la page Tarifs, une fois votre compte créé et connecté. Il n'est pas nécessaire d'être membre d'un club. Le paiement se fait à l'accueil du club.",
       },
       {
-        question: "Combien coûtent le green fee, le practice et les caddies ?", pour: ["sansClub", "membre", ...PERSONNEL],
+        question: "Combien coûtent le green fee, le practice et les caddies ?", pour: ["visiteur", "membre", ...PERSONNEL],
         reponse: "Les prix sont dans la page Tarifs, ouverte depuis Mon golf ou Réserver. Si ceux de l'année ne sont pas encore saisis, la page montre les derniers connus et le signale. Le paiement se fait à l'accueil du club.",
+      },
+    ],
+  },
+  {
+    titre: "Mon green fee",
+    questions: [
+      {
+        question: "Combien vais-je payer, et où ?", pour: ["visiteur"],
+        reponse: "Le montant s'affiche avant de réserver, puis dans Mon golf. Il est le même pour 9 et 18 trous, et suit le tarif du week-end les samedis, dimanches et jours fériés. Vous le réglez à l'accueil du club, où il est ensuite noté payé.",
       },
     ],
   },
@@ -168,6 +181,14 @@ export const THEMES: Theme[] = [
       {
         question: "Comment pointer les arrivées et les absents ?", pour: DEPARTS,
         reponse: "Touchez « Pointer l'arrivée » à côté du nom ; « Annuler l'arrivée » corrige une erreur. En fin de journée, le bouton « Marquer les non-arrivés comme absents » traite tous les joueurs restants.",
+      },
+      {
+        question: "Comment noter le green fee d'un visiteur ou d'un invité ?", pour: FICHES,
+        reponse: "Dans Départs, touchez « Green fee … à régler » à côté de son nom, puis confirmez la somme reçue. En cas d'erreur, « Remettre à régler » demande un motif. Si la personne est en fait membre, choisissez « Ne doit rien », avec un motif. Tout est conservé au journal.",
+      },
+      {
+        question: "Qui est marqué « Visiteur » sur la feuille ?", pour: DEPARTS,
+        reponse: "Un joueur qui a réservé avec son compte sans être membre du club. Il doit son green fee, comme chaque invité. L'accueil et l'administrateur notent les sommes reçues ; le starter voit ce qui reste à régler.",
       },
       {
         question: "Un joueur veut annuler trop tard. Que faire ?", pour: DEPARTS,
@@ -287,7 +308,15 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Comment changer les prix du green fee, du practice ou des caddies ?", pour: ["admin"],
-        reponse: "Dans Réglages, partie « Tarifs de jeu », modifiez les montants puis enregistrez. La page Tarifs des joueurs change aussitôt. Pour supprimer une ligne, videz son libellé.",
+        reponse: "Dans Réglages, partie « Tarifs de jeu », modifiez les montants puis enregistrez. La page Tarifs des joueurs change aussitôt, et les départs déjà réservés gardent leur prix. Pour les green fees, « S'applique » indique le prix de la semaine et celui du week-end. Pour supprimer une ligne, videz son libellé.",
+      },
+      {
+        question: "Comment ouvrir ou fermer la réservation aux visiteurs ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Réglages des départs », cochez ou décochez « Réservation ouverte aux visiteurs ». Il faut aussi un green fee de semaine et un de week-end dans les tarifs de jeu : sans eux, la réservation reste fermée aux visiteurs.",
+      },
+      {
+        question: "Comment ajouter un jour férié ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Jours fériés à venir ». Le green fee du week-end s'y applique, pour les réservations faites après l'ajout. Les fêtes civiles et chrétiennes de 2027 y sont déjà ; ajoutez les fêtes musulmanes dès que leur date est connue.",
       },
       {
         question: "Comment donner un rôle à une personne de l'équipe ?", pour: ["admin"],

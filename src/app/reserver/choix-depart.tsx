@@ -10,12 +10,16 @@ export type DepartAffiche = { heure: string; trou: number; joueurs: string[]; bl
 const places = (n: number) => (n <= 0 ? "Complet" : `${n} place${n > 1 ? "s" : ""}`);
 
 /** Grille des heures du jour ; toucher une heure ouvre le récapitulatif et la confirmation. */
-export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueursMax, limite18, empechement }: {
+export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueursMax, limite18, empechement, visiteur, greenFee }: {
   clubId: string; jour: string; libelleDuJour: string; departs: DepartAffiche[]; trous: number[]; joueursMax: number;
   /** Dernière heure de départ pour 18 trous (« HH:MM ») ; après, 9 trous seulement. */
   limite18: string;
   /** Raison pour laquelle la personne ne peut pas réserver ce jour-là ; la grille reste consultable. */
   empechement: string | null;
+  /** Compte sans adhésion à ce club : il doit son green fee et ne voit pas les noms des autres joueurs. */
+  visiteur: boolean;
+  /** Green fee du jour, déjà mis en forme ; null si le club n'en a pas publié ou s'il est gratuit. */
+  greenFee: string | null;
 }) {
   const [trou, setTrou] = useState(trous[0]);
   const [heure, setHeure] = useState<string | null>(null);
@@ -99,7 +103,7 @@ export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueu
               <button type="button" onClick={() => setHeure(null)} className="min-h-11 px-2 font-semibold text-encre-2 underline">Fermer</button>
             </div>
             <p className="text-sm text-encre-2">
-              {choisi.joueurs.length ? `Déjà inscrits : ${choisi.joueurs.join(", ")}` : "Personne n'est encore inscrit sur ce départ."}
+              {choisi.joueurs.length ? (visiteur ? `Joueurs déjà inscrits : ${choisi.joueurs.length}` : `Déjà inscrits : ${choisi.joueurs.join(", ")}`) : "Personne n'est encore inscrit sur ce départ."}
             </p>
             {empechement ? <p className="message bg-accent-pale text-accent">{empechement}</p>
               : libres <= 0 ? <p className="message message-refus">Ce départ est complet.</p> : (
@@ -124,10 +128,16 @@ export function ChoixDepart({ clubId, jour, libelleDuJour, departs, trous, joueu
                   ) : (
                     <p className="message bg-marque-pale text-marque">Après {limite18}, les départs se font en 9 trous.</p>
                   )}
+                  {visiteur ? (
+                    <p className="message bg-marque-pale text-marque">
+                      {greenFee ? <>Votre green fee : <strong>{greenFee}</strong>, à régler à l&apos;accueil.</> : "Aucun green fee ce jour-là."}
+                    </p>
+                  ) : null}
                   {libres > 1 ? (
                     <details>
                       <summary className="min-h-9 py-1 font-semibold text-marque">Ajouter des invités</summary>
                       <div className="mt-2 flex flex-col gap-2">
+                        {greenFee ? <p className="text-sm text-encre-2">Chaque invité règle son propre green fee à l&apos;accueil : {greenFee}.</p> : null}
                         {Array.from({ length: Math.min(libres - 1, 3) }, (_, i) => (
                           <input key={i} name={`invite_${i + 1}`} placeholder={`Nom de l'invité ${i + 1}`} aria-label={`Nom de l'invité ${i + 1}`} className="champ" />
                         ))}

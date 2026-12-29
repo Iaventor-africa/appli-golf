@@ -5,16 +5,26 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 ## Départs
 - Un départ toutes les 10 minutes, 4 joueurs au maximum, de 7 h à 17 h (Ol, 28 déc. 2026 ; à confirmer pour Nkoabe). Départ du trou 1 ou du trou 10 (Ol, 23 déc. 2026) : chaque trou a ses propres places au même horaire ; les départs du 10 s'ouvrent club par club. Tous ces réglages sont modifiables par l'administrateur du club.
 - Chaque départ se joue en 9 ou en 18 trous, au choix du joueur (Ol, 28 déc. 2026). Même green fee pour 9 et 18 trous. Une heure limite à part pour les 18 trous est réglable par club (vide = jusqu'au dernier départ).
-- Réservation ouverte 7 jours à l'avance pour les membres ; invités ajoutés par un membre ou par l'accueil (à confirmer).
+- Réservation ouverte 7 jours à l'avance pour les membres et les visiteurs ; invités ajoutés par le joueur ou par l'accueil (à confirmer).
 - Annulation libre par le joueur jusqu'à 1 h avant le départ (Ol, 23 déc. 2026, délai réglable par club) ; ensuite seul le personnel (accueil, starter, administrateur) peut retirer un joueur, avec un motif tracé. Un membre qui annule annule aussi ses invités.
-- Le membre voit les autres joueurs sous la forme « Prénom N. » ; le personnel voit les noms complets.
+- Le membre voit les autres joueurs sous la forme « Prénom N. » ; le personnel voit les noms complets ; le visiteur voit les places prises, sans les noms (à confirmer).
 - Le starter gère uniquement la feuille de départs (ajouts, arrivées, retraits).
 - Un joueur ne peut pas avoir deux départs le même jour dans le même club.
 - L'accueil enregistre les arrivées ; un joueur non arrivé est marqué absent en fin de journée.
 - Les jours de compétition, les créneaux de la compétition sont bloqués à la réservation.
 
+## Visiteurs
+- Un non-membre crée son compte et réserve lui-même, sans validation : c'est lui qui paie son green fee, pas le membre qui l'accompagne (Ol, 29 déc. 2026).
+- Visiteur = compte sans adhésion à ce club (un membre de l'autre club y est donc visiteur). Ce n'est pas un rôle à donner. Un membre suspendu ne réserve pas en visiteur.
+- Mêmes délais, invités et annulation que les membres (à confirmer).
+- Le visiteur et chaque invité doivent un green fee, figé à la réservation : prix du week-end les samedis, dimanches et jours fériés, prix de la semaine sinon ; même prix pour 9 et 18 trous.
+- L'accueil ou l'administrateur note le green fee reçu, le remet à régler (motif) ou en dispense (motif) ; tout est au journal. Réglé à l'accueil tant que le paiement en ligne n'est pas en service.
+- Un visiteur devenu membre ne doit plus rien sur ses départs à venir non réglés. Si son compte est relié à une fiche existante, ses départs suivent.
+- L'administrateur peut fermer la réservation aux visiteurs. Elle reste fermée tant que le club n'a pas publié ses green fees (cas de Nkoabe).
+- Jours fériés : liste par club, tenue par l'administrateur. Fêtes civiles et chrétiennes de 2027 préremplies ; les fêtes musulmanes sont à ajouter quand leur date est connue.
+
 ## Membres et cotisations
-- Un joueur crée son compte seul, puis demande son adhésion à un club depuis « Mon golf ». L'accueil (ou l'administrateur) accepte ou refuse, sans passer par le comité (Ol, 29 déc. 2026). D'ici là, il ne peut pas réserver.
+- Un joueur crée son compte seul, puis demande son adhésion à un club depuis « Mon golf ». L'accueil (ou l'administrateur) accepte ou refuse, sans passer par le comité (Ol, 29 déc. 2026). D'ici là, il réserve en visiteur.
 - Accepter demande une catégorie et une formule ; si le club a déjà une fiche pour cette personne, l'accueil relie le compte à cette fiche au lieu de créer un doublon (tracé au journal). Un refus exige un motif, montré au joueur et tracé au journal ; le joueur peut refaire une demande.
 - Une adhésion par joueur et par club : catégorie (membre, junior, corporate, invité), statut (actif, suspendu).
 - Une cotisation par membre et par saison. Un membre en retard peut réserver ; le blocage est une option du club.
@@ -69,10 +79,10 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - Pas de suppression : annulation par écriture inverse avec motif. Reçu numéroté par club.
 
 ### Paiement en ligne Orange Money (décidé par Ol le 29 déc. 2026, pas encore en service)
-- Préparé en base (`0014_paiement_en_ligne.sql`), fermé pour chaque club. Tant qu'il est fermé, tout se règle à l'accueil et les écrans ne changent pas.
-- Couvre la cotisation et le droit d'entrée (en entier ou en plusieurs fois) et le droit de jeu d'une compétition (en entier). Green fee : payé par le visiteur (non-membre) lui-même, qui crée son compte et réserve (Ol, 29 déc. 2026) ; à brancher quand la réservation des visiteurs enregistrera la somme due.
+- Préparé en base (`0016_paiement_en_ligne.sql`), fermé pour chaque club. Tant qu'il est fermé, tout se règle à l'accueil et les écrans ne changent pas.
+- Couvre la cotisation et le droit d'entrée (en entier ou en plusieurs fois) et le droit de jeu d'une compétition (en entier). Green fee du visiteur, en entier, pour lui seul (Ol, 29 déc. 2026) ; l'invité sans compte règle à l'accueil.
 - Seul le serveur confirme un paiement, après vérification auprès du prestataire ; le paiement s'ajoute alors tout seul à la fiche. L'accueil ne peut pas saisir ce mode à la main.
-- Une transaction ne compte qu'une fois. Montant différent ou somme déjà réglée : la demande passe « à vérifier », le club tranche.
+- Une transaction ne compte qu'une fois. Montant différent, somme déjà réglée ou plus due (départ annulé, visiteur devenu membre) : la demande passe « à vérifier », le club tranche.
 - L'argent arrive sur le compte marchand du club, jamais sur un autre. Détails et points à obtenir : `docs/paiement-orange-money.md`.
 
 ## Rôles

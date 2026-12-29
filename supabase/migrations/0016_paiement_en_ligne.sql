@@ -3,10 +3,10 @@
 --
 -- Principe : le joueur crée une demande ; le serveur l'envoie au prestataire ; seul le serveur, après avoir vérifié
 -- le résultat auprès du prestataire, la termine. Le navigateur ne peut jamais déclarer un paiement réussi.
--- Le green fee n'est pas couvert : l'appli n'enregistre pas encore qui en doit un.
+-- (0014 n'existe pas : ce numéro avait été réservé à cette migration, passée après 0015.)
 
 alter type public.mode_paiement add value 'orange_money';
-create type public.objet_paiement as enum ('cotisation', 'droit_jeu');
+create type public.objet_paiement as enum ('cotisation', 'droit_jeu', 'green_fee');
 create type public.statut_demande_paiement as enum ('en_attente', 'confirmee', 'echouee', 'a_verifier');
 
 -- Ouverture par club. Aucune politique d'écriture : l'ouverture se fait en base, quand le compte marchand
@@ -26,9 +26,10 @@ create table public.demandes_paiement (
   club_id uuid not null references public.clubs,
   joueur_id uuid not null references public.joueurs,
   objet public.objet_paiement not null,
-  -- Vidés si la cotisation ou l'inscription disparaît : la trace de l'argent reste.
+  -- Vidés si la cotisation, l'inscription ou la réservation disparaît : la trace de l'argent reste.
   cotisation_id uuid references public.cotisations on delete set null,
   inscription_id uuid references public.inscriptions_competition on delete set null,
+  reservation_id uuid references public.reservations_depart on delete set null,
   montant int not null check (montant > 0),
   statut public.statut_demande_paiement not null default 'en_attente',
   -- Numéro de transaction du prestataire : une même transaction ne compte qu'une fois.
@@ -39,10 +40,12 @@ create table public.demandes_paiement (
   cree_le timestamptz not null default now(),
   terminee_le timestamptz,
   check (cotisation_id is null or objet = 'cotisation'),
-  check (inscription_id is null or objet = 'droit_jeu')
+  check (inscription_id is null or objet = 'droit_jeu'),
+  check (reservation_id is null or objet = 'green_fee')
 );
 create unique index demandes_paiement_cotisation_en_cours on public.demandes_paiement (cotisation_id) where statut = 'en_attente';
 create unique index demandes_paiement_inscription_en_cours on public.demandes_paiement (inscription_id) where statut = 'en_attente';
+create unique index demandes_paiement_reservation_en_cours on public.demandes_paiement (reservation_id) where statut = 'en_attente';
 alter table public.demandes_paiement enable row level security;
 -- Lecture seule : les écritures passent par les fonctions ci-dessous.
 create policy demandes_paiement_lecture on public.demandes_paiement for select to authenticated
@@ -131,6 +134,47 @@ $$;
 revoke execute on function public.demander_paiement_droit_jeu from public, anon;
 grant execute on function public.demander_paiement_droit_jeu to authenticated;
 
+-- Le visiteur demande à payer son green fee, toujours en entier. Seulement le sien : l'invité sans compte règle à l'accueil.
+create function public.demander_paiement_green_fee(p_reservation uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  r public.reservations_depart;
+  attente int;
+  nouvelle uuid;
+begin
+  select * into r from public.reservations_depart where id = p_reservation and joueur_id = public.mon_joueur_id() for update;
+  if r.id is null then raise exception 'Réservation introuvable.' using errcode = 'P0002'; end if;
+  attente := public.exiger_paiement_en_ligne(r.club_id);
+  if r.statut = 'annulee' or r.green_fee_du is null or r.green_fee_paye then
+    raise exception 'Aucun green fee à payer.' using errcode = '22023';
+  end if;
+  update public.demandes_paiement set statut = 'echouee', terminee_le = now()
+  where reservation_id = r.id and statut = 'en_attente' and cree_le < now() - make_interval(mins => attente);
+  insert into public.demandes_paiement (club_id, joueur_id, objet, reservation_id, montant)
+  values (r.club_id, r.joueur_id, 'green_fee', r.id, r.green_fee_du) returning id into nouvelle;
+  return nouvelle;
+exception when unique_violation then
+  raise exception 'Un paiement est déjà en cours : validez-le sur votre téléphone ou patientez.' using errcode = '23505';
+end;
+$$;
+revoke execute on function public.demander_paiement_green_fee from public, anon;
+grant execute on function public.demander_paiement_green_fee to authenticated;
+
+-- Quand le compte d'un visiteur est relié à une fiche de membre (rattacher_demande_adhesion), ses réservations changent
+-- de fiche puis l'ancienne est supprimée : ses demandes de paiement suivent la réservation.
+create function public.suivre_reservation_payee() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.demandes_paiement set joueur_id = new.joueur_id where reservation_id = new.id;
+  return new;
+end;
+$$;
+revoke execute on function public.suivre_reservation_payee() from public, anon, authenticated;
+create trigger demandes_paiement_suivent
+  after update of joueur_id on public.reservations_depart
+  for each row when (new.joueur_id is not null and new.joueur_id is distinct from old.joueur_id)
+  execute function public.suivre_reservation_payee();
+
 -- Résultat d'une demande, donné par le serveur seul (service_role), après vérification auprès du prestataire.
 -- Peut être appelée plusieurs fois pour la même transaction : elle n'écrit qu'un paiement.
 create function public.terminer_demande_paiement(p_demande uuid, p_reussi boolean, p_reference text, p_montant int)
@@ -158,11 +202,15 @@ begin
     perform 1 from public.cotisations where id = d.cotisation_id for update;
     select c.montant_du - coalesce((select sum(p.montant) from public.paiements_cotisation p where p.cotisation_id = c.id), 0) >= d.montant
       into du from public.cotisations c where c.id = d.cotisation_id;
+  elsif d.objet = 'green_fee' then
+    -- Vide aussi quand le départ est annulé ou que le visiteur est devenu membre entre-temps.
+    select r.green_fee_du = d.montant and not r.green_fee_paye and r.statut <> 'annulee' into du
+      from public.reservations_depart r where r.id = d.reservation_id for update;
   else
     select not i.droit_paye into du from public.inscriptions_competition i where i.id = d.inscription_id for update;
   end if;
 
-  -- Montant différent, somme déjà réglée, cotisation ou inscription disparue : l'argent est tracé, le club tranche.
+  -- Montant différent, somme déjà réglée ou qui n'est plus due : l'argent est tracé, le club tranche.
   if p_montant is distinct from d.montant or not coalesce(du, false) then
     update public.demandes_paiement
     set statut = 'a_verifier', reference_externe = trim(p_reference), montant_recu = p_montant, terminee_le = now()
@@ -174,6 +222,8 @@ begin
     insert into public.paiements_cotisation (cotisation_id, club_id, montant, mode, recu_le, saisi_par)
     values (d.cotisation_id, d.club_id, d.montant, 'orange_money', public.aujourdhui_club(), d.joueur_id)
     returning id into ecriture;
+  elsif d.objet = 'green_fee' then
+    update public.reservations_depart set green_fee_paye = true where id = d.reservation_id;
   else
     update public.inscriptions_competition set droit_paye = true where id = d.inscription_id;
   end if;

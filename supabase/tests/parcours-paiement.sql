@@ -1,4 +1,5 @@
--- Parcours du paiement en ligne : fermé par défaut, demande, confirmation unique, échec, somme déjà réglée, droit de jeu.
+-- Parcours du paiement en ligne : fermé par défaut, demande, confirmation unique, échec, somme déjà réglée, droit de jeu,
+-- green fee d'un visiteur.
 -- À exécuter dans l'éditeur SQL de Supabase. Tout est annulé à la fin : le résultat s'affiche comme une
 -- « erreur » qui commence par PAIEMENT, et la base n'est pas modifiée.
 
@@ -16,6 +17,12 @@ declare
   d2 uuid;
   d3 uuid;
   dj uuid;
+  v uuid := gen_random_uuid();
+  fiche uuid := gen_random_uuid();
+  resa uuid;
+  resa2 uuid;
+  invite uuid;
+  dem uuid;
   n int;
   s text;
   etape text := 'préparation';
@@ -24,7 +31,7 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
   select u.id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', u.nom || '@exemple.invalid',
     jsonb_build_object('prenom', 'Test', 'nom', u.nom), now(), now()
-  from (values (accueil, 'paieaccueil'), (a, 'paie-a'), (b, 'paie-b')) as u(id, nom);
+  from (values (accueil, 'paieaccueil'), (a, 'paie-a'), (b, 'paie-b'), (v, 'paie-visiteur')) as u(id, nom);
   insert into public.roles values (accueil, ya, 'accueil');
   insert into public.adhesions (joueur_id, club_id) values (a, ya), (b, ya);
   insert into public.cotisations (id, club_id, joueur_id, saison, montant_du) values (cot, ya, a, 2099, 100000);
@@ -122,6 +129,43 @@ begin
   perform public.terminer_demande_paiement(dj, true, 'MP-5', 10000);
   reset role;
   if not (select droit_paye from public.inscriptions_competition where id = insc) then raise exception 'droit payé non noté'; end if;
+
+  etape := 'green fee : le visiteur paie le sien, pas celui de son invité';
+  insert into public.reservations_depart (club_id, jour, heure, joueur_id, reserve_par, green_fee_du)
+    values (ya, public.aujourdhui_club() + 40, '08:00', v, v, 25000) returning id into resa;
+  insert into public.reservations_depart (club_id, jour, heure, joueur_id, reserve_par, green_fee_du)
+    values (ya, public.aujourdhui_club() + 41, '08:00', v, v, 25000) returning id into resa2;
+  insert into public.reservations_depart (club_id, jour, heure, nom_invite, reserve_par, green_fee_du)
+    values (ya, public.aujourdhui_club() + 40, '08:00', 'Invité', v, 25000) returning id into invite;
+  begin perform public.demander_paiement_green_fee(resa); raise exception 'green fee d''un autre payé';
+  exception when no_data_found then null; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', v, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin perform public.demander_paiement_green_fee(invite); raise exception 'green fee de l''invité admis';
+  exception when no_data_found then null; end;
+  d1 := public.demander_paiement_green_fee(resa);
+  d2 := public.demander_paiement_green_fee(resa2);
+  dem := public.demander_adhesion(ya, null);
+  set local role service_role;
+  if public.terminer_demande_paiement(d1, true, 'MP-6', 25000) <> 'confirmee' then raise exception 'green fee non confirmé'; end if;
+  reset role;
+  if not (select green_fee_paye from public.reservations_depart where id = resa) then raise exception 'green fee payé non noté'; end if;
+  set local role authenticated;
+  begin perform public.demander_paiement_green_fee(resa); raise exception 'green fee payé deux fois';
+  exception when invalid_parameter_value then null; end;
+
+  etape := 'le visiteur devient membre : ses demandes suivent, le paiement tardif est à vérifier';
+  reset role;
+  insert into public.joueurs (id, prenom, nom) values (fiche, 'Test', 'Fiche');
+  insert into public.adhesions (joueur_id, club_id) values (fiche, ya);
+  perform set_config('request.jwt.claims', json_build_object('sub', accueil, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  perform public.rattacher_demande_adhesion(dem, fiche);
+  set local role service_role;
+  if public.terminer_demande_paiement(d2, true, 'MP-7', 25000) <> 'a_verifier' then raise exception 'green fee non dû encaissé'; end if;
+  reset role;
+  select count(*) into n from public.demandes_paiement where joueur_id = fiche;
+  if n <> 2 then raise exception 'demandes suivies : %', n; end if;
 
   raise exception 'PAIEMENT OK : fermé par défaut, une seule écriture par transaction, cas douteux signalés. Base inchangée.';
 exception when others then

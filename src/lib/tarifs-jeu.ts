@@ -10,6 +10,16 @@ export const LIBELLES_RUBRIQUES: Record<RubriqueTarif, string> = {
 
 export const RUBRIQUES = Object.keys(LIBELLES_RUBRIQUES) as RubriqueTarif[];
 
+/** À quels jours un green fee s'applique : c'est ce qui fixe la somme due par un visiteur. Vide pour une carte ou un forfait. */
+export type JoursGreenFee = "semaine" | "week_end";
+
+export const LIBELLES_JOURS: Record<JoursGreenFee, string> = {
+  semaine: "Du lundi au vendredi",
+  week_end: "Week-end et fériés",
+};
+
+export const JOURS_GREEN_FEE = Object.keys(LIBELLES_JOURS) as JoursGreenFee[];
+
 export type TarifJeu = { saison: number; rubrique: RubriqueTarif; libelle: string; montant: number };
 
 /**

@@ -60,7 +60,7 @@ function CarteCotisation({ cotisation: c, club }: { cotisation: MaCotisation; cl
 type MaDemande = { id: string; club_id: string; statut: StatutDemande; cree_le: string; motif_refus: string | null };
 
 /** Rejoindre un club : demander, suivre la réponse de l'accueil, redemander après un refus. */
-function DemandeAdhesion({ clubId, demande, discret }: { clubId: string; demande: MaDemande | null; discret: boolean }) {
+function DemandeAdhesion({ clubId, demande }: { clubId: string; demande: MaDemande | null }) {
   if (demande?.statut === "en_attente") {
     return (
       <div className="flex flex-col items-start gap-3">
@@ -78,7 +78,7 @@ function DemandeAdhesion({ clubId, demande, discret }: { clubId: string; demande
         <p className="message message-refus">Votre demande du {dateCourte(demande.cree_le)} a été refusée : {demande.motif_refus}</p>
       ) : null}
       <details>
-        <summary className={`bouton w-full ${demande || discret ? "bouton-clair" : "bouton-principal"}`}>
+        <summary className="bouton bouton-clair w-full">
           {demande ? "Refaire une demande" : "Demander mon adhésion"}
         </summary>
         <FormDepart action={demanderAdhesion} libelle="Envoyer la demande" className="flex flex-col gap-3 pt-3">
@@ -105,9 +105,9 @@ async function ContenuCompte() {
       ? supabase.from("adhesions").select("club_id, categorie, statut, index_courant, titulaire_id").eq("joueur_id", joueur.id)
       : Promise.resolve({ data: [] as { club_id: string; categorie: string; statut: string; index_courant: number | null; titulaire_id: string | null }[] }),
     joueur
-      ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart, nb_trous").eq("joueur_id", joueur.id)
+      ? supabase.from("reservations_depart").select("id, club_id, jour, heure, trou_depart, nb_trous, green_fee_du, green_fee_paye").eq("joueur_id", joueur.id)
         .neq("statut", "annulee").gte("jour", jourCourant).order("jour").order("heure")
-      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number; nb_trous: number }[] }),
+      : Promise.resolve({ data: [] as { id: string; club_id: string; jour: string; heure: string; trou_depart: number; nb_trous: number; green_fee_du: number | null; green_fee_paye: boolean }[] }),
     joueur
       ? supabase.from("cotisations")
         .select("id, club_id, saison, nature, libelle, montant_du, paiements_cotisation(id, montant, mode, recu_le, annule_paiement_id)")
@@ -143,6 +143,9 @@ async function ContenuCompte() {
                   <div className="min-w-44 flex-1">
                     <p className="font-semibold first-letter:uppercase">{libelleJour(d.jour)}</p>
                     <p className="text-sm text-encre-2">{club?.departs_trou_10 ? `Trou ${d.trou_depart} · ` : ""}{d.nb_trous} trous · {club?.nom}</p>
+                    {d.green_fee_du ? (
+                      <p className="text-sm font-semibold">Green fee {formaterFCFA(d.green_fee_du)} {d.green_fee_paye ? "payé" : "à régler à l'accueil"}</p>
+                    ) : null}
                   </div>
                   {club && peutAnnulerSoiMeme(d.jour, d.heure, jourCourant, heureCourante, club.annulation_minutes_avant) ? (
                     <FormDepart action={annulerMaReservation} libelle="Annuler" style="danger" className="flex flex-wrap gap-2">
@@ -155,11 +158,11 @@ async function ContenuCompte() {
           </ul>
         ) : (
           <p className="text-encre-2">
-            {membre ? "Aucun départ réservé pour l'instant." : "La réservation est ouverte aux membres. Demandez votre adhésion à votre club ci-dessous : l'accueil vous répondra ici."}
+            {membre ? "Aucun départ réservé pour l'instant." : "Aucun départ réservé. Vous pouvez réserver en visiteur et régler votre green fee à l'accueil. Si vous êtes membre d'un club, demandez d'abord votre adhésion ci-dessous."}
           </p>
         )}
         <div className="flex flex-col gap-2 sm:flex-row">
-          {membre ? <Link href="/reserver" className="bouton bouton-principal">Réserver un départ</Link> : null}
+          <Link href="/reserver" className="bouton bouton-principal">Réserver un départ</Link>
           <Link href="/tarifs" className="bouton bouton-clair">Voir les tarifs</Link>
         </div>
       </section>
@@ -203,7 +206,7 @@ async function ContenuCompte() {
                       <Pastille ton={adhesion.statut === "actif" ? "ok" : "refus"}>
                         {LIBELLES_CATEGORIES[adhesion.categorie as LigneMembre["categorie"]]} · {adhesion.statut}
                       </Pastille>
-                    ) : <p className="text-sm text-encre-2">Pas d&apos;adhésion enregistrée</p>}
+                    ) : <Pastille>Visiteur</Pastille>}
                   </div>
                 </div>
                 {adhesion ? (
@@ -211,7 +214,7 @@ async function ContenuCompte() {
                     Index club <strong className="ml-1 text-xl text-encre">{afficherIndex(adhesion.index_courant)}</strong>
                   </p>
                 ) : joueur ? (
-                  <DemandeAdhesion clubId={club.id} discret={membre} demande={demandeAMontrer((demandes ?? []) as MaDemande[], club.id)} />
+                  <DemandeAdhesion clubId={club.id} demande={demandeAMontrer((demandes ?? []) as MaDemande[], club.id)} />
                 ) : null}
                 {mesRoles.length > 0 ? (
                   <div className="mt-auto flex flex-col gap-2 border-t border-trait pt-3">
