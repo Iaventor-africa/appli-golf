@@ -2,6 +2,7 @@ import Link from "next/link";
 import { exigerRole } from "@/lib/auth";
 import { rolesDansClub } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
+import { compterDemandes } from "@/lib/demandes-attente";
 import { LIBELLES_CATEGORIES, afficherIndex, filtrerMembres, trierMembres, type LigneMembre } from "@/lib/membres";
 import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
 
@@ -17,12 +18,13 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
   const { roles } = await exigerRole(clubId);
   const peutAjouter = rolesDansClub(roles, clubId).some((r) => r === "accueil" || r === "admin");
   const supabase = await createClient();
-  const [{ data: club }, { data, error }] = await Promise.all([
+  const [{ data: club }, { data, error }, demandes] = await Promise.all([
     supabase.from("clubs").select("nom").eq("id", clubId).maybeSingle(),
     supabase
       .from("adhesions")
       .select("joueur_id, categorie, statut, index_courant, joueurs!adhesions_joueur_id_fkey(prenom, nom, telephone, compte_id)")
       .eq("club_id", clubId),
+    compterDemandes(clubId, peutAjouter),
   ]);
   if (error) throw new Error(`Lecture des membres impossible : ${error.message}`);
 
@@ -47,6 +49,13 @@ async function ListeMembres({ params, searchParams }: PageProps<"/club/[clubId]/
       <Titre detail={`${club?.nom} · ${membres.length} membres, dont ${actifs} actifs`} action={peutAjouter ? (
         <Link href={`/club/${clubId}/membres/nouveau`} className="bouton bouton-principal">Ajouter un membre</Link>
       ) : null}>Membres</Titre>
+
+      {peutAjouter ? (
+        <Link href={`/club/${clubId}/membres/demandes`} className="carte flex items-center gap-3 hover:border-marque">
+          <span className="flex-1 font-semibold">Demandes d&apos;adhésion</span>
+          <Pastille ton={demandes ? "alerte" : "neutre"}>{demandes ? `${demandes} à traiter` : "Aucune en attente"}</Pastille>
+        </Link>
+      ) : null}
 
       <form role="search" className="flex gap-2">
         <input name="q" type="search" defaultValue={recherche} placeholder="Nom, prénom ou téléphone" aria-label="Rechercher un membre" className="champ" />

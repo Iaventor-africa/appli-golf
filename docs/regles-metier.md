@@ -14,6 +14,8 @@ Les valeurs chiffrées sont des paramètres par club. « À confirmer » = hypot
 - Les jours de compétition, les créneaux de la compétition sont bloqués à la réservation.
 
 ## Membres et cotisations
+- Un joueur crée son compte seul, puis demande son adhésion à un club depuis « Mon golf ». L'accueil (ou l'administrateur) accepte ou refuse, sans passer par le comité (Ol, 29 déc. 2026). D'ici là, il ne peut pas réserver.
+- Accepter demande une catégorie et une formule ; si le club a déjà une fiche pour cette personne, l'accueil relie le compte à cette fiche au lieu de créer un doublon (tracé au journal). Un refus exige un motif, montré au joueur et tracé au journal ; le joueur peut refaire une demande.
 - Une adhésion par joueur et par club : catégorie (membre, junior, corporate, invité), statut (actif, suspendu).
 - Une cotisation par membre et par saison. Un membre en retard peut réserver ; le blocage est une option du club.
 - Saison = année civile. Tarifs par club et par saison, sous forme de formules saisies par l'administrateur du club
