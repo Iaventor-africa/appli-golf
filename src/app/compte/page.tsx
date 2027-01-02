@@ -236,6 +236,14 @@ async function ContenuCompte() {
         </ul>
       </section>
 
+      <section className="carte flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="min-w-52 flex-1">
+          <h2 className="text-lg">Green Legacy, le jeu</h2>
+          <p className="text-sm text-encre-2">Ramassez les déchets sur les 18 trous du parcours de Yaoundé.</p>
+        </div>
+        <Link href="/jeu" className="bouton bouton-clair">Jouer</Link>
+      </section>
+
       <AideInstallation />
       <div className="flex flex-wrap gap-3">
         <Link href="/compte/mot-de-passe" className="bouton bouton-clair">Changer mon mot de passe</Link>

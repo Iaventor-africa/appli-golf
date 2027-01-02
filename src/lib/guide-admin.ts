@@ -238,8 +238,16 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
-    numero: "1.13", date: "2027-01-02", titre: "Nom des équipes modifiable",
+    numero: "1.14", date: "2027-01-02", titre: "Nom des équipes modifiable",
     nouveautes: ["Le nom d'une équipe ou d'un joueur sans fiche se change dans le tableau des inscrits, pour y ajouter les joueurs au fur et à mesure."],
+  },
+  {
+    numero: "1.13", date: "2027-01-02", titre: "Green Legacy, le jeu",
+    nouveautes: [
+      "Un jeu ouvert à tous, depuis l'accueil et Mon golf, pour sensibiliser au ramassage des déchets sur le parcours.",
+      "L'appli et le site broadband.energy affichent la même version du jeu : une seule mise à jour suffit.",
+      "Les poubelles du jeu sont offertes par Blasian International Freight Forwarding Co.",
+    ],
   },
   {
     numero: "1.12", date: "2027-01-02", titre: "Parcours spéciaux et équipes",

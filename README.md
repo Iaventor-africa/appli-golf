@@ -54,6 +54,7 @@ vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'aff
 | --- | --- |
 | `/connexion` | Connexion et création de compte |
 | `/mot-de-passe-oublie` | Tout le monde : demande d'un lien par e-mail |
+| `/jeu` | Tout le monde : le jeu Green Legacy (mise à jour : `docs/green-legacy.md`) |
 | `/compte/mot-de-passe` | Compte connecté : changer son mot de passe |
 | `/compte` | Compte connecté : clubs, adhésions, rôles |
 | `/club/[clubId]` | Tout rôle du personnel dans ce club |

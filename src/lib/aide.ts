@@ -86,6 +86,15 @@ export const THEMES: Theme[] = [
     ],
   },
   {
+    titre: "Le jeu Green Legacy",
+    questions: [
+      {
+        question: "C'est quoi, Green Legacy ?", pour: TOUS,
+        reponse: "Un jeu gratuit pour sensibiliser les membres et le personnel au ramassage des déchets sur le parcours. On l'ouvre depuis l'accueil de l'appli ou depuis Mon golf, sans compte. Le score reste sur votre appareil.",
+      },
+    ],
+  },
+  {
     titre: "Réserver mon départ",
     questions: [
       {

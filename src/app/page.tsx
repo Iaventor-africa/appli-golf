@@ -47,6 +47,9 @@ export default function Accueil() {
             </li>
           ))}
         </ul>
+        <p>
+          <Link href="/jeu" className="lien">Jouer à Green Legacy</Link>, le jeu pour un parcours sans déchets.
+        </p>
         <AideInstallation />
       </section>
     </main>
