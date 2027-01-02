@@ -311,7 +311,7 @@ let annonce={texte:'LA PRESIDENTS\' CUP DU 15 AU 20 FÉVRIER 2027 APPROCHE, ET L
 let poubelles={merci:'Blasian vous remercie'};
 fetch('reglages.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(r=>{if(r&&r.annonce&&typeof r.annonce.texte==='string')annonce=r.annonce;if(r&&r.poubelles&&typeof r.poubelles.merci==='string')poubelles=r.poubelles}).catch(()=>{});
 const defile=()=>{const d=new Date(),j=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return(annonce.texte&&(!annonce.jusquau||j<=annonce.jusquau)?annonce.texte.toUpperCase()+'  ':'')+SUITE};
-const SUITE='AU PIED DU MONT FÉBÉ, JEAN CALVIN, CADDIE AU GILET VERT, NETTOIE LES 18 TROUS DU GOLF & COUNTRY CLUB DE YAOUNDÉ.  BROADBAND ENERGY SOUTIENT L\'INITIATIVE.  LES POUBELLES SONT OFFERTES PAR BLASIAN INTERNATIONAL FREIGHT FORWARDING CO.  RAMASSEZ TOUT, VIDEZ VOTRE SAC AUX BORNES DE TRI, ET GARE AUX SINGES !  SUR LE VRAI PARCOURS AUSSI, CHAQUE DÉCHET RAMASSÉ COMPTE.        ';
+const SUITE='AU PIED DU MONT FÉBÉ, JEAN CALVIN, CADDIE AU GILET VERT, NETTOIE LES 18 TROUS DU GOLF & COUNTRY CLUB DE YAOUNDÉ.  BROADBAND ENERGY SOUTIENT L\'INITIATIVE.  BLASIAN INTERNATIONAL FREIGHT FORWARDING CO. EST LE PREMIER À REJOINDRE BROADBAND, EN SPONSORISANT LES POUBELLES.  RAMASSEZ TOUT, VIDEZ VOTRE SAC AUX BORNES DE TRI, ET GARE AUX SINGES !  SUR LE VRAI PARCOURS AUSSI, CHAQUE DÉCHET RAMASSÉ COMPTE.        ';
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function titre(){const t=G.t,X=(t*1.1%440)-40|0;
   for(let y=0;y<200;y+=4){const f=Math.min(1,y/110);g.fillStyle=`rgb(${[[28,120],[96,190],[160,216]].map(([a,b])=>Math.round((a+(b-a)*f)/8)*8)})`;g.fillRect(0,y,320,4)}
