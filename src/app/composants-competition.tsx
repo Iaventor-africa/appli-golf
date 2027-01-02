@@ -77,10 +77,10 @@ export function PastilleCarte({ statut }: { statut: CarteJoueur["statut_carte"] 
 }
 
 /** Carte complète en tableau : saisie ou correction sur grand écran (secrétariat), lecture sinon. */
-export function FormCarte({ carte, trous, modifiable, peutSigner }: {
-  carte: CarteJoueur; trous: Trou[]; modifiable: boolean; peutSigner: boolean;
+export function FormCarte({ carte, trous, formule, modifiable, peutSigner }: {
+  carte: CarteJoueur; trous: Trou[]; formule: Formule; modifiable: boolean; peutSigner: boolean;
 }) {
-  const recus = coupsRecusCarte(carte.index_jeu, trous);
+  const recus = coupsRecusCarte(carte.index_jeu, trous, formule);
   const total = Object.values(carte.scores).reduce((a, b) => a + b, 0);
   return (
     <div className="carte flex flex-col gap-3">
