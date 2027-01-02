@@ -99,6 +99,18 @@ export async function renommerInscrit(_etat: Etat, formData: FormData): Promise<
   return { message: "Nom modifié." };
 }
 
+/** Index de jeu d'un inscrit pour cette compétition seulement (tracé au journal) ; l'index du club ne change pas. */
+export async function fixerIndexJeu(_etat: Etat, formData: FormData): Promise<Etat> {
+  const saisie = texte(formData, "index_jeu");
+  const index = Number(saisie);
+  if (!saisie || !Number.isInteger(index) || index < 0 || index > 54) return { erreur: "Un nombre entier entre 0 et 54." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fixer_index_jeu", { inscription: texte(formData, "inscription_id"), p_index: index });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: "Index modifié." };
+}
+
 export async function desinscrireCompetition(_etat: Etat, formData: FormData): Promise<Etat> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("desinscrire_competition", { inscription: texte(formData, "inscription_id") });

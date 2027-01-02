@@ -311,6 +311,14 @@ export const THEMES: Theme[] = [
         reponse: "Dans la page Parcours, remplissez « Nouveau parcours » : son nom, son nombre de trous (de 1 à 18), puis le par et la difficulté de chaque trou. Le parcours habituel ne change pas. Pour jouer sans index, mettez 0 au pourcentage de l'index en créant la compétition.",
       },
       {
+        question: "Comment changer l'index d'une équipe ou d'un joueur ?", pour: ORGANISE,
+        reponse: "Dans le tableau des inscrits, changez le nombre de la colonne « Index de jeu », puis « OK ». Il ne vaut que pour cette compétition et se retire du score brut pour donner le net. Une équipe ou un joueur sans fiche commence à 0. L'index du club ne change pas.",
+      },
+      {
+        question: "Les heures de départ sont-elles obligatoires ?", pour: ORGANISE,
+        reponse: "Non. « Ouvrir la saisie sans heures » permet de saisir les scores sans tirage. Le secrétariat sportif ou l'administrateur saisit alors les cartes, et aucune heure n'est bloquée à la réservation.",
+      },
+      {
         question: "Puis-je refaire le tirage ?", pour: ORGANISE,
         reponse: "Oui, tant qu'aucun score n'est saisi. Pensez à republier les départs ensuite.",
       },

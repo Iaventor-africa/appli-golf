@@ -65,6 +65,8 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - Carte de score numérique (Ol, 28 déc. 2026) : saisie sur téléphone trou par trou, par le joueur ou un joueur de sa partie ; contresignée par un autre joueur de la partie, validée par le secrétariat sportif. Toute correction après signature fait tomber la signature ; un renvoi en saisie par le secrétariat exige un motif, tracé au journal.
 - Formules en service : Stableford individuel et stroke play net ; le scramble à 2 viendra ensuite.
 - Parcours spécial : de 1 à 18 trous, à côté du parcours habituel (Ol, 2 janv. 2027, cross Dagobert : 5 trous, par 26, pars non homologués). Seules les cartes de 9 et 18 trous peuvent compter pour l'index.
+- Index de jeu d'un inscrit modifiable par le secrétariat ou l'administrateur, pour la compétition seulement, tracé au journal (Ol, 2 janv. 2027) ; 0 au départ pour une équipe. Parcours spécial en stroke play : net = brut − index de jeu, sans répartition par trou.
+- Heures de départ facultatives (Ol, 2 janv. 2027) : la saisie peut s'ouvrir sans tirage ; le secrétariat saisit alors les cartes.
 - Sans index (pourcentage 0) : stroke play brut, un seul classement.
 - Une équipe ou un joueur sans fiche est inscrit par son nom, par le personnel ; le secrétariat saisit et valide sa carte d'après la carte papier signée, sans contresignature dans l'appli. Ce nom reste modifiable par le personnel tant que la compétition n'est pas terminée.
 - Classements brut et net ; départage sur les 9, 6, 3 derniers trous puis le dernier.
