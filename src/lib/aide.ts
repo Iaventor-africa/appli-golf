@@ -295,7 +295,7 @@ export const THEMES: Theme[] = [
       },
       {
         question: "Comment inscrire une équipe ou un joueur sans fiche ?", pour: ["accueil", "sportif", "admin"],
-        reponse: "Ouvrez la compétition depuis l'espace du club, écrivez le nom dans « Équipe, ou joueur sans fiche », puis « Inscrire ce nom ». Le secrétariat sportif ou l'administrateur saisit sa carte, d'après la carte papier signée, et la valide directement.",
+        reponse: "Ouvrez la compétition depuis l'espace du club, écrivez le nom dans « Équipe, ou joueur sans fiche », puis « Inscrire ce nom ». Pour ajouter ensuite les joueurs d'une équipe, modifiez son nom dans le tableau, puis « OK », même après la publication des départs. Le secrétariat sportif ou l'administrateur saisit sa carte, d'après la carte papier signée, et la valide directement.",
       },
       {
         question: "Comment créer un parcours spécial, par exemple un cross de 5 trous ?", pour: ["admin"],

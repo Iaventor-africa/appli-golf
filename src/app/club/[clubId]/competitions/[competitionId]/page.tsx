@@ -8,7 +8,7 @@ import { formaterFCFA } from "@/lib/cotisations";
 import { heureCourte, libelleJour } from "@/lib/departs";
 import {
   basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
-  publierTirage, tirerDeparts, validerCarte,
+  publierTirage, renommerInscrit, tirerDeparts, validerCarte,
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Classements, FormCarte, ListeDepartsCompetition, PastilleCarte, chargerCompetition } from "@/app/composants-competition";
@@ -90,7 +90,14 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
           <tbody className="divide-y divide-trait">
             {inscrits.map((i) => (
               <tr key={i.inscription_id} className="align-middle">
-                <td className="py-2 pl-4 font-semibold sm:pl-5">{i.nom}</td>
+                <td className="py-2 pl-4 font-semibold sm:pl-5">
+                  {encaisse && !i.joueur_id && c.statut !== "terminee" ? (
+                    <FormDepart action={renommerInscrit} libelle="OK" style="discret" className="flex flex-nowrap items-center gap-1 pr-2">
+                      <input type="hidden" name="inscription_id" value={i.inscription_id} />
+                      <input key={i.nom} name="nom" required maxLength={60} defaultValue={i.nom} className={`${champ} w-64`} aria-label={`Nom de ${i.nom}`} />
+                    </FormDepart>
+                  ) : i.nom}
+                </td>
                 <td>{i.index_jeu}</td>
                 <td>
                   {organise && c.statut !== "terminee" ? (

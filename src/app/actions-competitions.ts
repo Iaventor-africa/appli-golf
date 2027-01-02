@@ -86,6 +86,19 @@ export async function inscrireNomCompetition(_etat: Etat, formData: FormData): P
   return { message: "Inscription enregistrée." };
 }
 
+/** Change le nom d'une équipe ou d'un joueur sans fiche, par exemple pour ajouter les noms des joueurs. */
+export async function renommerInscrit(_etat: Etat, formData: FormData): Promise<Etat> {
+  const nom = texte(formData, "nom");
+  if (!nom || nom.length > 60) return { erreur: "Indiquez un nom de 60 caractères au plus." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("inscriptions_competition").update({ nom_libre: nom })
+    .eq("id", texte(formData, "inscription_id")).is("joueur_id", null).select("id");
+  if (error) return { erreur: error.code === "23505" ? "Ce nom est déjà inscrit." : messageErreur(error) };
+  if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };
+  rafraichir();
+  return { message: "Nom modifié." };
+}
+
 export async function desinscrireCompetition(_etat: Etat, formData: FormData): Promise<Etat> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("desinscrire_competition", { inscription: texte(formData, "inscription_id") });
