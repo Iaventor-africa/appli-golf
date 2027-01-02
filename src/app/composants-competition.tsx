@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import {
-  LIBELLES_CARTES, classer, coupsRecusCarte, type CarteJoueur, type Formule, type Trou,
+  LIBELLES_CARTES, classer, coupsRecusCarte, enEquipe, type CarteJoueur, type Formule, type Trou,
 } from "@/lib/competitions";
 import { heureCourte } from "@/lib/departs";
 import { enregistrerCarte, signerCarte } from "./actions-competitions";
@@ -10,20 +10,30 @@ import { Pastille } from "./composants/cadre";
 export type Inscrit = {
   inscription_id: string; joueur_id: string; nom: string; index_jeu: number; droit_paye: boolean;
   heure_depart: string | null; ordre: number | null; statut_carte: CarteJoueur["statut_carte"]; est_moi: boolean; je_marque: boolean;
+  /** Formules par équipe : « nom » réunit les deux joueurs, le partenaire est null tant qu'il manque. */
+  nom_joueur: string; partenaire_id: string | null; nom_partenaire: string | null; droit_paye_partenaire: boolean;
 };
 
 export type Competition = {
   id: string; club_id: string; nom: string; jour: string; formule: Formule; pourcentage_index: number;
+  part_petit_index: number; part_grand_index: number;
   date_limite_inscription: string; droit_jeu: number; heure_premier_depart: string; taille_parties: number;
   statut: "brouillon" | "inscriptions" | "tirage_publie" | "terminee"; parcours_id: string;
   parcours: { nom: string; nb_trous: number } | null;
 };
 
+/** Ce que la formule retire ou donne, en clair. */
+export function libelleHandicap(c: Competition): string {
+  return enEquipe(c.formule)
+    ? `${c.part_petit_index} % du plus petit index + ${c.part_grand_index} % du plus grand`
+    : `${c.pourcentage_index} % de l'index`;
+}
+
 /** Compétition, trous du parcours, inscrits (avec noms) et scores. null si introuvable ou non visible. */
 export async function chargerCompetition(competitionId: string) {
   const supabase = await createClient();
   const { data: competition } = await supabase.from("competitions")
-    .select("id, club_id, nom, jour, formule, pourcentage_index, date_limite_inscription, droit_jeu, heure_premier_depart, taille_parties, statut, parcours_id, parcours(nom, nb_trous)")
+    .select("id, club_id, nom, jour, formule, pourcentage_index, part_petit_index, part_grand_index, date_limite_inscription, droit_jeu, heure_premier_depart, taille_parties, statut, parcours_id, parcours(nom, nb_trous)")
     .eq("id", competitionId).maybeSingle();
   if (!competition) return null;
   const [{ data: trous }, { data: inscrits, error }] = await Promise.all([
@@ -37,6 +47,7 @@ export async function chargerCompetition(competitionId: string) {
     : { data: [] };
   const cartes: CarteJoueur[] = liste.map((i) => ({
     inscription_id: i.inscription_id, nom: i.nom, index_jeu: i.index_jeu, statut_carte: i.statut_carte,
+    equipe: enEquipe(competition.formule as Formule),
     scores: Object.fromEntries((scores ?? []).filter((s) => s.inscription_id === i.inscription_id).map((s) => [s.trou, s.coups])),
   }));
   return { competition: competition as unknown as Competition, trous: (trous ?? []) as Trou[], inscrits: liste, cartes };
@@ -80,13 +91,13 @@ export function PastilleCarte({ statut }: { statut: CarteJoueur["statut_carte"] 
 export function FormCarte({ carte, trous, modifiable, peutSigner }: {
   carte: CarteJoueur; trous: Trou[]; modifiable: boolean; peutSigner: boolean;
 }) {
-  const recus = coupsRecusCarte(carte.index_jeu, trous);
+  const recus = carte.equipe ? {} : coupsRecusCarte(carte.index_jeu, trous);
   const total = Object.values(carte.scores).reduce((a, b) => a + b, 0);
   return (
     <div className="carte flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold">{carte.nom}</p>
-        <span className="text-sm text-encre-2">index de jeu {carte.index_jeu}{total ? ` · ${total} coups` : ""}</span>
+        <span className="text-sm text-encre-2">{carte.equipe ? "handicap d'équipe" : "index de jeu"} {carte.index_jeu}{total ? ` · ${total} coups` : ""}</span>
         <PastilleCarte statut={carte.statut_carte} />
       </div>
       <FormDepart action={enregistrerCarte} libelle="Enregistrer la carte" style="discret" className="flex flex-col gap-3">
@@ -127,7 +138,7 @@ export function Classements({ cartes, trous, formule }: { cartes: CarteJoueur[];
           <table className="w-full text-left">
             <thead className="border-b border-trait text-sm text-encre-2">
               <tr>
-                <th className="py-2 pl-4 font-semibold">Rang</th><th className="font-semibold">Joueur</th>
+                <th className="py-2 pl-4 font-semibold">Rang</th><th className="font-semibold">{enEquipe(formule) ? "Équipe" : "Joueur"}</th>
                 <th className="text-right font-semibold">{formule === "stableford" ? "Points" : "Score"}</th>
                 <th className="pr-4 pl-3 font-semibold"><span className="sr-only">Carte</span></th>
               </tr>

@@ -8,6 +8,7 @@ import { creerCompetition } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
 import { Icone } from "@/app/composants/icones";
+import { ChampsFormule } from "./champs-formule";
 
 export default function Competitions({ params }: PageProps<"/club/[clubId]/competitions">) {
   return <Cadre params={params} largeur="moyenne"><Contenu params={params} /></Cadre>;
@@ -77,24 +78,12 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions">
                   {parcours.map((p) => <option key={p.id} value={p.id}>{p.nom} ({p.nb_trous} trous)</option>)}
                 </select>
               </label>
-              <label className="etiquette">Formule
-                <select name="formule" className="champ">
-                  {Object.entries(LIBELLES_FORMULES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </label>
-              <label className="etiquette">Pourcentage de l&apos;index
-                <input name="pourcentage_index" type="number" min={0} max={100} defaultValue={100} className="champ" />
-              </label>
+              <ChampsFormule />
               <label className="etiquette">Droit de jeu (FCFA, réglé à l&apos;accueil)
                 <input name="droit_jeu" inputMode="numeric" defaultValue={0} className="champ" />
               </label>
               <label className="etiquette">Premier départ
                 <input name="heure_premier_depart" type="time" defaultValue="08:00" className="champ" />
-              </label>
-              <label className="etiquette">Joueurs par partie
-                <select name="taille_parties" defaultValue="4" className="champ">
-                  <option value="2">2</option><option value="3">3</option><option value="4">4</option>
-                </select>
               </label>
             </FormDepart>
           )}

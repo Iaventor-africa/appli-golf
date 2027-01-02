@@ -2,12 +2,29 @@
 // Fonctions pures (testées). Règles : docs/regles-metier.md § Compétitions.
 import { coupsRecusParTrou } from "./index-club.ts";
 
-export type Formule = "stableford" | "stroke_net";
+export type Formule = "stableford" | "stroke_net" | "scramble_2";
 
 export const LIBELLES_FORMULES: Record<Formule, string> = {
   stableford: "Stableford individuel",
   stroke_net: "Stroke play net",
+  scramble_2: "Scramble à 2 (stroke play)",
 };
+
+/** Formule jouée par équipes de deux, avec une seule carte par équipe. */
+export function enEquipe(formule: Formule): boolean {
+  return formule === "scramble_2";
+}
+
+/** Valeurs par défaut du handicap d'équipe ; celles d'une compétition sont en base (0019). */
+export const PARTS_SCRAMBLE = { petit: 35, grand: 15 } as const;
+
+/** Règles du scramble à 2 affichées aux joueurs (Ol, 2 janv. 2027). Le handicap est ajouté par l'écran. */
+export const REGLES_SCRAMBLE: { titre: string; texte: string }[] = [
+  { titre: "Déroulement", texte: "Les deux équipes partent ensemble. À chaque coup, les deux partenaires frappent, choisissent leur meilleure balle, marquent son emplacement et rejouent tous les deux de là, jusqu'à ce que la balle entre dans le trou." },
+  { titre: "Ordre de jeu", texte: "L'équipe dont la balle retenue est la plus loin du trou joue en premier ; ses deux joueurs frappent à la suite." },
+  { titre: "Placement", texte: "La première balle est placée à l'endroit exact de la balle choisie. La seconde est placée à moins d'une longueur de carte de score (environ 15 cm), sans se rapprocher du trou et dans le même lie (fairway, rough, bunker)." },
+  { titre: "Sur le green", texte: "Marquez la balle choisie : les deux joueurs puttent exactement depuis ce repère. Tous les trous se finissent, aucun putt n'est donné." },
+];
 
 export const LIBELLES_STATUTS_COMPETITION = {
   brouillon: "Brouillon",
@@ -26,6 +43,8 @@ export type CarteJoueur = {
   index_jeu: number;
   statut_carte: keyof typeof LIBELLES_CARTES;
   scores: Record<number, number>; // trou → coups
+  /** Carte d'équipe : le handicap se retire du total, aucun coup reçu trou par trou. */
+  equipe?: boolean;
 };
 
 export type LigneClassement = {

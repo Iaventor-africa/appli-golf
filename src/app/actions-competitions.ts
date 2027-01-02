@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { enEquipe, type Formule } from "@/lib/competitions";
 import type { EtatDepart as Etat } from "./actions-departs";
 
 function texte(formData: FormData, nom: string): string {
@@ -40,6 +41,8 @@ export async function creerCompetition(_etat: Etat, formData: FormData): Promise
     heure_premier_depart: texte(formData, "heure_premier_depart") || "08:00",
     taille_parties: Number(texte(formData, "taille_parties") || 4),
   };
+  // En équipe, le handicap et la taille des parties sont fixés par la formule.
+  if (enEquipe(champs.formule as Formule)) Object.assign(champs, { pourcentage_index: 100, taille_parties: 4 });
   if (!champs.nom || !champs.jour || !champs.parcours_id || !champs.date_limite_inscription) {
     return { erreur: "Nom, date, parcours et date limite d'inscription sont obligatoires." };
   }
@@ -69,10 +72,30 @@ export async function inscrireCompetition(_etat: Etat, formData: FormData): Prom
   const joueur = texte(formData, "joueur_id");
   const { error } = await supabase.rpc("inscrire_competition", {
     competition: texte(formData, "competition_id"), p_joueur: joueur || null,
+    p_partenaire: texte(formData, "partenaire_id") || null,
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
   return { message: "Inscription enregistrée." };
+}
+
+/** Faire équipe avec un joueur sans partenaire (soi-même, ou un membre choisi par le personnel). */
+export async function rejoindreEquipe(_etat: Etat, formData: FormData): Promise<Etat> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rejoindre_equipe", {
+    inscription: texte(formData, "inscription_id"), p_joueur: texte(formData, "joueur_id") || null,
+  });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: "Équipe complète." };
+}
+
+export async function quitterEquipe(_etat: Etat, formData: FormData): Promise<Etat> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("quitter_equipe", { inscription: texte(formData, "inscription_id") });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: "Vous avez quitté l'équipe." };
 }
 
 export async function desinscrireCompetition(_etat: Etat, formData: FormData): Promise<Etat> {
@@ -90,7 +113,7 @@ export async function tirerDeparts(_etat: Etat, formData: FormData): Promise<Eta
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir();
-  return { message: `Tirage fait pour ${data ?? 0} joueurs. Ajustez si besoin, puis publiez.` };
+  return { message: `Tirage fait : ${data ?? 0} ${texte(formData, "unite") || "joueurs"}. Ajustez si besoin, puis publiez.` };
 }
 
 export async function publierTirage(_etat: Etat, formData: FormData): Promise<Etat> {
@@ -117,7 +140,7 @@ export async function modifierDepartCompetition(_etat: Etat, formData: FormData)
 export async function basculerDroitPaye(_etat: Etat, formData: FormData): Promise<Etat> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("inscriptions_competition")
-    .update({ droit_paye: texte(formData, "droit_paye") === "oui" })
+    .update({ [texte(formData, "joueur") === "partenaire" ? "droit_paye_partenaire" : "droit_paye"]: texte(formData, "droit_paye") === "oui" })
     .eq("id", texte(formData, "inscription_id")).select("id");
   if (error) return { erreur: messageErreur(error) };
   if (!data?.length) return { erreur: "Vous n'avez pas les droits pour cette opération." };

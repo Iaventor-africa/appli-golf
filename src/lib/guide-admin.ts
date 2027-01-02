@@ -105,6 +105,7 @@ export const PROCEDURES: Procedure[] = [
     etapes: [
       "Créez la compétition : date, parcours, formule, date limite et droit de jeu.",
       "Ouvrez les inscriptions ; l'accueil peut inscrire un membre et noter les droits payés.",
+      "En scramble à 2, vérifiez que chaque joueur a un partenaire avant le tirage.",
       "Après la date limite, lancez le tirage, par index ou au hasard, et ajustez les heures.",
       "Publiez les départs : les heures sont bloquées à la réservation et la saisie des cartes s'ouvre.",
       "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif.",
@@ -185,7 +186,7 @@ export const REGLES: Regle[] = [
     regle: "La carte de score est saisie sur téléphone, contresignée par un joueur de la partie, puis validée par le secrétariat sportif. Toute correction fait tomber la signature." },
   { ref: "R15", domaine: "Compétitions", date: "2026-12-28", statut: "en vigueur",
     regle: "Stableford individuel et stroke play net sont en service. Départage sur les 9, 6 et 3 derniers trous, puis sur le dernier." },
-  { ref: "R16", domaine: "Compétitions", date: "2026-12-28", statut: "à venir",
+  { ref: "R16", domaine: "Compétitions", date: "2026-12-28", statut: "remplacée",
     regle: "Formule scramble à 2." },
   { ref: "R17", domaine: "Index", date: "2026-11-16", statut: "à venir",
     regle: "Index du club : moyenne des 8 meilleurs résultats sur les 20 dernières cartes, plafonnée à 54. Un index par club, jamais saisi à la main." },
@@ -225,12 +226,24 @@ export const REGLES: Regle[] = [
     regle: "Période de grâce, réglable par club : jusqu'au dernier jour fixé, un membre qui n'a pas réglé garde ses droits et n'est pas en retard. Pour la saison 2027 à Yaoundé : jusqu'au 28 février 2027 inclus." },
   { ref: "R33", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
     regle: "Après la période de grâce, une cotisation non soldée est signalée « En retard ». Le membre peut toujours réserver ; l'accueil peut suspendre sa fiche, avec un motif." },
+  { ref: "R34", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Remplace R16. Scramble à 2 en stroke play : deux équipes par partie, une carte par équipe. Handicap d'équipe : 35 % du plus petit index + 15 % du plus grand, arrondi à l'entier, retiré du total des coups. Tous les trous se finissent, aucun putt donné." },
+  { ref: "R35", domaine: "Compétitions", date: "2027-01-02", statut: "à confirmer",
+    regle: "En scramble, chaque joueur doit son droit de jeu. Avec un nombre d'équipes impair, la dernière part seule et le secrétariat sportif contresigne sa carte. Une carte de scramble ne compte pas pour l'index." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.12", date: "2027-01-02", titre: "Scramble à 2",
+    nouveautes: [
+      "Nouvelle formule de compétition : scramble à 2 en stroke play, deux équipes par partie.",
+      "Les joueurs forment leur équipe en ligne ; l'accueil peut aussi inscrire une équipe entière.",
+      "Le handicap d'équipe est calculé tout seul et les règles du jeu sont affichées aux joueurs.",
+    ],
+  },
   {
     numero: "1.11", date: "2026-12-29", titre: "Saison 2027",
     nouveautes: [
@@ -342,7 +355,6 @@ export const A_VENIR: string[] = [
   "Calcul automatique de l'index à partir des cartes validées.",
   "Import des membres depuis un fichier Excel.",
   "Reçus et totaux de caisse.",
-  "Scramble à 2.",
   "Paiement en ligne MTN MoMo et Orange Money.",
 ];
 

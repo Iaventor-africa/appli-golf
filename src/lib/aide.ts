@@ -170,6 +170,10 @@ export const THEMES: Theme[] = [
         reponse: "Ouvrez Compétitions, choisissez l'épreuve, puis « M'inscrire ». Vous pouvez vous désinscrire au même endroit jusqu'à la date limite ; après, voyez le secrétariat sportif. Le droit de jeu se règle à l'accueil.",
       },
       {
+        question: "Comment jouer un scramble à 2 ?", pour: ["membre"],
+        reponse: "Un de vous deux s'inscrit sans partenaire ; l'autre ouvre la même page et touche « Faire équipe avec » à côté de son nom. Vous avez une seule carte pour l'équipe. Les règles du jeu et le calcul du handicap sont sur la page de la compétition.",
+      },
+      {
         question: "Comment remplir la carte de score ?", pour: ["membre"],
         reponse: "Une fois les départs publiés, ouvrez la compétition sur votre téléphone. Notez les coups de chaque joueur de votre partie avec − et +, trou par trou, puis enregistrez.",
       },
@@ -292,6 +296,10 @@ export const THEMES: Theme[] = [
       {
         question: "Pourquoi ne puis-je pas créer de compétition ?", pour: ORGANISE,
         reponse: "Le parcours doit d'abord être saisi, avec le par et l'ordre de difficulté de chaque trou. L'administrateur du club le fait dans la page Parcours.",
+      },
+      {
+        question: "Comment organiser un scramble à 2 ?", pour: ORGANISE,
+        reponse: "Choisissez la formule « Scramble à 2 » à la création. Le tirage met deux équipes par partie et attend que chaque joueur ait un partenaire : complétez les équipes dans le tableau des inscrits. Si le nombre d'équipes est impair, la dernière part seule et vous contresignez sa carte.",
       },
       {
         question: "Puis-je refaire le tirage ?", pour: ORGANISE,

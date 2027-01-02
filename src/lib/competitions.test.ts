@@ -51,3 +51,10 @@ test("stroke play net et cartes incomplètes", () => {
   const r = classer([a, b, c], trous, "stroke_net", true);
   assert.deepEqual(r.map((l) => [l.nom, l.net, l.rang, l.complete]), [["B", 70, 1, true], ["A", 80, 2, true], ["C", -0 + 8, null, false]]);
 });
+
+test("scramble à 2 : le handicap d'équipe se retire du total des coups", () => {
+  const a = { ...carte("A / B", 7, () => 4), equipe: true }; // 72 − 7 = 65
+  const b = { ...carte("C / D", 3, (t) => (t <= 3 ? 3 : 4)), equipe: true }; // 69 − 3 = 66
+  assert.deepEqual(classer([b, a], trous, "scramble_2", true).map((l) => [l.nom, l.net, l.rang]), [["A / B", 65, 1], ["C / D", 66, 2]]);
+  assert.deepEqual(classer([b, a], trous, "scramble_2", false).map((l) => [l.nom, l.brut, l.rang]), [["C / D", 69, 1], ["A / B", 72, 2]]);
+});

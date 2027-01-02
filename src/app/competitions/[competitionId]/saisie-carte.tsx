@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { pointsStableford, type Formule, type Trou } from "@/lib/competitions";
+import { enEquipe, pointsStableford, type Formule, type Trou } from "@/lib/competitions";
 import { enregistrerTrou } from "@/app/actions-competitions";
 
 export type JoueurPartie = {
@@ -21,6 +21,7 @@ export type JoueurPartie = {
  */
 export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie[]; trous: Trou[]; formule: Formule }) {
   const router = useRouter();
+  const equipe = enEquipe(formule);
   const tries = [...trous].sort((a, b) => a.numero - b.numero);
   const premierLibre = tries.find((t) => joueurs.some((j) => !j.validee && j.scores[t.numero] === undefined));
   const [numero, setNumero] = useState(premierLibre?.numero ?? tries[0]?.numero ?? 1);
@@ -99,9 +100,9 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
           return (
             <li key={j.inscription_id} className={`flex items-center gap-3 rounded-xl p-2 ${j.est_moi ? "bg-accent-pale" : ""}`}>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{j.nom}{j.est_moi ? " (moi)" : ""}</p>
+                <p className={equipe ? "font-semibold" : "truncate font-semibold"}>{j.nom}{j.est_moi ? (equipe ? " (nous)" : " (moi)") : ""}</p>
                 <p className="text-sm text-encre-2">
-                  {recus ? `${recus} coup${recus > 1 ? "s" : ""} reçu${recus > 1 ? "s" : ""}` : "Aucun coup reçu"}
+                  {equipe ? `Handicap ${j.index_jeu}, retiré à la fin` : recus ? `${recus} coup${recus > 1 ? "s" : ""} reçu${recus > 1 ? "s" : ""}` : "Aucun coup reçu"}
                   {v !== undefined && formule === "stableford" ? ` · ${pointsStableford(v, trou.par, recus)} pt${pointsStableford(v, trou.par, recus) > 1 ? "s" : ""}` : ""}
                 </p>
               </div>
@@ -113,7 +114,7 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
                     className="bouton bouton-clair size-11 p-0 text-2xl" aria-label={`Un coup de moins pour ${j.nom}`}>−</button>
                   <button type="button" onClick={() => v === undefined && changer(j, 0)}
                     className={`w-10 text-center text-3xl font-bold tabular-nums ${v === undefined ? "text-trait" : "text-encre"}`}
-                    aria-label={v === undefined ? `Saisir le par net pour ${j.nom}` : `${v} coups`}>
+                    aria-label={v === undefined ? `Saisir le par${equipe ? "" : " net"} pour ${j.nom}` : `${v} coups`}>
                     {v ?? "–"}
                   </button>
                   <button type="button" onClick={() => changer(j, 1)} disabled={enCours || (v ?? 0) >= 20}
@@ -141,7 +142,7 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
       <dl className="grid grid-cols-2 gap-2 border-t border-trait pt-3 text-sm sm:grid-cols-4">
         {joueurs.map((j) => (
           <div key={j.inscription_id}>
-            <dt className="truncate text-encre-2">{j.nom.split(" ")[0]}</dt>
+            <dt className="truncate text-encre-2">{equipe ? j.nom : j.nom.split(" ")[0]}</dt>
             <dd className="font-bold tabular-nums">{total(j) || "—"} coups{formule === "stableford" ? ` · ${points(j)} pts` : ""}</dd>
           </div>
         ))}

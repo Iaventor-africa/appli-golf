@@ -63,7 +63,15 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - Inscription en ligne jusqu'à une date limite ; droit de jeu réglé à l'accueil, sans remboursement.
 - Tirage : parties de 3 ou 4, par ordre d'index ou aléatoire ; ajustement manuel possible avant publication.
 - Carte de score numérique (Ol, 28 déc. 2026) : saisie sur téléphone trou par trou, par le joueur ou un joueur de sa partie ; contresignée par un autre joueur de la partie, validée par le secrétariat sportif. Toute correction après signature fait tomber la signature ; un renvoi en saisie par le secrétariat exige un motif, tracé au journal.
-- Formules en service : Stableford individuel et stroke play net ; le scramble à 2 viendra ensuite.
+- Formules en service : Stableford individuel, stroke play net et scramble à 2 en stroke play.
+- Scramble à 2 (Ol, 2 janv. 2027) :
+  - Équipes de 2, deux équipes par partie. Une seule carte par équipe, contresignée par un joueur de l'autre équipe.
+  - À chaque coup, les deux partenaires frappent, gardent la meilleure balle et rejouent tous les deux de là. L'équipe la plus loin du trou joue en premier.
+  - Placement : première balle à l'endroit exact ; seconde à moins d'une longueur de carte (environ 15 cm), sans se rapprocher du trou, dans le même lie. Sur le green, les deux puttent du repère exact. Aucun putt donné.
+  - Handicap d'équipe : 35 % du plus petit index + 15 % du plus grand, arrondi à l'entier une seule fois, retiré du total des coups. Parts enregistrées avec chaque compétition.
+  - Un joueur s'inscrit seul puis un autre le rejoint ; si l'un quitte l'équipe, l'autre reste inscrit. Le droit de jeu est dû par joueur (à confirmer).
+  - Nombre d'équipes impair : la dernière part seule, le secrétariat sportif contresigne (à confirmer).
+  - Une carte de scramble ne comptera pas pour l'index : ce n'est pas le score d'un seul joueur (à confirmer).
 - Classements brut et net ; départage sur les 9, 6, 3 derniers trous puis le dernier.
 
 ## Index club

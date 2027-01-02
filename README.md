@@ -46,7 +46,7 @@ Coller `supabase/tests/cloisonnement.sql` dans l'éditeur SQL et l'exécuter. Il
 vérifie 10 contrôles pour chacun, puis annule tout. Le résultat attendu s'affiche comme une erreur :
 `CLOISONNEMENT OK : 2 comptes x 10 contrôles, aucune fuite entre les clubs`. À relancer après chaque migration.
 
-`supabase/tests/parcours-comptes.sql` vérifie de la même façon la liaison des comptes aux fiches (résultat attendu : `COMPTES OK`).
+`supabase/tests/parcours-comptes.sql` vérifie de la même façon la liaison des comptes aux fiches (résultat attendu : `COMPTES OK`), et `supabase/tests/parcours-scramble.sql` le scramble à 2 (`SCRAMBLE OK`).
 
 ## Pages
 

@@ -51,4 +51,4 @@
 - [x] Carte de score numérique sur téléphone : un trou à la fois pour toute la partie, contresignature par un joueur de la partie, validation ou renvoi motivé par le secrétariat
 - [x] Classements brut et net en direct, départage sur les derniers trous
 - [ ] Carte du parcours de Yaoundé (pars et difficultés) à saisir
-- [ ] Scramble à 2
+- [x] Scramble à 2 en stroke play : équipes, handicap d'équipe, parties de deux équipes (`0019_scramble_a_2.sql`, **à appliquer avant la mise en ligne**)

@@ -3,15 +3,15 @@ import { notFound } from "next/navigation";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
-import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION } from "@/lib/competitions";
+import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION, enEquipe } from "@/lib/competitions";
 import { formaterFCFA } from "@/lib/cotisations";
 import { heureCourte, libelleJour } from "@/lib/departs";
 import {
   basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, modifierDepartCompetition,
-  publierTirage, tirerDeparts, validerCarte,
+  publierTirage, rejoindreEquipe, tirerDeparts, validerCarte,
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
-import { Classements, FormCarte, ListeDepartsCompetition, PastilleCarte, chargerCompetition } from "@/app/composants-competition";
+import { Classements, FormCarte, ListeDepartsCompetition, PastilleCarte, chargerCompetition, libelleHandicap } from "@/app/composants-competition";
 import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
 
 const champ = "champ min-h-10 w-auto py-1";
@@ -34,23 +34,31 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
   const { data: membres } = encaisse
     ? await supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId)
     : { data: [] };
-  const dejaInscrits = new Set(inscrits.map((i) => i.joueur_id));
+  const dejaInscrits = new Set(inscrits.flatMap((i) => [i.joueur_id, i.partenaire_id]));
   const choix = (membres ?? []).filter((m) => !dejaInscrits.has(m.joueur_id)).map((m) => {
     const j = m.joueurs as unknown as { prenom: string; nom: string };
     return { id: m.joueur_id, nom: `${j.nom} ${j.prenom}` };
   }).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const prochain = { brouillon: "inscriptions", inscriptions: null, tirage_publie: "terminee", terminee: null }[c.statut];
-  const payes = inscrits.filter((i) => i.droit_paye).length;
+  const equipe = enEquipe(c.formule);
+  const seuls = equipe ? inscrits.filter((i) => !i.partenaire_id) : [];
+  const nbJoueurs = inscrits.length + inscrits.filter((i) => i.partenaire_id).length;
+  const payes = inscrits.filter((i) => i.droit_paye).length + inscrits.filter((i) => i.droit_paye_partenaire).length;
+  // Équipe partie seule (nombre impair) : personne en face pour contresigner, le secrétariat le fait.
+  const partieSeule = (id: string) => {
+    const moi = inscrits.find((i) => i.inscription_id === id);
+    return equipe && Boolean(moi?.heure_depart) && !moi!.est_moi && inscrits.filter((i) => i.heure_depart === moi!.heure_depart).length === 1;
+  };
 
   return (
     <>
-      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {LIBELLES_FORMULES[c.formule]} ({c.pourcentage_index} % de l&apos;index)</>}
+      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {LIBELLES_FORMULES[c.formule]} ({libelleHandicap(c)})</>}
         action={<Pastille ton={c.statut === "brouillon" ? "alerte" : c.statut === "terminee" ? "neutre" : "ok"}>{LIBELLES_STATUTS_COMPETITION[c.statut]}</Pastille>}>
         {c.nom}
       </Titre>
       <Chiffres valeurs={[
-        { libelle: "inscrits", valeur: inscrits.length },
-        { libelle: "droits de jeu payés", valeur: `${payes} / ${inscrits.length}` },
+        { libelle: equipe ? "équipes" : "inscrits", valeur: inscrits.length - seuls.length },
+        { libelle: "droits de jeu payés", valeur: `${payes} / ${nbJoueurs}` },
         { libelle: "cartes validées", valeur: inscrits.filter((i) => i.statut_carte === "validee").length },
         { libelle: "droit de jeu", valeur: formaterFCFA(c.droit_jeu) },
       ]} />
@@ -65,25 +73,45 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
       ) : null}
 
       <section className="carte flex flex-col gap-4">
-        <h2 className="text-xl text-marque">Inscrits ({inscrits.length})</h2>
+        <h2 className="text-xl text-marque">Inscrits ({nbJoueurs})</h2>
         {encaisse && c.statut !== "terminee" && choix.length ? (
           <FormDepart action={inscrireCompetition} libelle="Inscrire">
             <input type="hidden" name="competition_id" value={c.id} />
             <select name="joueur_id" className={champ} aria-label="Membre">
               {choix.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
             </select>
+            {equipe ? (
+              <select name="partenaire_id" className={champ} aria-label="Partenaire">
+                <option value="">Partenaire : plus tard</option>
+                {choix.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+              </select>
+            ) : null}
           </FormDepart>
         ) : null}
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
-        <table className="w-full min-w-[40rem] text-left text-sm">
+        <table className={`w-full text-left text-sm ${equipe ? "min-w-[56rem]" : "min-w-[40rem]"}`}>
           <thead className="border-b border-trait text-encre-2">
-            <tr><th className="py-2 pl-4 font-semibold sm:pl-5">Joueur</th><th className="font-semibold">Index de jeu</th><th className="font-semibold">Départ</th><th className="font-semibold">Droit payé</th><th className="font-semibold">Carte</th><th /></tr>
+            <tr><th className="py-2 pl-4 font-semibold sm:pl-5">{equipe ? "Équipe" : "Joueur"}</th><th className="font-semibold">{equipe ? "Handicap" : "Index de jeu"}</th><th className="font-semibold">Départ</th><th className="font-semibold">Droit payé</th><th className="font-semibold">Carte</th><th /></tr>
           </thead>
           <tbody className="divide-y divide-trait">
             {inscrits.map((i) => (
               <tr key={i.inscription_id} className="align-middle">
-                <td className="py-2 pl-4 font-semibold sm:pl-5">{i.nom}</td>
-                <td>{i.index_jeu}</td>
+                <td className="py-2 pr-3 pl-4 font-semibold sm:pl-5">
+                  {i.nom}
+                  {equipe && !i.partenaire_id ? (
+                    encaisse && c.statut !== "terminee" ? (
+                      <FormDepart action={rejoindreEquipe} libelle="Compléter" style="discret" className="mt-1 flex flex-wrap items-center gap-1 font-normal">
+                        <input type="hidden" name="inscription_id" value={i.inscription_id} />
+                        <select name="joueur_id" required defaultValue="" className={champ} aria-label={`Partenaire de ${i.nom}`}>
+                          <option value="" disabled>Partenaire…</option>
+                          {seuls.filter((s) => s !== i).map((s) => <option key={s.joueur_id} value={s.joueur_id}>{s.nom} (inscrit seul)</option>)}
+                          {choix.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
+                        </select>
+                      </FormDepart>
+                    ) : <span className="block font-normal text-encre-2">Sans partenaire</span>
+                  ) : null}
+                </td>
+                <td>{equipe && !i.partenaire_id ? "—" : i.index_jeu}</td>
                 <td>
                   {organise && c.statut !== "terminee" ? (
                     <FormDepart action={modifierDepartCompetition} libelle="OK" style="discret" className="flex flex-nowrap items-center gap-1">
@@ -94,12 +122,21 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
                   ) : i.heure_depart ? heureCourte(i.heure_depart) : "—"}
                 </td>
                 <td>
-                  {encaisse ? (
-                    <FormDepart action={basculerDroitPaye} libelle={i.droit_paye ? "Oui" : "Non"} style={i.droit_paye ? "discret" : "danger"} className="flex">
-                      <input type="hidden" name="inscription_id" value={i.inscription_id} />
-                      <input type="hidden" name="droit_paye" value={i.droit_paye ? "non" : "oui"} />
-                    </FormDepart>
-                  ) : i.droit_paye ? "Oui" : "Non"}
+                  {[
+                    { joueur: "joueur", nom: i.nom_joueur, paye: i.droit_paye },
+                    ...(i.partenaire_id ? [{ joueur: "partenaire", nom: i.nom_partenaire, paye: i.droit_paye_partenaire }] : []),
+                  ].map((d) => (
+                    <div key={d.joueur} className="flex items-center gap-2 py-0.5">
+                      {encaisse ? (
+                        <FormDepart action={basculerDroitPaye} libelle={d.paye ? "Oui" : "Non"} style={d.paye ? "discret" : "danger"} className="flex">
+                          <input type="hidden" name="inscription_id" value={i.inscription_id} />
+                          <input type="hidden" name="joueur" value={d.joueur} />
+                          <input type="hidden" name="droit_paye" value={d.paye ? "non" : "oui"} />
+                        </FormDepart>
+                      ) : d.paye ? "Oui" : "Non"}
+                      {equipe ? <span>{d.nom}</span> : null}
+                    </div>
+                  ))}
                 </td>
                 <td><PastilleCarte statut={i.statut_carte} /></td>
                 <td>
@@ -120,17 +157,26 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
         <section className="carte flex flex-col gap-4">
           <h2 className="text-xl text-marque">Tirage des départs</h2>
           <p className="text-encre-2">
-            Parties de {c.taille_parties} à partir de {heureCourte(c.heure_premier_depart)}, au pas de la feuille de départs du club.
+            {equipe ? "Parties de deux équipes" : `Parties de ${c.taille_parties}`} à partir de {heureCourte(c.heure_premier_depart)}, au pas de la feuille de départs du club.
             Ajustez ensuite les heures dans le tableau, puis publiez : les créneaux seront bloqués à la réservation.
           </p>
+          {seuls.length ? (
+            <p className="message message-refus">Sans partenaire : {seuls.map((i) => i.nom).join(", ")}. Complétez ou retirez avant le tirage.</p>
+          ) : equipe && inscrits.length % 2 ? (
+            <p className="message message-refus">
+              Nombre d&apos;équipes impair : une équipe partira seule. Sa carte sera contresignée par le secrétariat sportif.
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             <FormDepart action={tirerDeparts} libelle="Tirage par index" style="discret">
               <input type="hidden" name="competition_id" value={c.id} />
               <input type="hidden" name="methode" value="index" />
+              <input type="hidden" name="unite" value={equipe ? "équipes" : "joueurs"} />
             </FormDepart>
             <FormDepart action={tirerDeparts} libelle="Tirage au hasard" style="discret">
               <input type="hidden" name="competition_id" value={c.id} />
               <input type="hidden" name="methode" value="hasard" />
+              <input type="hidden" name="unite" value={equipe ? "équipes" : "joueurs"} />
             </FormDepart>
             <FormDepart action={publierTirage} libelle={c.statut === "tirage_publie" ? "Republier les départs" : "Publier les départs"}>
               <input type="hidden" name="competition_id" value={c.id} />
@@ -149,7 +195,8 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
               <div className="mt-2 flex flex-col gap-3">
                 {cartes.map((carte) => (
                   <div key={carte.inscription_id} className="flex flex-col gap-2">
-                    <FormCarte carte={carte} trous={trous} modifiable={c.statut === "tirage_publie" && carte.statut_carte !== "validee"} peutSigner={false} />
+                    <FormCarte carte={carte} trous={trous} modifiable={c.statut === "tirage_publie" && carte.statut_carte !== "validee"}
+                      peutSigner={c.statut === "tirage_publie" && carte.statut_carte === "en_saisie" && partieSeule(carte.inscription_id) && Object.keys(carte.scores).length === trous.length} />
                     {carte.statut_carte === "signee" ? (
                       <FormDepart action={validerCarte} libelle="Valider la carte">
                         <input type="hidden" name="inscription_id" value={carte.inscription_id} />
