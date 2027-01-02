@@ -32,9 +32,11 @@ test("les rôles d'un club sont listés du plus élevé au plus courant, sans ce
 
 test("le retour après connexion refuse les adresses externes", () => {
   assert.equal(cheminDeRetour("/club/abc"), "/club/abc");
+  assert.equal(cheminDeRetour("/reserver?club=c1&jour=2026-12-31"), "/reserver?club=c1&jour=2026-12-31");
   assert.equal(cheminDeRetour("//exemple.com"), "/compte");
   assert.equal(cheminDeRetour("https://exemple.com"), "/compte");
   assert.equal(cheminDeRetour("/\\exemple.com"), "/compte");
+  assert.equal(cheminDeRetour("/\t/exemple.com"), "/compte");
   assert.equal(cheminDeRetour(null), "/compte");
 });
 

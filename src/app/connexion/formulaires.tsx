@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { creerCompte, seConnecter, type EtatFormulaire, type EtatInscription } from "./actions";
+import { creerCompte, renvoyerActivation, seConnecter, type EtatFormulaire, type EtatInscription } from "./actions";
 
 const bouton = "bouton bouton-principal mt-1 w-full";
 
@@ -23,9 +23,35 @@ function envoyerSansVider(action: (donnees: FormData) => void) {
   };
 }
 
-/** Écran qui remplace le formulaire une fois l'e-mail d'activation parti. */
-function VoirSesEmails({ email, attente, seConnecter, corriger }: {
-  email: string; attente?: number; seConnecter: () => void; corriger: () => void;
+const DELAI_RENVOI_S = 60;
+
+/** Renvoi de l'e-mail d'activation, possible après un délai pour ne pas en envoyer plusieurs d'affilée. */
+function RenvoyerEmail({ email, delai }: { email: string; delai: number }) {
+  const [reste, setReste] = useState(delai);
+  const [etat, action, enCours] = useActionState(async (precedent: EtatFormulaire, donnees: FormData) => {
+    const resultat = await renvoyerActivation(precedent, donnees);
+    if (!resultat.erreur) setReste(DELAI_RENVOI_S);
+    return resultat;
+  }, {});
+  useEffect(() => {
+    if (reste <= 0) return;
+    const minuterie = setTimeout(() => setReste((s) => s - 1), 1000);
+    return () => clearTimeout(minuterie);
+  }, [reste]);
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="email" value={email} />
+      <Retour etat={etat} />
+      <button type="submit" disabled={enCours || reste > 0} className="bouton bouton-clair w-full">
+        {enCours ? "Envoi…" : reste > 0 ? `Renvoyer l'e-mail dans ${reste} s` : "Renvoyer l'e-mail"}
+      </button>
+    </form>
+  );
+}
+
+/** Écran qui remplace le formulaire une fois l'e-mail d'activation parti, ou à la connexion d'un compte pas encore activé. */
+function VoirSesEmails({ email, attente, dejaInscrit = false, seConnecter, corriger }: {
+  email: string; attente?: number; dejaInscrit?: boolean; seConnecter: () => void; corriger: () => void;
 }) {
   const titre = useRef<HTMLHeadingElement>(null);
   // Le bouton touché était en bas de page : on ramène au début du nouvel écran.
@@ -37,7 +63,8 @@ function VoirSesEmails({ email, attente, seConnecter, corriger }: {
     <div className="flex flex-col gap-4">
       <h2 ref={titre} tabIndex={-1} className="text-xl text-marque outline-none">Regardez vos e-mails</h2>
       <p className="message message-ok">
-        {attente === undefined ? "Nous avons envoyé un lien à " : "Un lien vient déjà de partir à "}
+        {dejaInscrit ? "Votre compte n'est pas encore activé. Un lien a été envoyé à "
+          : attente === undefined ? "Nous avons envoyé un lien à " : "Un lien vient déjà de partir à "}
         <strong className="break-all">{email}</strong>. Touchez-le pour activer votre compte.
       </p>
       {attente === undefined ? null : (
@@ -48,7 +75,8 @@ function VoirSesEmails({ email, attente, seConnecter, corriger }: {
         avec cette adresse, connectez-vous ou touchez « Mot de passe oublié ? ».
       </p>
       <button type="button" onClick={seConnecter} className={bouton}>Mon compte est activé, me connecter</button>
-      <button type="button" onClick={corriger} className="lien self-center">Corriger l&apos;adresse ou renvoyer l&apos;e-mail</button>
+      <RenvoyerEmail email={email} delai={dejaInscrit ? 0 : attente ?? DELAI_RENVOI_S} />
+      <button type="button" onClick={corriger} className="lien self-center">Corriger l&apos;adresse</button>
     </div>
   );
 }
@@ -58,7 +86,8 @@ export function Formulaires({ retour, modeInitial }: { retour: string; modeIniti
   const [etatConnexion, actionConnexion, connexionEnCours] = useActionState(seConnecter, {});
   const [etatInscription, actionInscription, inscriptionEnCours] = useActionState(creerCompte, {});
   const [etatCorrige, setEtatCorrige] = useState<EtatInscription | null>(null);
-  const envoyeA = mode === "connexion" || etatInscription === etatCorrige ? undefined : etatInscription.envoyeA;
+  const etat = mode === "connexion" ? etatConnexion : etatInscription;
+  const envoyeA = etat === etatCorrige ? undefined : etat.envoyeA;
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,7 +101,12 @@ export function Formulaires({ retour, modeInitial }: { retour: string; modeIniti
       </div>
 
       {mode === "connexion" ? (
-        <form action={actionConnexion} onSubmit={envoyerSansVider(actionConnexion)} className="flex flex-col gap-4">
+        <>
+        {envoyeA ? (
+          <VoirSesEmails email={envoyeA} dejaInscrit seConnecter={() => setEtatCorrige(etat)}
+            corriger={() => { setEtatCorrige(etat); setMode("inscription"); }} />
+        ) : null}
+        <form action={actionConnexion} onSubmit={envoyerSansVider(actionConnexion)} hidden={Boolean(envoyeA)} className="flex flex-col gap-4">
           <input type="hidden" name="retour" value={retour} />
           <label className="etiquette">E-mail ou identifiant
             <input name="email" type="text" autoComplete="username" autoCapitalize="none" required className="champ" />
@@ -86,14 +120,16 @@ export function Formulaires({ retour, modeInitial }: { retour: string; modeIniti
           </button>
           <Link href="/mot-de-passe-oublie" className="lien self-center">Mot de passe oublié ?</Link>
         </form>
+        </>
       ) : (
         <>
         {envoyeA ? (
           <VoirSesEmails email={envoyeA} attente={etatInscription.attente}
-            seConnecter={() => { setEtatCorrige(etatInscription); setMode("connexion"); }}
-            corriger={() => setEtatCorrige(etatInscription)} />
+            seConnecter={() => { setEtatCorrige(etat); setMode("connexion"); }}
+            corriger={() => setEtatCorrige(etat)} />
         ) : null}
         <form action={actionInscription} onSubmit={envoyerSansVider(actionInscription)} hidden={Boolean(envoyeA)} className="flex flex-col gap-4">
+          <input type="hidden" name="retour" value={retour} />
           <p className="text-sm text-encre-2">Membre ou visiteur, le compte est le même. Un visiteur peut réserver aussitôt et règle son green fee à l&apos;accueil.</p>
           <div className="flex gap-3">
             <label className="etiquette min-w-0 flex-1">Prénom

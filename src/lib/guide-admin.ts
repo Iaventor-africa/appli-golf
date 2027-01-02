@@ -64,7 +64,7 @@ export const PROCEDURES: Procedure[] = [
       "Dans Cotisations, créez les cotisations manquantes de la saison.",
       "Demandez au membre de créer son compte avec le même e-mail.",
     ],
-    attention: "Si l'e-mail du compte diffère, le membre envoie une demande d'adhésion et l'accueil relie son compte à sa fiche.",
+    attention: "Si l'e-mail du compte diffère, ou s'il est partagé par plusieurs fiches (couple, famille), le membre envoie une demande d'adhésion et l'accueil relie son compte à sa fiche.",
     page: { chemin: "membres", libelle: "Ouvrir les membres" },
   },
   {
@@ -216,7 +216,9 @@ export const REGLES: Regle[] = [
   { ref: "R29", domaine: "Départs", date: "2026-12-29", statut: "à confirmer",
     regle: "Remplace R06. Les membres voient les autres joueurs sous la forme « Prénom N. », l'équipe voit les noms complets, et les visiteurs voient seulement les places prises.",
     pourquoi: "Tout le monde peut créer un compte : les noms des membres ne doivent pas être publics." },
-  // R30 est prise par la modification « Comptes plus sûrs ».
+  { ref: "R30", domaine: "Membres", date: "2026-12-29", statut: "en vigueur",
+    regle: "Un compte n'est relié tout seul à une fiche du club qu'après confirmation de l'e-mail, et seulement si une seule fiche sans compte porte cet e-mail et n'a aucun rôle. Sinon, l'accueil relie le compte depuis la demande d'adhésion.",
+    pourquoi: "Personne ne doit pouvoir prendre la fiche d'un autre en tapant son adresse." },
   { ref: "R31", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
     regle: "Remplace R11. L'appli démarre sur la saison 2027 : aucune saison antérieure n'est proposée ni affichée. Les tarifs 2027 de Yaoundé sont ceux du document signé pour le comité, sans tarif senior. Ceux de Nkoabe sont à fournir." },
   { ref: "R32", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
@@ -235,6 +237,17 @@ export const VERSIONS: Version[] = [
       "L'appli démarre sur la saison 2027 : cotisations, droits d'entrée et tarifs.",
       "Période de grâce des cotisations, réglable par club : jusqu'au 28 février 2027 inclus à Yaoundé.",
       "Après cette date, les cotisations non soldées sont signalées « En retard » à l'équipe et au membre.",
+    ],
+  },
+  {
+    numero: "1.10", date: "2026-12-29", titre: "Comptes plus sûrs, retour à la bonne page",
+    nouveautes: [
+      "Après l'inscription ou la connexion, le joueur revient à la page qu'il demandait, avec le club et le jour choisis.",
+      "Un bouton renvoie l'e-mail d'activation, aussi à la connexion d'un compte pas encore activé.",
+    ],
+    corrections: [
+      "Une fiche de membre n'est reliée à un compte qu'après confirmation de l'e-mail.",
+      "Seules les opérations prévues dans l'appli peuvent modifier une fiche de joueur.",
     ],
   },
   {

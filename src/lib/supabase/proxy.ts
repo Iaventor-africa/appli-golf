@@ -38,7 +38,8 @@ export async function mettreAJourSession(request: NextRequest) {
   if (!connecte && PREFIXES_PROTEGES.some((p) => chemin === p || chemin.startsWith(`${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
-    url.search = `?retour=${encodeURIComponent(chemin)}`;
+    // Avec les paramètres : le club et le jour choisis ne se perdent pas.
+    url.search = `?retour=${encodeURIComponent(chemin + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 

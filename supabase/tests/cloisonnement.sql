@@ -31,11 +31,11 @@ begin
   select id into ya from public.clubs where nom = 'Yaoundé Golf & Country Club';
   clubs_a := array[nk, ya];
 
-  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, email_confirmed_at, created_at, updated_at) values
     (comptes[1], '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-     'test-nkoabe@exemple.invalid', '{"prenom":"Test","nom":"Nkoabe"}', now(), now()),
+     'test-nkoabe@exemple.invalid', '{"prenom":"Test","nom":"Nkoabe"}', now(), now(), now()),
     (comptes[2], '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-     'test-yaounde@exemple.invalid', '{"prenom":"Test","nom":"Yaoundé"}', now(), now());
+     'test-yaounde@exemple.invalid', '{"prenom":"Test","nom":"Yaoundé"}', now(), now(), now());
 
   -- Un compte de l'autre club est un visiteur : la réservation aux visiteurs est fermée le temps du test,
   -- parcours-visiteurs.sql vérifie ce qu'ils voient quand elle est ouverte.
