@@ -67,27 +67,6 @@ $$;
 revoke execute on function public.enregistrer_joueurs_equipes from public, anon;
 grant execute on function public.enregistrer_joueurs_equipes to authenticated;
 
-create function public.retirer_joueur_equipe(joueur uuid) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  j public.joueurs_equipes;
-begin
-  select * into j from public.joueurs_equipes where id = joueur for update;
-  if j.id is null then raise exception 'Ce joueur n''est plus dans la liste.' using errcode = 'P0002'; end if;
-  if not public.a_role(j.club_id, '{sportif,admin}') then
-    raise exception 'Seuls le secrétariat sportif et l''administrateur forment les équipes.' using errcode = '42501';
-  end if;
-  if exists (select 1 from public.competitions where id = j.competition_id and statut = 'terminee') then
-    raise exception 'Cette compétition est terminée.' using errcode = '22023';
-  end if;
-  delete from public.joueurs_equipes where id = j.id;
-  insert into public.journal_audit (club_id, auteur_id, table_cible, ligne_id, ancienne_valeur, motif)
-  values (j.club_id, public.mon_joueur_id(), 'joueurs_equipes', j.id::text, to_jsonb(j), 'Joueur retiré de la compétition');
-end;
-$$;
-revoke execute on function public.retirer_joueur_equipe from public, anon;
-grant execute on function public.retirer_joueur_equipe to authenticated;
-
 -- La carte en ligne affiche les joueurs de l'équipe (les noms seulement).
 create or replace function public.lire_carte_en_ligne(p_adresse text, p_identifiant text, p_mot_de_passe text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$

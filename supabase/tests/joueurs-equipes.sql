@@ -32,10 +32,9 @@ begin
   exception when invalid_parameter_value then null; end;
   begin update public.joueurs_equipes set nom = 'X' where id = j; raise exception 'ÉCHEC : écriture directe' using errcode = 'XX001';
   exception when insufficient_privilege then null; end;
-  perform public.retirer_joueur_equipe(j);
   reset role;
   select count(*) into n from public.journal_audit where table_cible = 'joueurs_equipes' and ligne_id = j::text;
-  if n <> 3 then raise exception 'ÉCHEC : journal (% lignes)', n; end if;
+  if n <> 2 then raise exception 'ÉCHEC : journal (% lignes)', n; end if;
   raise exception 'JOUEURS ET ÉQUIPES OK : droits, contrôles, journal. Base inchangée.';
 end;
 $$;

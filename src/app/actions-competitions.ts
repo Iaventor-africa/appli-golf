@@ -271,11 +271,3 @@ export async function enregistrerJoueursEquipes(competitionId: string, joueurs: 
   rafraichir();
   return { message: "Enregistré." };
 }
-
-export async function retirerJoueurEquipe(joueurId: string): Promise<Etat> {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("retirer_joueur_equipe", { joueur: joueurId });
-  if (error) return { erreur: messageErreur(error) };
-  rafraichir();
-  return { message: "Joueur retiré." };
-}

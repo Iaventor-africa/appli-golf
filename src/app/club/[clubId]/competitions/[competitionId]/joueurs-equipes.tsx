@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { enregistrerJoueursEquipes, retirerJoueurEquipe, type LigneJoueurEquipe } from "@/app/actions-competitions";
+import { enregistrerJoueursEquipes, type LigneJoueurEquipe } from "@/app/actions-competitions";
 import type { EtatDepart } from "@/app/actions-departs";
 import { lireHandicap } from "@/lib/competitions";
 import type { JoueurEquipe } from "@/app/composants-competition";
@@ -11,7 +11,7 @@ const PANNE = "Pas de réseau : rien n'est enregistré. Réessayez.";
 
 /**
  * Joueurs d'une compétition par équipes : handicap et équipe de chacun, un seul bouton pour tout enregistrer.
- * Seules les lignes modifiées partent ; en cas d'erreur, la saisie reste à l'écran.
+ * Un joueur absent reste « Sans équipe ». Seules les lignes modifiées partent ; en cas d'erreur, la saisie reste à l'écran.
  */
 export function JoueursEquipes({ competitionId, joueurs, equipes }: {
   competitionId: string; joueurs: JoueurEquipe[]; equipes: { id: string; nom: string }[];
@@ -64,15 +64,13 @@ export function JoueursEquipes({ competitionId, joueurs, equipes }: {
                 <option value="">Sans équipe</option>
                 {equipes.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}
               </select>
-              <button type="button" disabled={enCours} className="bouton bouton-danger min-h-11 px-3" aria-label={`Retirer ${j.nom} de la liste`}
-                onClick={() => lancer(() => retirerJoueurEquipe(j.id), () => setModifs((m) => Object.fromEntries(Object.entries(m).filter(([id]) => id !== j.id))))}>×</button>
             </li>
           );
         })}
       </ul>
-      {joueurs.length ? (
-        <button type="button" onClick={enregistrer} disabled={enCours || !Object.keys(modifs).length} className="bouton bouton-principal sticky bottom-24 z-10 md:bottom-4">
-          {enCours ? "Enregistrement…" : Object.keys(modifs).length ? "Enregistrer les joueurs" : "Tout est enregistré"}
+      {Object.keys(modifs).length ? (
+        <button type="button" onClick={enregistrer} disabled={enCours} className="bouton bouton-principal sticky bottom-24 z-10 md:bottom-4">
+          {enCours ? "Enregistrement…" : "Enregistrer les joueurs"}
         </button>
       ) : null}
       {etat.erreur ? <p role="alert" className="message message-refus">{etat.erreur}</p> : null}
