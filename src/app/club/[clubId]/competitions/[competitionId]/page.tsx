@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
-import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION } from "@/lib/competitions";
+import { LIBELLES_STATUTS_COMPETITION, libelleFormule } from "@/lib/competitions";
 import { formaterFCFA } from "@/lib/cotisations";
 import { heureCourte, libelleJour } from "@/lib/departs";
 import {
-  basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, modifierDepartCompetition,
+  basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
   publierTirage, tirerDeparts, validerCarte,
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
@@ -40,11 +40,13 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
     return { id: m.joueur_id, nom: `${j.nom} ${j.prenom}` };
   }).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const prochain = { brouillon: "inscriptions", inscriptions: null, tirage_publie: "terminee", terminee: null }[c.statut];
+  // Inscrits par leur nom (équipe, joueur sans fiche) : personne ne contresigne dans l'appli, le secrétariat valide directement.
+  const sansFiche = new Set(inscrits.filter((i) => !i.joueur_id).map((i) => i.inscription_id));
   const payes = inscrits.filter((i) => i.droit_paye).length;
 
   return (
     <>
-      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {LIBELLES_FORMULES[c.formule]} ({c.pourcentage_index} % de l&apos;index)</>}
+      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {libelleFormule(c.formule, c.pourcentage_index)} ({c.pourcentage_index ? `${c.pourcentage_index} % de l'index` : "sans index"})</>}
         action={<Pastille ton={c.statut === "brouillon" ? "alerte" : c.statut === "terminee" ? "neutre" : "ok"}>{LIBELLES_STATUTS_COMPETITION[c.statut]}</Pastille>}>
         {c.nom}
       </Titre>
@@ -72,6 +74,12 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
             <select name="joueur_id" className={champ} aria-label="Membre">
               {choix.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
             </select>
+          </FormDepart>
+        ) : null}
+        {encaisse && c.statut !== "terminee" ? (
+          <FormDepart action={inscrireNomCompetition} libelle="Inscrire ce nom">
+            <input type="hidden" name="competition_id" value={c.id} />
+            <input name="nom" required maxLength={60} placeholder="Équipe, ou joueur sans fiche" className={champ} aria-label="Équipe ou joueur sans fiche" />
           </FormDepart>
         ) : null}
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
@@ -136,7 +144,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
               <input type="hidden" name="competition_id" value={c.id} />
             </FormDepart>
           </div>
-          {inscrits.some((i) => i.heure_depart) ? <ListeDepartsCompetition inscrits={inscrits} /> : null}
+          {inscrits.some((i) => i.heure_depart) ? <ListeDepartsCompetition inscrits={inscrits} sansIndex={c.pourcentage_index === 0} /> : null}
         </section>
       ) : null}
 
@@ -150,7 +158,8 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
                 {cartes.map((carte) => (
                   <div key={carte.inscription_id} className="flex flex-col gap-2">
                     <FormCarte carte={carte} trous={trous} modifiable={c.statut === "tirage_publie" && carte.statut_carte !== "validee"} peutSigner={false} />
-                    {carte.statut_carte === "signee" ? (
+                    {carte.statut_carte === "signee" || (carte.statut_carte === "en_saisie" && sansFiche.has(carte.inscription_id)
+                      && trous.length > 0 && Object.keys(carte.scores).length === trous.length) ? (
                       <FormDepart action={validerCarte} libelle="Valider la carte">
                         <input type="hidden" name="inscription_id" value={carte.inscription_id} />
                         <input type="hidden" name="valider" value="oui" />
@@ -168,7 +177,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
               </div>
             </details>
           ) : null}
-          <Classements cartes={cartes} trous={trous} formule={c.formule} />
+          <Classements cartes={cartes} trous={trous} formule={c.formule} sansIndex={c.pourcentage_index === 0} />
         </section>
       ) : null}
 

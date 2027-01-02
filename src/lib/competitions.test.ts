@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classer, coupsRecusCarte, pointsStableford, type CarteJoueur, type Trou } from "./competitions.ts";
+import { classer, coupsRecusCarte, libelleFormule, pointsStableford, type CarteJoueur, type Trou } from "./competitions.ts";
 
 // Parcours de 18 trous, tous par 4, ordre de difficulté = numéro du trou.
 const trous: Trou[] = Array.from({ length: 18 }, (_, i) => ({ numero: i + 1, par: 4, ordre_difficulte: i + 1 }));
@@ -50,4 +50,15 @@ test("stroke play net et cartes incomplètes", () => {
   const c: CarteJoueur = { ...carte("C", 0, () => 4), scores: { 1: 4, 2: 4 } };
   const r = classer([a, b, c], trous, "stroke_net", true);
   assert.deepEqual(r.map((l) => [l.nom, l.net, l.rang, l.complete]), [["B", 70, 1, true], ["A", 80, 2, true], ["C", -0 + 8, null, false]]);
+});
+
+test("cross de 5 trous, sans index : classement brut, départage sur les derniers trous", () => {
+  const cross: Trou[] = [4, 5, 6, 5, 6].map((par, i) => ({ numero: i + 1, par, ordre_difficulte: i + 1 }));
+  const c = (nom: string, coups: number[]): CarteJoueur => ({
+    inscription_id: nom, nom, index_jeu: 0, statut_carte: "validee", scores: Object.fromEntries(coups.map((n, i) => [i + 1, n])),
+  });
+  const r = classer([c("A", [4, 5, 6, 5, 7]), c("B", [5, 5, 6, 5, 6]), c("C", [4, 5, 6, 5, 6])], cross, "stroke_net", false);
+  assert.deepEqual(r.map((l) => [l.nom, l.brut, l.rang]), [["C", 26, 1], ["B", 27, 2], ["A", 27, 3]]);
+  assert.equal(libelleFormule("stroke_net", 0), "Stroke play brut");
+  assert.equal(libelleFormule("stroke_net", 100), "Stroke play net");
 });

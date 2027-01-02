@@ -8,7 +8,7 @@ import { FormDepart } from "./formulaire-depart";
 import { Pastille } from "./composants/cadre";
 
 export type Inscrit = {
-  inscription_id: string; joueur_id: string; nom: string; index_jeu: number; droit_paye: boolean;
+  inscription_id: string; joueur_id: string | null; nom: string; index_jeu: number; droit_paye: boolean;
   heure_depart: string | null; ordre: number | null; statut_carte: CarteJoueur["statut_carte"]; est_moi: boolean; je_marque: boolean;
 };
 
@@ -43,7 +43,7 @@ export async function chargerCompetition(competitionId: string) {
 }
 
 /** Liste des départs par partie. */
-export function ListeDepartsCompetition({ inscrits }: { inscrits: Inscrit[] }) {
+export function ListeDepartsCompetition({ inscrits, sansIndex }: { inscrits: Inscrit[]; sansIndex: boolean }) {
   const parties = new Map<string, Inscrit[]>();
   for (const i of inscrits) {
     const cle = i.heure_depart ? heureCourte(i.heure_depart) : "—";
@@ -59,7 +59,7 @@ export function ListeDepartsCompetition({ inscrits }: { inscrits: Inscrit[] }) {
             <span className="flex flex-wrap gap-x-3 gap-y-1">
               {joueurs.map((j) => (
                 <span key={j.inscription_id} className={j.est_moi ? "font-semibold text-accent" : ""}>
-                  {j.nom} <span className="text-sm text-encre-2">({j.index_jeu})</span>
+                  {j.nom}{sansIndex ? null : <span className="text-sm text-encre-2"> ({j.index_jeu})</span>}
                 </span>
               ))}
             </span>
@@ -114,11 +114,11 @@ export function FormCarte({ carte, trous, modifiable, peutSigner }: {
 }
 
 /** Classements net et brut. Seules les cartes complètes sont classées ; elles restent provisoires tant qu'elles ne sont pas validées. */
-export function Classements({ cartes, trous, formule }: { cartes: CarteJoueur[]; trous: Trou[]; formule: Formule }) {
+export function Classements({ cartes, trous, formule, sansIndex }: { cartes: CarteJoueur[]; trous: Trou[]; formule: Formule; sansIndex: boolean }) {
   const blocs = [
     { titre: "Classement net", lignes: classer(cartes, trous, formule, true), net: true },
     { titre: "Classement brut", lignes: classer(cartes, trous, formule, false), net: false },
-  ];
+  ].filter((b) => !(sansIndex && b.net)); // sans index, net et brut sont identiques
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {blocs.map((b) => (

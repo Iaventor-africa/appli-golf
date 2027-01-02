@@ -2,7 +2,7 @@ import Link from "next/link";
 import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rolesDansClub } from "@/lib/roles";
-import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION } from "@/lib/competitions";
+import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION, libelleFormule, type Formule } from "@/lib/competitions";
 import { ajouterJours, aujourdhui, libelleJour } from "@/lib/departs";
 import { creerCompetition } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
@@ -21,7 +21,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions">
   const supabase = await createClient();
   const [{ data: club }, { data: competitions }, { data: parcours }] = await Promise.all([
     supabase.from("clubs").select("nom").eq("id", clubId).single(),
-    supabase.from("competitions").select("id, nom, jour, formule, statut").eq("club_id", clubId).order("jour", { ascending: false }),
+    supabase.from("competitions").select("id, nom, jour, formule, pourcentage_index, statut").eq("club_id", clubId).order("jour", { ascending: false }),
     supabase.from("parcours").select("id, nom, nb_trous").eq("club_id", clubId).order("nom"),
   ]);
   const jour = ajouterJours(aujourdhui(), 14);
@@ -38,7 +38,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions">
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold">{c.nom}</span>
                   <span className="block text-sm text-encre-2 first-letter:uppercase">
-                    {libelleJour(c.jour)} · {LIBELLES_FORMULES[c.formule as keyof typeof LIBELLES_FORMULES]}
+                    {libelleJour(c.jour)} · {libelleFormule(c.formule as Formule, c.pourcentage_index)}
                   </span>
                 </span>
                 <Pastille ton={c.statut === "brouillon" ? "alerte" : c.statut === "terminee" ? "neutre" : "ok"}>
@@ -82,7 +82,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions">
                   {Object.entries(LIBELLES_FORMULES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
-              <label className="etiquette">Pourcentage de l&apos;index
+              <label className="etiquette">Pourcentage de l&apos;index (0 = sans index)
                 <input name="pourcentage_index" type="number" min={0} max={100} defaultValue={100} className="champ" />
               </label>
               <label className="etiquette">Droit de jeu (FCFA, réglé à l&apos;accueil)

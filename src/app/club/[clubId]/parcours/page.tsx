@@ -23,6 +23,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/parcours">, "p
       <p className="text-encre-2">
         Recopiez-les depuis la carte de score imprimée du club. Difficulté : 1 pour le trou le plus difficile,
         jusqu&apos;à 18 pour le plus facile (colonne « Hcp » ou « Index » de la carte).
+        Pour un parcours spécial plus court, indiquez son nombre de trous et laissez les autres cases vides.
       </p>
       {blocs.map((p) => {
         const trous = new Map(p.trous.map((t) => [t.numero, t]));
@@ -37,9 +38,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/parcours">, "p
                   <input name="nom" required defaultValue={p.nom} className="champ" />
                 </label>
                 <label className="etiquette">Trous
-                  <select name="nb_trous" defaultValue={String(p.nb_trous)} className="champ">
-                    <option value="18">18</option><option value="9">9</option>
-                  </select>
+                  <input name="nb_trous" type="number" min={1} max={18} required defaultValue={p.nb_trous} className="champ" />
                 </label>
               </div>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-9">

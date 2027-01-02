@@ -294,6 +294,14 @@ export const THEMES: Theme[] = [
         reponse: "Le parcours doit d'abord être saisi, avec le par et l'ordre de difficulté de chaque trou. L'administrateur du club le fait dans la page Parcours.",
       },
       {
+        question: "Comment inscrire une équipe ou un joueur sans fiche ?", pour: ["accueil", "sportif", "admin"],
+        reponse: "Ouvrez la compétition depuis l'espace du club, écrivez le nom dans « Équipe, ou joueur sans fiche », puis « Inscrire ce nom ». Le secrétariat sportif ou l'administrateur saisit sa carte, d'après la carte papier signée, et la valide directement.",
+      },
+      {
+        question: "Comment créer un parcours spécial, par exemple un cross de 5 trous ?", pour: ["admin"],
+        reponse: "Dans la page Parcours, remplissez « Nouveau parcours » : son nom, son nombre de trous (de 1 à 18), puis le par et la difficulté de chaque trou. Le parcours habituel ne change pas. Pour jouer sans index, mettez 0 au pourcentage de l'index en créant la compétition.",
+      },
+      {
         question: "Puis-je refaire le tirage ?", pour: ORGANISE,
         reponse: "Oui, tant qu'aucun score n'est saisi. Pensez à republier les départs ensuite.",
       },
