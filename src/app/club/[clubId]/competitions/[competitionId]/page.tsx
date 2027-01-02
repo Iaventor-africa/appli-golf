@@ -7,7 +7,7 @@ import { LIBELLES_STATUTS_COMPETITION, libelleFormule } from "@/lib/competitions
 import { formaterFCFA } from "@/lib/cotisations";
 import { heureCourte, libelleJour } from "@/lib/departs";
 import {
-  basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
+  basculerCartesEnLigne, basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
   publierTirage, renommerInscrit, tirerDeparts, validerCarte,
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
@@ -34,6 +34,8 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
   const { data: membres } = encaisse
     ? await supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId)
     : { data: [] };
+  const { data: acces } = organise
+    ? await supabase.from("acces_cartes").select("adresse, ouvert").eq("competition_id", c.id).maybeSingle() : { data: null };
   const dejaInscrits = new Set(inscrits.map((i) => i.joueur_id));
   const choix = (membres ?? []).filter((m) => !dejaInscrits.has(m.joueur_id)).map((m) => {
     const j = m.joueurs as unknown as { prenom: string; nom: string };
@@ -130,6 +132,20 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
         </table>
         </div>
       </section>
+
+      {acces ? (
+        <section className="carte flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-xl text-marque">Carte en ligne des équipes</h2>
+            <Pastille ton={acces.ouvert && c.statut === "tirage_publie" ? "ok" : "neutre"}>{acces.ouvert && c.statut === "tirage_publie" ? "Ouverte" : "Fermée"}</Pastille>
+          </div>
+          <p className="text-encre-2">Chaque équipe ouvre <Link href={`/carte/${acces.adresse}`} className="lien">/carte/{acces.adresse}</Link> et remplit sa propre carte, sans compte. Clôturer la compétition ferme aussi cet accès.</p>
+          <FormDepart action={basculerCartesEnLigne} libelle={acces.ouvert ? "Fermer la carte en ligne" : "Rouvrir la carte en ligne"} style={acces.ouvert ? "danger" : "discret"}>
+            <input type="hidden" name="competition_id" value={c.id} />
+            <input type="hidden" name="ouvert" value={acces.ouvert ? "non" : "oui"} />
+          </FormDepart>
+        </section>
+      ) : null}
 
       {organise && (c.statut === "inscriptions" || c.statut === "tirage_publie") && inscrits.length ? (
         <section className="carte flex flex-col gap-4">

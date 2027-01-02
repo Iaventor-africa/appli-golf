@@ -231,12 +231,22 @@ export const REGLES: Regle[] = [
   { ref: "R35", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
     regle: "Complète R14. Une équipe ou un joueur sans fiche s'inscrit par son nom, par l'équipe du club. Sa carte est validée par le secrétariat sportif ou l'administrateur d'après la carte papier signée, sans contresignature dans l'appli.",
     pourquoi: "Ces inscrits n'ont pas de compte pour signer." },
+  { ref: "R36", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Complète R35. Pour une compétition, une adresse spéciale peut permettre à chaque équipe de remplir sa propre carte sans compte, avec un identifiant d'équipe et un mot de passe commun. Cet accès ne montre et ne modifie que la carte de l'équipe. Il se ferme par le secrétariat sportif ou l'administrateur, ou à la clôture de la compétition.",
+    pourquoi: "Les joueurs d'une épreuve amicale n'ont pas tous un compte." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.15", date: "2027-01-02", titre: "Carte en ligne des équipes",
+    nouveautes: [
+      "Une adresse spéciale par compétition, avec le plan du parcours : chaque équipe y remplit sa carte sur téléphone, sans compte.",
+      "Le secrétariat sportif ou l'administrateur ferme et rouvre cet accès depuis la compétition.",
+    ],
+  },
   {
     numero: "1.14", date: "2027-01-02", titre: "Nom des équipes modifiable",
     nouveautes: ["Le nom d'une équipe ou d'un joueur sans fiche se change dans le tableau des inscrits, pour y ajouter les joueurs au fur et à mesure."],

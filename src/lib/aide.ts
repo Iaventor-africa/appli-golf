@@ -307,6 +307,10 @@ export const THEMES: Theme[] = [
         reponse: "Ouvrez la compétition depuis l'espace du club, écrivez le nom dans « Équipe, ou joueur sans fiche », puis « Inscrire ce nom ». Pour ajouter ensuite les joueurs d'une équipe, modifiez son nom dans le tableau, puis « OK », même après la publication des départs. Le secrétariat sportif ou l'administrateur saisit sa carte, d'après la carte papier signée, et la valide directement.",
       },
       {
+        question: "Comment fermer la carte en ligne des équipes ?", pour: ORGANISE,
+        reponse: "Ouvrez la compétition depuis l'espace du club, puis « Fermer la carte en ligne ». Les scores déjà notés sont gardés, et vous pouvez rouvrir l'accès. Clôturer la compétition le ferme aussi. L'adresse spéciale et les identifiants des équipes sont préparés par l'administrateur de l'appli.",
+      },
+      {
         question: "Comment créer un parcours spécial, par exemple un cross de 5 trous ?", pour: ["admin"],
         reponse: "Dans la page Parcours, remplissez « Nouveau parcours » : son nom, son nombre de trous (de 1 à 18), puis le par et la difficulté de chaque trou. Le parcours habituel ne change pas. Pour jouer sans index, mettez 0 au pourcentage de l'index en créant la compétition.",
       },
