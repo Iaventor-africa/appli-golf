@@ -12,6 +12,7 @@ import {
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
 import { Classements, FormCarte, ListeDepartsCompetition, PastilleCarte, chargerCompetition } from "@/app/composants-competition";
+import { JoueursEquipes } from "./joueurs-equipes";
 import { Cadre, Chiffres, Pastille, Titre } from "@/app/composants/cadre";
 
 const champ = "champ min-h-10 w-auto py-1";
@@ -28,7 +29,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
   const encaisse = organise || mesRoles.includes("accueil");
   const donnees = await chargerCompetition(competitionId);
   if (!donnees || donnees.competition.club_id !== clubId) notFound();
-  const { competition: c, trous, inscrits, cartes } = donnees;
+  const { competition: c, trous, inscrits, cartes, joueurs } = donnees;
 
   const supabase = await createClient();
   const { data: membres } = encaisse
@@ -59,6 +60,14 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
         { libelle: "droit de jeu", valeur: formaterFCFA(c.droit_jeu) },
       ]} />
       <p className="text-sm text-encre-2">Inscriptions en ligne jusqu&apos;au {libelleJour(c.date_limite_inscription)}.</p>
+
+      {organise && c.statut !== "terminee" && (joueurs.length || sansFiche.size) ? (
+        <section className="carte flex flex-col gap-3">
+          <h2 className="text-xl text-marque">Joueurs et équipes ({joueurs.length})</h2>
+          <p className="text-encre-2">Notez le handicap de chacun, puis choisissez son équipe. Le handicap sert à former les équipes : il ne change pas l&apos;index de jeu de l&apos;équipe.</p>
+          <JoueursEquipes competitionId={c.id} joueurs={joueurs} equipes={inscrits.filter((i) => !i.joueur_id).map((i) => ({ id: i.inscription_id, nom: i.nom }))} />
+        </section>
+      ) : null}
 
       {organise && prochain ? (
         <FormDepart action={changerStatutCompetition}

@@ -52,6 +52,15 @@ export function pointsStableford(coups: number, par: number, coupsRecus: number)
   return Math.max(0, par + coupsRecus - coups + 2);
 }
 
+/** Handicap tapé à la main (« 12,4 ») : null si vide, undefined si ce n'est pas un nombre de 0 à 54. */
+export function lireHandicap(saisie: string): number | null | undefined {
+  const t = saisie.trim().replace(",", ".");
+  if (!t) return null;
+  if (!/^\d{1,2}(\.\d)?$/.test(t)) return undefined;
+  const n = Number(t);
+  return n <= 54 ? n : undefined;
+}
+
 type Detail = { trou: Trou; coups: number; recus: number };
 
 function details(carte: CarteJoueur, trous: Trou[], avecHandicap: boolean): Detail[] {

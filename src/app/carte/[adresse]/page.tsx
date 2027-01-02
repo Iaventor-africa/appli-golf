@@ -14,7 +14,7 @@ import { CarteEquipe } from "./carte-equipe";
 export const metadata: Metadata = { title: "Carte de score de l'équipe", robots: { index: false } };
 
 type Infos = { nom: string; jour: string; club: string; plan: string | null; ouvert: boolean };
-type Carte = { nom: string; validee: boolean; trous: { numero: number; par: number }[]; scores: Record<string, number> };
+type Carte = { nom: string; validee: boolean; joueurs?: string[]; trous: { numero: number; par: number }[]; scores: Record<string, number> };
 
 export default function PageCarte({ params }: PageProps<"/carte/[adresse]">) {
   return (
@@ -49,7 +49,7 @@ async function Contenu({ params }: Pick<PageProps<"/carte/[adresse]">, "params">
         <p className="message message-refus">La saisie en ligne est fermée.</p>
       ) : carte ? (
         <>
-          <CarteEquipe key={carte.nom} adresse={adresse} nom={carte.nom} validee={carte.validee} trous={carte.trous} initiaux={carte.scores} />
+          <CarteEquipe key={carte.nom} adresse={adresse} nom={carte.nom} validee={carte.validee} joueurs={carte.joueurs ?? []} trous={carte.trous} initiaux={carte.scores} />
           <form action={quitterCarte}>
             <input type="hidden" name="adresse" value={adresse} />
             <button type="submit" className="lien">Changer d&apos;équipe</button>

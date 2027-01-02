@@ -70,6 +70,7 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - Sans index (pourcentage 0) : stroke play brut, un seul classement.
 - Une équipe ou un joueur sans fiche est inscrit par son nom, par le personnel ; le secrétariat saisit et valide sa carte d'après la carte papier signée, sans contresignature dans l'appli. Ce nom reste modifiable par le personnel tant que la compétition n'est pas terminée.
 - Carte en ligne des équipes : adresse spéciale par compétition, identifiant d'équipe et mot de passe commun, sans compte (Ol, 2 janv. 2027). Accès limité à la carte de l'équipe ; fermé à la main ou à la clôture.
+- Épreuve par équipes (scramble) : liste des joueurs avec handicap, équipe choisie pour chacun par le secrétariat (Ol, 2 janv. 2027). Aucune formule de handicap d'équipe n'est décidée : l'index de jeu de l'équipe se saisit.
 - Classements brut et net ; départage sur les 9, 6, 3 derniers trous puis le dernier.
 
 ## Index club
