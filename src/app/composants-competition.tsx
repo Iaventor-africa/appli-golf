@@ -12,6 +12,8 @@ export type Inscrit = {
   heure_depart: string | null; ordre: number | null; statut_carte: CarteJoueur["statut_carte"]; est_moi: boolean; je_marque: boolean;
 };
 
+export type JoueurEquipe = { id: string; nom: string; handicap: number | null; equipe_id: string | null };
+
 export type Competition = {
   id: string; club_id: string; nom: string; jour: string; formule: Formule; pourcentage_index: number;
   date_limite_inscription: string; droit_jeu: number; heure_premier_depart: string; taille_parties: number;
@@ -26,20 +28,24 @@ export async function chargerCompetition(competitionId: string) {
     .select("id, club_id, nom, jour, formule, pourcentage_index, date_limite_inscription, droit_jeu, heure_premier_depart, taille_parties, statut, parcours_id, parcours(nom, nb_trous)")
     .eq("id", competitionId).maybeSingle();
   if (!competition) return null;
-  const [{ data: trous }, { data: inscrits, error }] = await Promise.all([
+  const [{ data: trous }, { data: inscrits, error }, { data: lus, error: erreurJoueurs }] = await Promise.all([
     supabase.from("trous").select("numero, par, ordre_difficulte").eq("parcours_id", competition.parcours_id).order("numero"),
     supabase.rpc("inscrits_competition", { competition: competitionId }),
+    supabase.from("joueurs_equipes").select("id, nom, handicap, equipe_id").eq("competition_id", competitionId).order("nom"),
   ]);
+  if (erreurJoueurs) throw new Error(`Lecture des joueurs des équipes impossible : ${erreurJoueurs.message}`);
+  const joueurs = (lus ?? []) as JoueurEquipe[];
   if (error) throw new Error(`Lecture des inscrits impossible : ${error.message}`);
   const liste = (inscrits ?? []) as Inscrit[];
   const { data: scores } = liste.length
     ? await supabase.from("scores_competition").select("inscription_id, trou, coups").in("inscription_id", liste.map((i) => i.inscription_id))
     : { data: [] };
   const cartes: CarteJoueur[] = liste.map((i) => ({
-    inscription_id: i.inscription_id, nom: i.nom, index_jeu: i.index_jeu, statut_carte: i.statut_carte,
+    inscription_id: i.inscription_id, index_jeu: i.index_jeu, statut_carte: i.statut_carte,
+    nom: [i.nom, joueurs.filter((j) => j.equipe_id === i.inscription_id).map((j) => j.nom).join(" et ")].filter(Boolean).join(" : "),
     scores: Object.fromEntries((scores ?? []).filter((s) => s.inscription_id === i.inscription_id).map((s) => [s.trou, s.coups])),
   }));
-  return { competition: competition as unknown as Competition, trous: (trous ?? []) as Trou[], inscrits: liste, cartes };
+  return { competition: competition as unknown as Competition, trous: (trous ?? []) as Trou[], inscrits: liste, cartes, joueurs };
 }
 
 /** Liste des départs par partie. */

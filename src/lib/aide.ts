@@ -307,6 +307,10 @@ export const THEMES: Theme[] = [
         reponse: "Ouvrez la compétition depuis l'espace du club, écrivez le nom dans « Équipe, ou joueur sans fiche », puis « Inscrire ce nom ». Pour ajouter ensuite les joueurs d'une équipe, modifiez son nom dans le tableau, puis « OK », même après la publication des départs. Le secrétariat sportif ou l'administrateur saisit sa carte, d'après la carte papier signée, et la valide directement.",
       },
       {
+        question: "Comment former les équipes d'un scramble ?", pour: ORGANISE,
+        reponse: "Inscrivez d'abord les équipes par leur nom. Dans « Joueurs et équipes », ajoutez les joueurs, notez leur handicap, choisissez l'équipe de chacun, puis « Enregistrer les joueurs ». Ce handicap ne calcule pas l'index de l'équipe : vous le fixez dans la colonne « Index de jeu ».",
+      },
+      {
         question: "Comment fermer la carte en ligne des équipes ?", pour: ORGANISE,
         reponse: "Ouvrez la compétition depuis l'espace du club, puis « Fermer la carte en ligne ». Les scores déjà notés sont gardés, et vous pouvez rouvrir l'accès. Clôturer la compétition le ferme aussi. L'adresse spéciale et les identifiants des équipes sont préparés par l'administrateur de l'appli.",
       },

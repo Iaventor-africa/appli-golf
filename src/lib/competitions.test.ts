@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classer, coupsRecusCarte, libelleFormule, pointsStableford, type CarteJoueur, type Trou } from "./competitions.ts";
+import { classer, coupsRecusCarte, libelleFormule, pointsStableford, type CarteJoueur, type Trou, lireHandicap } from "./competitions.ts";
 
 // Parcours de 18 trous, tous par 4, ordre de difficulté = numéro du trou.
 const trous: Trou[] = Array.from({ length: 18 }, (_, i) => ({ numero: i + 1, par: 4, ordre_difficulte: i + 1 }));
@@ -71,4 +71,8 @@ test("parcours spécial en net : l'index se retire du total, sans coups reçus p
   const r = classer([c("A", 2, [5, 5, 6, 5, 7]), c("B", 7, [6, 6, 7, 6, 7])], cross, "stroke_net", true);
   assert.deepEqual(r.map((l) => [l.nom, l.brut, l.net, l.rang]), [["B", 32, 25, 1], ["A", 28, 26, 2]]);
   assert.deepEqual(Object.values(coupsRecusCarte(7, cross, "stroke_net")), [0, 0, 0, 0, 0]);
+});
+
+test("handicap tapé à la main : virgule, vide, valeurs refusées", () => {
+  assert.deepEqual(["12,4", "0", "54", " ", "55", "54,5", "abc", "-2", "12,45"].map(lireHandicap), [12.4, 0, 54, null, undefined, undefined, undefined, undefined, undefined]);
 });

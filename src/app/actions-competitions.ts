@@ -260,3 +260,14 @@ export async function basculerCartesEnLigne(_etat: Etat, formData: FormData): Pr
   rafraichir();
   return { message: ouvert ? "Carte en ligne ouverte." : "Carte en ligne fermée." };
 }
+
+export type LigneJoueurEquipe = { id?: string; nom: string; handicap: number | null; equipe_id: string | null };
+
+/** Liste des joueurs d'une compétition par équipes : nom, handicap et équipe, enregistrés en une fois. */
+export async function enregistrerJoueursEquipes(competitionId: string, joueurs: LigneJoueurEquipe[]): Promise<Etat> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("enregistrer_joueurs_equipes", { competition: competitionId, p_joueurs: joueurs });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: "Enregistré." };
+}

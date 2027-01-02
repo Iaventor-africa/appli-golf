@@ -9,8 +9,8 @@ type Etat = "attente" | "ok" | "echec";
  * Carte de l'équipe sur téléphone : tous les trous sur un écran, − et +. Chaque score part tout seul ;
  * un envoi manqué (réseau du parcours) reste affiché et se renvoie.
  */
-export function CarteEquipe({ adresse, nom, validee, trous, initiaux }: {
-  adresse: string; nom: string; validee: boolean; trous: { numero: number; par: number }[]; initiaux: Record<string, number>;
+export function CarteEquipe({ adresse, nom, validee, joueurs, trous, initiaux }: {
+  adresse: string; nom: string; validee: boolean; joueurs: string[]; trous: { numero: number; par: number }[]; initiaux: Record<string, number>;
 }) {
   const [scores, setScores] = useState<Record<string, number>>(initiaux);
   const [etats, setEtats] = useState<Record<string, Etat>>({});
@@ -59,6 +59,7 @@ export function CarteEquipe({ adresse, nom, validee, trous, initiaux }: {
   return (
     <section className="carte flex flex-col gap-4">
       <h2 className="text-2xl text-marque">{nom}</h2>
+      {joueurs.length ? <p className="text-lg font-semibold">{joueurs.join(" et ")}</p> : null}
       {validee ? <p className="message message-ok">Votre carte est validée. Elle ne se modifie plus.</p>
         : <p className="text-encre-2">Notez les coups de l&apos;équipe avec − et +. Le premier appui met le par. Chaque score s&apos;enregistre tout seul.</p>}
       <ul className="flex flex-col divide-y divide-trait">

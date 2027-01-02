@@ -240,12 +240,22 @@ export const REGLES: Regle[] = [
     pourquoi: "Une équipe n'a pas d'index calculé." },
   { ref: "R38", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
     regle: "Une compétition peut se jouer sans heures de départ : le secrétariat sportif ou l'administrateur ouvre la saisie et saisit les cartes." },
+  { ref: "R39", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Pour une épreuve par équipes, le secrétariat sportif ou l'administrateur tient la liste des joueurs avec leur handicap, et choisit l'équipe de chacun. Ce handicap ne sert qu'à former les équipes : il ne change ni l'index du club, ni l'index de jeu de l'équipe. Chaque changement est conservé.",
+    pourquoi: "Former les équipes sur place, sans compte pour les joueurs." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.17", date: "2027-01-02", titre: "Joueurs et équipes",
+    nouveautes: [
+      "Pour une épreuve par équipes : la liste des joueurs avec leur handicap, et le choix de l'équipe de chacun.",
+      "Le classement et la carte en ligne affichent les joueurs de l'équipe.",
+    ],
+  },
   {
     numero: "1.16", date: "2027-01-02", titre: "Index des équipes, saisie sans heures",
     nouveautes: [
