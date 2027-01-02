@@ -9,6 +9,11 @@ export const LIBELLES_FORMULES: Record<Formule, string> = {
   stroke_net: "Stroke play net",
 };
 
+/** Nom affiché : sans index (0 %), le stroke play se joue en brut. */
+export function libelleFormule(formule: Formule, pourcentageIndex: number): string {
+  return formule === "stroke_net" && pourcentageIndex === 0 ? "Stroke play brut" : LIBELLES_FORMULES[formule];
+}
+
 export const LIBELLES_STATUTS_COMPETITION = {
   brouillon: "Brouillon",
   inscriptions: "Inscriptions ouvertes",

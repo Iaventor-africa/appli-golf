@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { exigerConnexion, lireMaFiche } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION } from "@/lib/competitions";
+import { LIBELLES_STATUTS_COMPETITION, libelleFormule, type Formule } from "@/lib/competitions";
 import { aujourdhui, libelleJour } from "@/lib/departs";
 import { Cadre, Pastille, Titre } from "@/app/composants/cadre";
 import { Icone } from "@/app/composants/icones";
@@ -16,7 +16,7 @@ async function Contenu() {
   const supabase = await createClient();
   // La sécurité de la base ne renvoie que les compétitions publiées des clubs dont on est membre.
   const [{ data: competitions }, { data: inscriptions }] = await Promise.all([
-    supabase.from("competitions").select("id, nom, jour, formule, statut, date_limite_inscription, clubs(nom)")
+    supabase.from("competitions").select("id, nom, jour, formule, pourcentage_index, statut, date_limite_inscription, clubs(nom)")
       .neq("statut", "brouillon").order("jour", { ascending: false }),
     fiche ? supabase.from("inscriptions_competition").select("competition_id").eq("joueur_id", fiche.id) : Promise.resolve({ data: [] }),
   ]);
@@ -37,7 +37,7 @@ async function Contenu() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-bold">{c.nom}</span>
                     <span className="block text-sm text-encre-2 first-letter:uppercase">
-                      {libelleJour(c.jour)} · {LIBELLES_FORMULES[c.formule as keyof typeof LIBELLES_FORMULES]} · {(c.clubs as unknown as { nom: string }).nom}
+                      {libelleJour(c.jour)} · {libelleFormule(c.formule as Formule, c.pourcentage_index)} · {(c.clubs as unknown as { nom: string }).nom}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-2">
                       {inscrit.has(c.id) ? <Pastille ton="accent">Inscrit</Pastille> : null}
