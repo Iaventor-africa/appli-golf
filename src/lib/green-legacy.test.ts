@@ -10,5 +10,6 @@ test("les réglages de Green Legacy sont lisibles par l'appli et par le site", (
   assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(typeof r.annonce.texte, "string");
   assert.match(r.annonce.jusquau, /^(\d{4}-\d{2}-\d{2})?$/);
+  assert.equal(typeof r.poubelles.merci, "string");
   for (const f of ["jeu.html", "couverture.png"]) assert.ok(existsSync(`${DOSSIER}/${f}`), f);
 });

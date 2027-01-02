@@ -26,6 +26,10 @@ export default function PageJeu() {
         </div>
         <Image src="/jeux/green-legacy/logo-broadband-energy.png" alt="Broadband Energy & Infrastructure" width={190} height={34} className="h-auto" />
       </section>
+      <section className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-[.875rem] bg-[#026e5e] px-5 py-3 text-white">
+        <p className="font-semibold">Les poubelles sont offertes par</p>
+        <Image src="/jeux/green-legacy/logo-blasian-international.png" alt="Blasian International Freight Forwarding Co." width={190} height={84} />
+      </section>
     </Cadre>
   );
 }

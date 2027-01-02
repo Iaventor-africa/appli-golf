@@ -5,6 +5,7 @@ Une seule source : `public/jeux/green-legacy/`. L'appli et la page `broadband.en
 | Pour changer | Modifier |
 | --- | --- |
 | Le message qui défile et sa date de fin | `reglages.json`, champ `annonce` (texte vide : pas d'annonce) |
+| Le message affiché à chaque vidage du sac | `reglages.json`, champ `poubelles.merci` (texte vide : pas de message) |
 | Le jeu (trous, dessins, règles) | `jeu.html` |
 | L'image avant de jouer | `couverture.png` (1280 × 800) |
 

@@ -4,5 +4,9 @@
   "annonce": {
     "texte": "La Presidents' Cup du 15 au 20 février 2027 approche, et le parcours doit briller !",
     "jusquau": "2027-02-20"
+  },
+  "poubelles": {
+    "parrain": "Blasian International Freight Forwarding Co.",
+    "merci": "Blasian vous remercie"
   }
 }
