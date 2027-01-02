@@ -104,7 +104,7 @@ export const PROCEDURES: Procedure[] = [
     id: "competition", titre: "Organiser une compétition", quand: "Par le secrétariat sportif ou l'administrateur.",
     etapes: [
       "Créez la compétition : date, parcours, formule, date limite et droit de jeu.",
-      "Ouvrez les inscriptions ; l'accueil peut inscrire un membre, une équipe ou un joueur sans fiche, et noter les droits payés.",
+      "Ouvrez les inscriptions ; l'accueil peut inscrire un membre, une équipe ou un joueur sans fiche, changer le nom d'une équipe, et noter les droits payés.",
       "Après la date limite, lancez le tirage, par index ou au hasard, et ajustez les heures.",
       "Publiez les départs : les heures sont bloquées à la réservation et la saisie des cartes s'ouvre.",
       "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif. Pour une équipe ou un joueur sans fiche, recopiez la carte papier signée, puis validez-la.",
@@ -237,6 +237,10 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.14", date: "2027-01-02", titre: "Nom des équipes modifiable",
+    nouveautes: ["Le nom d'une équipe ou d'un joueur sans fiche se change dans le tableau des inscrits, pour y ajouter les joueurs au fur et à mesure."],
+  },
   {
     numero: "1.13", date: "2027-01-02", titre: "Green Legacy, le jeu",
     nouveautes: [
