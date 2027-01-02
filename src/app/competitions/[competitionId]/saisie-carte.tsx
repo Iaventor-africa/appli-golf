@@ -141,7 +141,7 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
       <dl className="grid grid-cols-2 gap-2 border-t border-trait pt-3 text-sm sm:grid-cols-4">
         {joueurs.map((j) => (
           <div key={j.inscription_id}>
-            <dt className="truncate text-encre-2">{j.nom.split(" ")[0]}</dt>
+            <dt className="truncate text-encre-2">{j.nom}</dt>
             <dd className="font-bold tabular-nums">{total(j) || "—"} coups{formule === "stableford" ? ` · ${points(j)} pts` : ""}</dd>
           </div>
         ))}

@@ -104,10 +104,10 @@ export const PROCEDURES: Procedure[] = [
     id: "competition", titre: "Organiser une compétition", quand: "Par le secrétariat sportif ou l'administrateur.",
     etapes: [
       "Créez la compétition : date, parcours, formule, date limite et droit de jeu.",
-      "Ouvrez les inscriptions ; l'accueil peut inscrire un membre et noter les droits payés.",
+      "Ouvrez les inscriptions ; l'accueil peut inscrire un membre, une équipe ou un joueur sans fiche, et noter les droits payés.",
       "Après la date limite, lancez le tirage, par index ou au hasard, et ajustez les heures.",
       "Publiez les départs : les heures sont bloquées à la réservation et la saisie des cartes s'ouvre.",
-      "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif.",
+      "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif. Pour une équipe ou un joueur sans fiche, recopiez la carte papier signée, puis validez-la.",
       "Vérifiez les classements brut et net, puis clôturez.",
     ],
     attention: "Dès qu'un score est saisi, le tirage ne peut plus être refait.",
@@ -225,6 +225,12 @@ export const REGLES: Regle[] = [
     regle: "Période de grâce, réglable par club : jusqu'au dernier jour fixé, un membre qui n'a pas réglé garde ses droits et n'est pas en retard. Pour la saison 2027 à Yaoundé : jusqu'au 28 février 2027 inclus." },
   { ref: "R33", domaine: "Cotisations", date: "2026-12-29", statut: "en vigueur",
     regle: "Après la période de grâce, une cotisation non soldée est signalée « En retard ». Le membre peut toujours réserver ; l'accueil peut suspendre sa fiche, avec un motif." },
+  { ref: "R34", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Un parcours spécial compte de 1 à 18 trous et s'ajoute au parcours habituel. Avec 0 % de l'index, la compétition se joue en brut, avec un seul classement.",
+    pourquoi: "Permettre des épreuves comme le cross Dagobert : 5 trous, par 26, pars non homologués." },
+  { ref: "R35", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Complète R14. Une équipe ou un joueur sans fiche s'inscrit par son nom, par l'équipe du club. Sa carte est validée par le secrétariat sportif ou l'administrateur d'après la carte papier signée, sans contresignature dans l'appli.",
+    pourquoi: "Ces inscrits n'ont pas de compte pour signer." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
@@ -236,6 +242,15 @@ export const VERSIONS: Version[] = [
     nouveautes: [
       "Un jeu ouvert à tous, depuis l'accueil et Mon golf, pour sensibiliser au ramassage des déchets sur le parcours.",
       "L'appli et le site broadband.energy affichent la même version du jeu : une seule mise à jour suffit.",
+      "Les poubelles du jeu sont offertes par Blasian International Freight Forwarding Co.",
+    ],
+  },
+  {
+    numero: "1.12", date: "2027-01-02", titre: "Parcours spéciaux et équipes",
+    nouveautes: [
+      "Parcours spéciaux de 1 à 18 trous, à côté du parcours habituel.",
+      "Inscription d'une équipe ou d'un joueur sans fiche par son nom.",
+      "Compétition sans index : un seul classement, en brut.",
     ],
   },
   {

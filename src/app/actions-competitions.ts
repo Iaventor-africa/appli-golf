@@ -75,6 +75,17 @@ export async function inscrireCompetition(_etat: Etat, formData: FormData): Prom
   return { message: "Inscription enregistrée." };
 }
 
+/** Inscrit une équipe, ou un joueur sans fiche au club, par son nom (personnel du club). */
+export async function inscrireNomCompetition(_etat: Etat, formData: FormData): Promise<Etat> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("inscrire_nom_competition", {
+    competition: texte(formData, "competition_id"), p_nom: texte(formData, "nom"),
+  });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: "Inscription enregistrée." };
+}
+
 export async function desinscrireCompetition(_etat: Etat, formData: FormData): Promise<Etat> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("desinscrire_competition", { inscription: texte(formData, "inscription_id") });
@@ -171,7 +182,7 @@ export async function enregistrerParcours(_etat: Etat, formData: FormData): Prom
   const clubId = texte(formData, "club_id");
   const nom = texte(formData, "nom");
   const nb = Number(texte(formData, "nb_trous"));
-  if (!nom || (nb !== 9 && nb !== 18)) return { erreur: "Donnez un nom et choisissez 9 ou 18 trous." };
+  if (!nom || !Number.isInteger(nb) || nb < 1 || nb > 18) return { erreur: "Donnez un nom et un nombre de trous entre 1 et 18." };
   const trous = [];
   for (let n = 1; n <= nb; n++) {
     const par = Number(texte(formData, `par_${n}`));

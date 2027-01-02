@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigerConnexion } from "@/lib/auth";
-import { LIBELLES_FORMULES, LIBELLES_STATUTS_COMPETITION, coupsRecusCarte } from "@/lib/competitions";
+import { LIBELLES_STATUTS_COMPETITION, coupsRecusCarte, libelleFormule } from "@/lib/competitions";
 import { formaterFCFA } from "@/lib/cotisations";
 import { aujourdhui, heureCourte, libelleJour } from "@/lib/departs";
 import { desinscrireCompetition, inscrireCompetition, signerCarte } from "@/app/actions-competitions";
@@ -35,7 +35,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
 
   return (
     <>
-      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {LIBELLES_FORMULES[c.formule]}</>}>{c.nom}</Titre>
+      <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {libelleFormule(c.formule, c.pourcentage_index)}</>}>{c.nom}</Titre>
 
       <div className="flex flex-wrap items-center gap-2">
         <Pastille ton={c.statut === "inscriptions" ? "ok" : c.statut === "tirage_publie" ? "accent" : "neutre"}>
@@ -51,7 +51,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
           <div>
             <p className="font-semibold">Votre départ</p>
             <p className="text-sm text-encre-2">
-              Avec {partie.filter((i) => !i.est_moi).map((i) => i.nom).join(", ") || "personne pour l'instant"} · index de jeu {moi.index_jeu}
+              Avec {partie.filter((i) => !i.est_moi).map((i) => i.nom).join(", ") || "personne pour l'instant"}{c.pourcentage_index ? ` · index de jeu ${moi.index_jeu}` : ""}
             </p>
           </div>
         </div>
@@ -104,7 +104,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
       {c.statut !== "inscriptions" && inscrits.some((i) => i.heure_depart) ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl">Départs</h2>
-          <ListeDepartsCompetition inscrits={inscrits} />
+          <ListeDepartsCompetition inscrits={inscrits} sansIndex={c.pourcentage_index === 0} />
         </section>
       ) : (
         <section className="flex flex-col gap-2">
@@ -116,7 +116,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
       {saisie || c.statut === "terminee" ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl">Classement{c.statut === "terminee" ? "" : " en direct"}</h2>
-          <Classements cartes={cartes} trous={trous} formule={c.formule} />
+          <Classements cartes={cartes} trous={trous} formule={c.formule} sansIndex={c.pourcentage_index === 0} />
         </section>
       ) : null}
 
