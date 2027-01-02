@@ -237,12 +237,22 @@ export const REGLES: Regle[] = [
     pourquoi: "Une équipe n'a pas d'index calculé." },
   { ref: "R37", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
     regle: "Une compétition peut se jouer sans heures de départ : le secrétariat sportif ou l'administrateur ouvre la saisie et saisit les cartes." },
+  { ref: "R38", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Complète R35. Pour une compétition, une adresse spéciale peut permettre à chaque équipe de remplir sa propre carte sans compte, avec un identifiant d'équipe et un mot de passe commun. Cet accès ne montre et ne modifie que la carte de l'équipe. Il se ferme par le secrétariat sportif ou l'administrateur, ou à la clôture de la compétition.",
+    pourquoi: "Les joueurs d'une épreuve amicale n'ont pas tous un compte." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.16", date: "2027-01-02", titre: "Carte en ligne des équipes",
+    nouveautes: [
+      "Une adresse spéciale par compétition, avec le plan du parcours : chaque équipe y remplit sa carte sur téléphone, sans compte.",
+      "Le secrétariat sportif ou l'administrateur ferme et rouvre cet accès depuis la compétition.",
+    ],
+  },
   {
     numero: "1.15", date: "2027-01-02", titre: "Index des équipes, saisie sans heures",
     nouveautes: [

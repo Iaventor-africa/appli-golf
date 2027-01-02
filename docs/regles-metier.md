@@ -69,6 +69,7 @@ Même document. Ol a choisi le 29 déc. 2026 de ne pas les afficher.
 - Heures de départ facultatives (Ol, 2 janv. 2027) : la saisie peut s'ouvrir sans tirage ; le secrétariat saisit alors les cartes.
 - Sans index (pourcentage 0) : stroke play brut, un seul classement.
 - Une équipe ou un joueur sans fiche est inscrit par son nom, par le personnel ; le secrétariat saisit et valide sa carte d'après la carte papier signée, sans contresignature dans l'appli. Ce nom reste modifiable par le personnel tant que la compétition n'est pas terminée.
+- Carte en ligne des équipes : adresse spéciale par compétition, identifiant d'équipe et mot de passe commun, sans compte (Ol, 2 janv. 2027). Accès limité à la carte de l'équipe ; fermé à la main ou à la clôture.
 - Classements brut et net ; départage sur les 9, 6, 3 derniers trous puis le dernier.
 
 ## Index club

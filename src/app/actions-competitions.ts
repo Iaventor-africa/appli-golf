@@ -250,3 +250,13 @@ export async function enregistrerTrou(trou: number, saisies: { inscription: stri
   rafraichir();
   return {};
 }
+
+/** Ferme ou rouvre la carte en ligne des équipes (adresse spéciale, sans compte). */
+export async function basculerCartesEnLigne(_etat: Etat, formData: FormData): Promise<Etat> {
+  const ouvert = texte(formData, "ouvert") === "oui";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("basculer_cartes_en_ligne", { competition: texte(formData, "competition_id"), p_ouvert: ouvert });
+  if (error) return { erreur: messageErreur(error) };
+  rafraichir();
+  return { message: ouvert ? "Carte en ligne ouverte." : "Carte en ligne fermée." };
+}
