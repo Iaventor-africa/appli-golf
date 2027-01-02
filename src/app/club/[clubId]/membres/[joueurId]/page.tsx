@@ -4,8 +4,9 @@ import { exigerRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LIBELLES_CATEGORIES, afficherIndex, type LigneMembre } from "@/lib/membres";
 import { rolesDansClub } from "@/lib/roles";
+import { aujourdhui } from "@/lib/departs";
 import {
-  LIBELLES_ETATS, LIBELLES_MODES, LIBELLES_NATURES, calculerSolde, formaterFCFA, saisonCourante,
+  LIBELLES_MODES, LIBELLES_NATURES, PREMIERE_SAISON, calculerSolde, echeanceCotisation, etatAffiche, formaterFCFA, saisonCourante,
   type ModePaiement, type NatureSomme,
 } from "@/lib/cotisations";
 import { ajouterDroitEntree, annulerPaiement, enregistrerPaiement, modifierMembre } from "../../actions";
@@ -35,19 +36,20 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/[joueu
 
   const supabase = await createClient();
   const saison = saisonCourante();
-  const [{ data: adhesion }, { data: cotisations }, choix, { data: droitsEntree }, { data: rattaches }] = await Promise.all([
+  const [{ data: adhesion }, { data: cotisations }, choix, { data: droitsEntree }, { data: rattaches }, { data: club }] = await Promise.all([
     supabase.from("adhesions")
       .select("categorie, statut, index_courant, formule, titulaire_id, joueurs!adhesions_joueur_id_fkey(prenom, nom, telephone, email, date_naissance, compte_id)")
       .eq("club_id", clubId).eq("joueur_id", joueurId).maybeSingle(),
     voitCotisations
       ? supabase.from("cotisations")
         .select("id, saison, nature, libelle, montant_du, paiements_cotisation(id, montant, mode, recu_le, annule_paiement_id, motif)")
-        .eq("club_id", clubId).eq("joueur_id", joueurId).order("saison", { ascending: false }).order("nature")
+        .eq("club_id", clubId).eq("joueur_id", joueurId).gte("saison", PREMIERE_SAISON).order("saison", { ascending: false }).order("nature")
       : Promise.resolve({ data: [] as Cotisation[] }),
     lireChoixFiche(clubId, joueurId),
     supabase.from("formules_cotisation").select("id, libelle, montant")
       .eq("club_id", clubId).eq("saison", saison).eq("nature", "droit_entree").order("ordre"),
     supabase.from("adhesions").select("joueur_id, joueurs!adhesions_joueur_id_fkey(prenom, nom)").eq("club_id", clubId).eq("titulaire_id", joueurId),
+    supabase.from("clubs").select("fin_grace_cotisation").eq("id", clubId).maybeSingle(),
   ]);
   if (!adhesion) notFound();
   const j = adhesion.joueurs as unknown as {
@@ -127,7 +129,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/[joueu
             </Formulaire>
           ) : null}
           {liste.map((c) => (
-            <CarteCotisation key={c.id} cotisation={c} clubId={clubId} peutEncaisser={peutModifier} />
+            <CarteCotisation key={c.id} cotisation={c} clubId={clubId} peutEncaisser={peutModifier} finGrace={club?.fin_grace_cotisation} />
           ))}
         </section>
       ) : null}
@@ -135,11 +137,12 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/membres/[joueu
   );
 }
 
-function CarteCotisation({ cotisation: c, clubId, peutEncaisser }: {
-  cotisation: Cotisation; clubId: string; peutEncaisser: boolean;
+function CarteCotisation({ cotisation: c, clubId, peutEncaisser, finGrace }: {
+  cotisation: Cotisation; clubId: string; peutEncaisser: boolean; finGrace?: string | null;
 }) {
   const paiements = [...c.paiements_cotisation].sort((a, b) => a.id - b.id);
   const solde = calculerSolde(c.montant_du, paiements.map((p) => p.montant));
+  const etat = etatAffiche(solde.etat, c.nature === "cotisation" ? echeanceCotisation(c.saison, solde.reste, finGrace, aujourdhui()) : null);
   const annules = new Set(paiements.map((p) => p.annule_paiement_id).filter((x) => x !== null));
 
   return (
@@ -149,7 +152,7 @@ function CarteCotisation({ cotisation: c, clubId, peutEncaisser }: {
           {LIBELLES_NATURES[c.nature]} {c.saison}
           {c.libelle ? <span className="block text-sm font-normal text-encre-2">{c.libelle}</span> : null}
         </h3>
-        <Pastille ton={solde.etat === "payee" ? "ok" : solde.etat === "partielle" ? "alerte" : "refus"}>{LIBELLES_ETATS[solde.etat]}</Pastille>
+        <Pastille ton={etat.ton}>{etat.libelle}</Pastille>
         <p className="w-full">
           <strong className="text-xl tabular-nums">{formaterFCFA(solde.reste > 0 ? solde.reste : solde.paye)}</strong>{" "}
           <span className="text-encre-2">{solde.reste > 0 ? `à payer sur ${formaterFCFA(c.montant_du)}` : "payés"}</span>

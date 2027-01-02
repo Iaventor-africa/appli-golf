@@ -44,15 +44,44 @@ export function lireMontant(saisie: string): number | null {
   return montant > 0 ? montant : null;
 }
 
-/** Saison par défaut : l'année civile en cours, à l'heure de Douala. */
+/** Première saison gérée dans l'appli (Ol, 29 déc. 2026) : rien d'antérieur n'est proposé ni affiché. */
+export const PREMIERE_SAISON = 2027;
+
+/** Saison par défaut : l'année civile en cours, à l'heure de Douala, et jamais avant la première saison. */
 export function saisonCourante(maintenant = new Date()): number {
-  return Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Douala", year: "numeric" }).format(maintenant));
+  const annee = Number(new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Douala", year: "numeric" }).format(maintenant));
+  return Math.max(annee, PREMIERE_SAISON);
 }
 
 /** Saison demandée dans l'adresse, si elle est plausible ; sinon la saison courante. */
 export function lireSaison(valeur: unknown, maintenant = new Date()): number {
   const n = typeof valeur === "string" ? Number(valeur) : NaN;
-  return Number.isInteger(n) && n >= 2020 && n <= 2100 ? n : saisonCourante(maintenant);
+  return Number.isInteger(n) && n >= PREMIERE_SAISON && n <= 2100 ? n : saisonCourante(maintenant);
+}
+
+/** Où en est une cotisation non soldée par rapport à la période de grâce du club. */
+export type Echeance = "grace" | "retard";
+
+/**
+ * « grace » jusqu'à la date du club incluse, « retard » ensuite ; null si la cotisation est soldée
+ * ou si le club n'a pas de date pour cette saison. Dates au format AAAA-MM-JJ, heure de Douala.
+ */
+export function echeanceCotisation(saison: number, reste: number, finGrace: string | null | undefined, jour: string): Echeance | null {
+  if (reste <= 0 || !finGrace || Number(finGrace.slice(0, 4)) !== saison) return null;
+  return jour <= finGrace ? "grace" : "retard";
+}
+
+/** Libellé et couleur de l'état affiché : pendant la grâce, rien n'est en rouge ; après, « En retard ». */
+export function etatAffiche(etat: EtatCotisation, echeance: Echeance | null): { libelle: string; ton: "ok" | "alerte" | "refus" | "neutre" } {
+  if (echeance === "retard") return { libelle: "En retard", ton: "refus" };
+  if (echeance === "grace" && etat === "impayee") return { libelle: "À régler", ton: "neutre" };
+  return { libelle: LIBELLES_ETATS[etat], ton: TONS_ETATS[etat] };
+}
+
+/** « 2027-02-28 » → « 28 février 2027 ». */
+export function dateEnLettres(jour: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${jour}T12:00:00Z`));
 }
 
 export type NatureSomme = "cotisation" | "droit_entree";
@@ -92,10 +121,10 @@ export function planifierCotisations(adhesions: AdhesionAPlanifier[], formules: 
   return resultat;
 }
 
-/** Pour l'écran du membre : la saison en cours et les suivantes, plus tout ce qui reste à payer des saisons passées. */
+/** Pour l'écran du membre : la saison en cours et les suivantes, plus ce qui reste à payer des saisons passées depuis PREMIERE_SAISON. */
 export function cotisationsAMontrer<C extends { saison: number; montant_du: number; paiements_cotisation: { montant: number }[] }>(
   cotisations: C[], saison: number,
 ): C[] {
-  return cotisations.filter((c) => c.saison >= saison
-    || calculerSolde(c.montant_du, c.paiements_cotisation.map((p) => p.montant)).reste > 0);
+  return cotisations.filter((c) => c.saison >= PREMIERE_SAISON && (c.saison >= saison
+    || calculerSolde(c.montant_du, c.paiements_cotisation.map((p) => p.montant)).reste > 0));
 }

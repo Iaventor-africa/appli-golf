@@ -16,7 +16,7 @@
 - [x] Connexion et création de compte par e-mail (téléphone : plus tard, demande un fournisseur SMS)
 - [x] Protection des pages du personnel selon le rôle
 - [x] Mot de passe oublié ou à changer, attribution des rôles par l'administrateur du club (`0012_attribution_roles.sql`)
-- [ ] Service d'envoi d'e-mails branché dans Supabase (voir README) : sans lui, seuls les membres de l'organisation Supabase reçoivent les liens
+- [x] Service d'envoi d'e-mails branché dans Supabase et modèles en français (voir README), envoi vérifié le 29 déc. 2026
 - [x] Test de cloisonnement : un compte de Nkoabe ne lit aucune ligne de Yaoundé, et inversement (`supabase/tests/cloisonnement.sql`, passé le 21 déc. 2026)
 - [ ] Déploiement Vercel avec un environnement de test séparé
 
@@ -30,6 +30,7 @@
 - [x] Tarifs 2026 de Yaoundé selon le document du comité (saisis le 29 déc. 2026)
 - [x] Page Tarifs : green fees, practice, caddies, modifiables dans les réglages (`0013_tarifs_jeu.sql`)
 - [x] Tarifs 2027 de Yaoundé : identiques à 2026, tarif senior supprimé (Ol, 29 déc. 2026)
+- [x] Démarrage sur la saison 2027 et période de grâce des cotisations par club (`0018_periode_de_grace.sql`)
 - [ ] Tarifs de Nkoabe
 - [x] Le membre voit sa cotisation et ses paiements dans « Mon golf »
 - [x] Demandes d'adhésion : le joueur demande, l'accueil accepte, relie à une fiche existante ou refuse (`0011_demandes_adhesion.sql`)

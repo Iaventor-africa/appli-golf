@@ -140,6 +140,10 @@ export const THEMES: Theme[] = [
         reponse: "Dans Mon golf, partie « Ma cotisation » : le montant, les paiements reçus et le reste à payer. Le paiement se fait à l'accueil, en plusieurs fois si besoin.",
       },
       {
+        question: "Jusqu'à quand puis-je régler ma cotisation ?", pour: ["membre"],
+        reponse: "Si votre club accorde une période de grâce, la date limite est écrite sous votre cotisation, dans Mon golf. D'ici là, vous réservez normalement et vous n'êtes pas en retard. Après cette date, une cotisation non soldée est signalée « En retard ». À Yaoundé, la période de grâce 2027 va jusqu'au 28 février 2027 inclus.",
+      },
+      {
         question: "Je suis en couple ou en famille : où est ma cotisation ?", pour: ["membre"],
         reponse: "Il n'y a qu'une cotisation, au nom du titulaire de la formule. Les autres membres voient qu'ils sont couverts par la sienne.",
       },
@@ -269,6 +273,10 @@ export const THEMES: Theme[] = [
         reponse: "Il n'a pas de formule sur sa fiche, sa formule n'a pas de tarif cette saison, il est suspendu, ou il est couvert par un titulaire.",
       },
       {
+        question: "Quand un membre est-il en retard ?", pour: ["accueil", "comite", "admin"],
+        reponse: "Quand sa cotisation n'est pas soldée après le dernier jour de la période de grâce, affiché en haut de la page Cotisations. Avant, elle est « À régler ». Un membre en retard peut toujours réserver ; l'accueil peut suspendre sa fiche, avec un motif.",
+      },
+      {
         question: "Que puis-je voir dans les cotisations ?", pour: ["comite"],
         reponse: "Le total encaissé, le reste à encaisser et la situation de chaque membre, saison par saison. L'accueil et l'administrateur enregistrent les paiements.",
       },
@@ -305,6 +313,10 @@ export const THEMES: Theme[] = [
       {
         question: "Où changer les horaires et les règles de réservation ?", pour: ["admin"],
         reponse: "Dans Réglages, partie « Réglages des départs ». Les changements s'appliquent aussitôt aux nouvelles réservations.",
+      },
+      {
+        question: "Où changer la période de grâce des cotisations ?", pour: ["admin"],
+        reponse: "Dans Réglages, partie « Période de grâce des cotisations » : indiquez le dernier jour accordé. La date vaut pour la saison de son année, à renouveler chaque année. Vide, aucun retard n'est signalé.",
       },
       {
         question: "Comment préparer les tarifs de la prochaine saison ?", pour: ["admin"],

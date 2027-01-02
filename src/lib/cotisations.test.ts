@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calculerSolde, cotisationsAMontrer, formaterFCFA, lireMontant, lireSaison, planifierCotisations, saisonCourante } from "./cotisations.ts";
+import { calculerSolde, cotisationsAMontrer, dateEnLettres, echeanceCotisation, etatAffiche, formaterFCFA, lireMontant, lireSaison, planifierCotisations, saisonCourante } from "./cotisations.ts";
 
 test("solde : impayée, partielle, payée", () => {
   assert.deepEqual(calculerSolde(150000, []), { paye: 0, reste: 150000, etat: "impayee" });
@@ -36,9 +36,28 @@ test("lecture des montants saisis", () => {
 test("saison : année de Douala, et valeur d'adresse contrôlée", () => {
   // 31 décembre 23h30 UTC = 1er janvier 0h30 à Douala.
   assert.equal(saisonCourante(new Date("2026-12-31T23:30:00Z")), 2027);
-  assert.equal(lireSaison("2026", new Date("2026-06-01")), 2026);
-  assert.equal(lireSaison("abc", new Date("2026-06-01")), 2026);
-  assert.equal(lireSaison("1990", new Date("2026-06-01")), 2026);
+  assert.equal(saisonCourante(new Date("2028-06-01")), 2028);
+  assert.equal(lireSaison("2028", new Date("2027-06-01")), 2028);
+  assert.equal(lireSaison("abc", new Date("2028-06-01")), 2028);
+});
+
+test("saison : rien avant 2027, même en décembre 2026", () => {
+  assert.equal(saisonCourante(new Date("2026-12-29T12:00:00Z")), 2027);
+  assert.equal(lireSaison("2026", new Date("2026-12-29T12:00:00Z")), 2027);
+});
+
+test("période de grâce : à régler jusqu'au dernier jour inclus, en retard le lendemain", () => {
+  assert.equal(echeanceCotisation(2027, 100, "2027-02-28", "2027-02-28"), "grace");
+  assert.equal(echeanceCotisation(2027, 100, "2027-02-28", "2027-03-01"), "retard");
+  assert.equal(echeanceCotisation(2027, 0, "2027-02-28", "2027-03-01"), null);
+  // Sans date, ou pour une autre saison que celle de la date : aucun retard signalé.
+  assert.equal(echeanceCotisation(2027, 100, null, "2027-03-01"), null);
+  assert.equal(echeanceCotisation(2028, 100, "2027-02-28", "2028-03-01"), null);
+  assert.equal(etatAffiche("impayee", "grace").libelle, "À régler");
+  assert.equal(etatAffiche("partielle", "grace").libelle, "Partiellement payée");
+  assert.equal(etatAffiche("partielle", "retard").libelle, "En retard");
+  assert.equal(etatAffiche("impayee", null).libelle, "Impayée");
+  assert.equal(dateEnLettres("2027-02-28"), "28 février 2027");
 });
 
 test("planification : titulaires au tarif de leur formule, rattachés et suspendus exclus", () => {
@@ -61,6 +80,6 @@ test("planification : titulaires au tarif de leur formule, rattachés et suspend
 
 test("écran du membre : saison en cours et suivantes, et anciennes saisons seulement s'il reste à payer", () => {
   const c = (saison: number, montants: number[]) => ({ saison, montant_du: 100, paiements_cotisation: montants.map((montant) => ({ montant })) });
-  const liste = [c(2027, []), c(2026, [100]), c(2025, [100]), c(2024, [100, -100])];
-  assert.deepEqual(cotisationsAMontrer(liste, 2026).map((x) => x.saison), [2027, 2026, 2024]);
+  const liste = [c(2030, []), c(2029, [100]), c(2028, [100]), c(2027, [100, -100]), c(2026, [])];
+  assert.deepEqual(cotisationsAMontrer(liste, 2029).map((x) => x.saison), [2030, 2029, 2027]);
 });
