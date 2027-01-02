@@ -106,6 +106,7 @@ export const PROCEDURES: Procedure[] = [
       "Créez la compétition : date, parcours, formule, date limite et droit de jeu.",
       "Ouvrez les inscriptions ; l'accueil peut inscrire un membre, une équipe ou un joueur sans fiche, changer le nom d'une équipe, et noter les droits payés.",
       "Après la date limite, lancez le tirage, par index ou au hasard, et ajustez les heures.",
+      "Vérifiez l'index de jeu de chaque inscrit ; fixez celui des équipes.",
       "Publiez les départs : les heures sont bloquées à la réservation et la saisie des cartes s'ouvre.",
       "Après le jeu, validez les cartes contresignées ou renvoyez-les en saisie avec un motif. Pour une équipe ou un joueur sans fiche, recopiez la carte papier signée, puis validez-la.",
       "Vérifiez les classements brut et net, puis clôturez.",
@@ -234,12 +235,24 @@ export const REGLES: Regle[] = [
   { ref: "R36", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
     regle: "Complète R35. Pour une compétition, une adresse spéciale peut permettre à chaque équipe de remplir sa propre carte sans compte, avec un identifiant d'équipe et un mot de passe commun. Cet accès ne montre et ne modifie que la carte de l'équipe. Il se ferme par le secrétariat sportif ou l'administrateur, ou à la clôture de la compétition.",
     pourquoi: "Les joueurs d'une épreuve amicale n'ont pas tous un compte." },
+  { ref: "R37", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "L'index de jeu d'un inscrit peut être fixé par le secrétariat sportif ou l'administrateur, pour une seule compétition. Chaque changement est conservé. L'index du club, lui, n'est jamais saisi. Sur un parcours spécial en stroke play, le net est le score brut moins l'index de jeu, sans répartition par trou.",
+    pourquoi: "Une équipe n'a pas d'index calculé." },
+  { ref: "R38", domaine: "Compétitions", date: "2027-01-02", statut: "en vigueur",
+    regle: "Une compétition peut se jouer sans heures de départ : le secrétariat sportif ou l'administrateur ouvre la saisie et saisit les cartes." },
 ];
 
 export type Version = { numero: string; date: string; titre: string; nouveautes: string[]; corrections?: string[] };
 
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
+  {
+    numero: "1.16", date: "2027-01-02", titre: "Index des équipes, saisie sans heures",
+    nouveautes: [
+      "L'index de jeu de chaque inscrit se change dans le tableau, pour la compétition en cours seulement.",
+      "La saisie des scores peut s'ouvrir sans tirage ni heures de départ.",
+    ],
+  },
   {
     numero: "1.15", date: "2027-01-02", titre: "Carte en ligne des équipes",
     nouveautes: [
