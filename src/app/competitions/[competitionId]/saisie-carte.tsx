@@ -101,7 +101,7 @@ export function SaisieCarte({ joueurs, trous, formule }: { joueurs: JoueurPartie
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{j.nom}{j.est_moi ? " (moi)" : ""}</p>
                 <p className="text-sm text-encre-2">
-                  {recus ? `${recus} coup${recus > 1 ? "s" : ""} reçu${recus > 1 ? "s" : ""}` : formule === "stroke_net" && j.index_jeu ? `Index de jeu ${j.index_jeu}` : "Aucun coup reçu"}
+                  {recus ? `${recus} coup${recus > 1 ? "s" : ""} reçu${recus > 1 ? "s" : ""}` : "Aucun coup reçu"}
                   {v !== undefined && formule === "stableford" ? ` · ${pointsStableford(v, trou.par, recus)} pt${pointsStableford(v, trou.par, recus) > 1 ? "s" : ""}` : ""}
                 </p>
               </div>

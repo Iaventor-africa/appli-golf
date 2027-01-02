@@ -110,12 +110,8 @@ export function classer(cartes: CarteJoueur[], trous: Trou[], formule: Formule, 
   return [...completes, ...incompletes].map((l) => l.ligne);
 }
 
-/**
- * Coups reçus sur chaque trou (ordre des numéros), pour l'affichage de la carte.
- * En stroke play sur un parcours spécial, l'index se retire du total seulement : rien à répartir par trou.
- */
-export function coupsRecusCarte(indexJeu: number, trous: Trou[], formule: Formule = "stableford"): Record<number, number> {
-  if (formule === "stroke_net" && trous.length !== 9 && trous.length !== 18) return Object.fromEntries(trous.map((t) => [t.numero, 0]));
+/** Coups reçus sur chaque trou (ordre des numéros), pour l'affichage de la carte. */
+export function coupsRecusCarte(indexJeu: number, trous: Trou[]): Record<number, number> {
   const tries = [...trous].sort((a, b) => a.numero - b.numero);
   const recus = coupsRecusParTrou(indexJeu, tries.map((t) => t.ordre_difficulte));
   return Object.fromEntries(tries.map((t, i) => [t.numero, recus[i]]));

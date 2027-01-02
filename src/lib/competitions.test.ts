@@ -62,13 +62,3 @@ test("cross de 5 trous, sans index : classement brut, départage sur les dernier
   assert.equal(libelleFormule("stroke_net", 0), "Stroke play brut");
   assert.equal(libelleFormule("stroke_net", 100), "Stroke play net");
 });
-
-test("parcours spécial en net : l'index se retire du total, sans coups reçus par trou", () => {
-  const cross: Trou[] = [4, 5, 6, 5, 6].map((par, i) => ({ numero: i + 1, par, ordre_difficulte: i + 1 }));
-  const c = (nom: string, index_jeu: number, coups: number[]): CarteJoueur => ({
-    inscription_id: nom, nom, index_jeu, statut_carte: "validee", scores: Object.fromEntries(coups.map((n, i) => [i + 1, n])),
-  });
-  const r = classer([c("A", 2, [5, 5, 6, 5, 7]), c("B", 7, [6, 6, 7, 6, 7])], cross, "stroke_net", true);
-  assert.deepEqual(r.map((l) => [l.nom, l.brut, l.net, l.rang]), [["B", 32, 25, 1], ["A", 28, 26, 2]]);
-  assert.deepEqual(Object.values(coupsRecusCarte(7, cross, "stroke_net")), [0, 0, 0, 0, 0]);
-});

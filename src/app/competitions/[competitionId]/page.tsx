@@ -29,7 +29,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
     const carte = cartes.find((x) => x.inscription_id === i.inscription_id)!;
     return {
       inscription_id: i.inscription_id, nom: i.nom, index_jeu: i.index_jeu, est_moi: i.est_moi,
-      validee: i.statut_carte === "validee", scores: carte.scores, recus: coupsRecusCarte(i.index_jeu, trous, c.formule),
+      validee: i.statut_carte === "validee", scores: carte.scores, recus: coupsRecusCarte(i.index_jeu, trous),
     };
   }).sort((a, b) => Number(b.est_moi) - Number(a.est_moi));
 
@@ -39,7 +39,7 @@ async function Contenu({ params }: Pick<PageProps<"/competitions/[competitionId]
 
       <div className="flex flex-wrap items-center gap-2">
         <Pastille ton={c.statut === "inscriptions" ? "ok" : c.statut === "tirage_publie" ? "accent" : "neutre"}>
-          {c.statut === "tirage_publie" && !inscrits.some((i) => i.heure_depart) ? "Saisie ouverte" : LIBELLES_STATUTS_COMPETITION[c.statut]}
+          {LIBELLES_STATUTS_COMPETITION[c.statut]}
         </Pastille>
         {moi ? <Pastille ton="accent">Vous êtes inscrit</Pastille> : null}
         {c.droit_jeu ? <span className="text-sm text-encre-2">Droit de jeu {formaterFCFA(c.droit_jeu)}, réglé à l&apos;accueil</span> : null}

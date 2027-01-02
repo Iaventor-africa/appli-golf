@@ -7,7 +7,7 @@ import { LIBELLES_STATUTS_COMPETITION, libelleFormule } from "@/lib/competitions
 import { formaterFCFA } from "@/lib/cotisations";
 import { heureCourte, libelleJour } from "@/lib/departs";
 import {
-  basculerCartesEnLigne, basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, fixerIndexJeu, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
+  basculerCartesEnLigne, basculerDroitPaye, changerStatutCompetition, desinscrireCompetition, inscrireCompetition, inscrireNomCompetition, modifierDepartCompetition,
   publierTirage, renommerInscrit, tirerDeparts, validerCarte,
 } from "@/app/actions-competitions";
 import { FormDepart } from "@/app/formulaire-depart";
@@ -49,7 +49,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
   return (
     <>
       <Titre detail={<>{libelleJour(c.jour)} · {c.parcours?.nom} · {libelleFormule(c.formule, c.pourcentage_index)} ({c.pourcentage_index ? `${c.pourcentage_index} % de l'index` : "sans index"})</>}
-        action={<Pastille ton={c.statut === "brouillon" ? "alerte" : c.statut === "terminee" ? "neutre" : "ok"}>{c.statut === "tirage_publie" && !inscrits.some((i) => i.heure_depart) ? "Saisie ouverte" : LIBELLES_STATUTS_COMPETITION[c.statut]}</Pastille>}>
+        action={<Pastille ton={c.statut === "brouillon" ? "alerte" : c.statut === "terminee" ? "neutre" : "ok"}>{LIBELLES_STATUTS_COMPETITION[c.statut]}</Pastille>}>
         {c.nom}
       </Titre>
       <Chiffres valeurs={[
@@ -100,14 +100,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
                     </FormDepart>
                   ) : i.nom}
                 </td>
-                <td>
-                  {organise && c.statut !== "terminee" ? (
-                    <FormDepart action={fixerIndexJeu} libelle="OK" style="discret" className="flex flex-nowrap items-center gap-1 pr-2">
-                      <input type="hidden" name="inscription_id" value={i.inscription_id} />
-                      <input key={i.index_jeu} name="index_jeu" type="number" min={0} max={54} required defaultValue={i.index_jeu} className={`${champ} w-20`} aria-label={`Index de jeu de ${i.nom}`} />
-                    </FormDepart>
-                  ) : i.index_jeu}
-                </td>
+                <td>{i.index_jeu}</td>
                 <td>
                   {organise && c.statut !== "terminee" ? (
                     <FormDepart action={modifierDepartCompetition} libelle="OK" style="discret" className="flex flex-nowrap items-center gap-1">
@@ -160,7 +153,6 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
           <p className="text-encre-2">
             Parties de {c.taille_parties} à partir de {heureCourte(c.heure_premier_depart)}, au pas de la feuille de départs du club.
             Ajustez ensuite les heures dans le tableau, puis publiez : les créneaux seront bloqués à la réservation.
-            Les heures ne sont pas obligatoires : sans elles, ouvrez directement la saisie ; le secrétariat saisit alors les cartes.
           </p>
           <div className="flex flex-wrap gap-2">
             <FormDepart action={tirerDeparts} libelle="Tirage par index" style="discret">
@@ -171,12 +163,6 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
               <input type="hidden" name="competition_id" value={c.id} />
               <input type="hidden" name="methode" value="hasard" />
             </FormDepart>
-            {c.statut === "inscriptions" && !inscrits.some((i) => i.heure_depart) ? (
-              <FormDepart action={changerStatutCompetition} libelle="Ouvrir la saisie sans heures" style="discret">
-                <input type="hidden" name="competition_id" value={c.id} />
-                <input type="hidden" name="statut" value="tirage_publie" />
-              </FormDepart>
-            ) : null}
             <FormDepart action={publierTirage} libelle={c.statut === "tirage_publie" ? "Republier les départs" : "Publier les départs"}>
               <input type="hidden" name="competition_id" value={c.id} />
             </FormDepart>
@@ -194,7 +180,7 @@ async function Contenu({ params }: Pick<PageProps<"/club/[clubId]/competitions/[
               <div className="mt-2 flex flex-col gap-3">
                 {cartes.map((carte) => (
                   <div key={carte.inscription_id} className="flex flex-col gap-2">
-                    <FormCarte carte={carte} trous={trous} formule={c.formule} modifiable={c.statut === "tirage_publie" && carte.statut_carte !== "validee"} peutSigner={false} />
+                    <FormCarte carte={carte} trous={trous} modifiable={c.statut === "tirage_publie" && carte.statut_carte !== "validee"} peutSigner={false} />
                     {carte.statut_carte === "signee" || (carte.statut_carte === "en_saisie" && sansFiche.has(carte.inscription_id)
                       && trous.length > 0 && Object.keys(carte.scores).length === trous.length) ? (
                       <FormDepart action={validerCarte} libelle="Valider la carte">
