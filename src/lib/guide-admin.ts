@@ -232,6 +232,13 @@ export type Version = { numero: string; date: string; titre: string; nouveautes:
 /** De la plus récente à la plus ancienne. */
 export const VERSIONS: Version[] = [
   {
+    numero: "1.13", date: "2027-01-02", titre: "Green Legacy, le jeu",
+    nouveautes: [
+      "Un jeu ouvert à tous, depuis l'accueil et Mon golf, pour sensibiliser au ramassage des déchets sur le parcours.",
+      "L'appli et le site broadband.energy affichent la même version du jeu : une seule mise à jour suffit.",
+    ],
+  },
+  {
     numero: "1.11", date: "2026-12-29", titre: "Saison 2027",
     nouveautes: [
       "L'appli démarre sur la saison 2027 : cotisations, droits d'entrée et tarifs.",
